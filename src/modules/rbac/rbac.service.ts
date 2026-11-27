@@ -1,40 +1,30 @@
-import { addUserModel, editUserModel, getUsersOverviewModel } from "./rbac.model.js";
+import { addUserModel, editUserModel, getUsersModel } from "./rbac.model.js";
 import type {
   AddUserInput,
   AddUserResult,
-  DepartmentFilterInput,
   EditUserInput,
   EditUserResult,
-  UserOverview,
+  GetUsersBody,
+  GetUsersResult,
 } from "./rbac.types.js";
 
 /** Creates a user (sysadmin or user) from the "Add New User" form. */
 export const addUserService = async (input: AddUserInput): Promise<AddUserResult> =>
   addUserModel(input);
 
-/** Returns users for the overview table. */
-export const getUsersOverviewService = async ({
-  departmentId,
-}: DepartmentFilterInput = {}): Promise<{ total: number; users: UserOverview[] }> => {
-  const rows = await getUsersOverviewModel({ departmentId });
+/** One page of the users table, with pagination info for the footer ("1 – 8 of 40 items"). */
+export const getUsersService = async (input: GetUsersBody): Promise<GetUsersResult> => {
+  const { rows, totalItems } = await getUsersModel(input);
 
-  const users = rows.map((u) => ({
-    userId: u.userId,
-    userName: u.userName,
-    email: u.email,
-    phoneNo: u.phoneNo ?? null,
-    workLocation: u.workLocation ?? null,
-    roleCode: u.roleCode,
-    roleName: u.roleName,
-    departmentId: u.departmentId,
-    departmentName: u.departmentName,
-    groupsAssigned: Number(u.groupsAssigned),
-    queuesAssigned: Number(u.queuesAssigned),
-    isActive: u.isActive,
-    lastLogin: u.lastLogin ?? null,
-  }));
-
-  return { total: rows.length, users };
+  return {
+    users: rows,
+    pagination: {
+      page: input.page,
+      pageSize: input.pageSize,
+      totalItems,
+      totalPages: Math.ceil(totalItems / input.pageSize),
+    },
+  };
 };
 
 /** Partially updates a user. Only fields present in payload are considered. */

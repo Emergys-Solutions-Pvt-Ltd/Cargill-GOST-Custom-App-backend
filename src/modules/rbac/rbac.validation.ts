@@ -1,5 +1,6 @@
 import Joi from "joi";
-import type { AddUserBody, DepartmentFilterBody, EditUserBody } from "./rbac.types.js";
+import { USER_SORT_FIELDS } from "./rbac.types.js";
+import type { AddUserBody, EditUserBody, GetUsersBody } from "./rbac.types.js";
 
 const positiveInt = () => Joi.number().integer().positive();
 
@@ -24,8 +25,28 @@ export const addUserSchema = Joi.object<AddUserBody>({
   phoneNo: phoneNo().required(),
 });
 
-export const getUsersSchema = Joi.object<DepartmentFilterBody>({
-  departmentId: positiveInt().optional(),
+/**
+ * Users table. All fields optional:
+ * - page      ≥ 1, default 1 (a page past the end returns an empty list)
+ * - pageSize  1–100, default 8
+ * - sortBy    roleCode | userName | email | phoneNo | createdAt, default createdAt
+ * - sortOrder asc | desc (case-insensitive); default desc for createdAt (newest first), else asc
+ */
+export const getUsersSchema = Joi.object<GetUsersBody>({
+  page: positiveInt().default(1),
+  pageSize: positiveInt().max(100).default(8),
+  sortBy: Joi.string()
+    .valid(...USER_SORT_FIELDS)
+    .default("createdAt"),
+  sortOrder: Joi.string()
+    .trim()
+    .lowercase()
+    .valid("asc", "desc")
+    .when("sortBy", {
+      is: "createdAt",
+      then: Joi.any().default("desc"),
+      otherwise: Joi.any().default("asc"),
+    }),
 });
 
 /**

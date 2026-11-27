@@ -3,10 +3,11 @@ import { getConfig } from "../../config/env.config.js";
 import type {
   AddUserInput,
   AddUserResult,
-  DepartmentFilterInput,
   EditUserInput,
   EditUserResult,
-  UserOverviewRow,
+  GetUsersBody,
+  UserListItem,
+  UserSortField,
 } from "./rbac.types.js";
 
 /** Name of the violated unique constraint for a pg unique_violation (23505), else undefined. */
@@ -57,87 +58,47 @@ export const addUserModel = async ({
 };
 
 /**
- * Fetches users for the overview table.
- *
- * groupsAssigned:
- *   USER → count of groups directly assigned to this user
- *
- * queuesAssigned:
- *   USER → count of queues directly assigned in user_queue
+ * API sort field → SQL expression. Only these fixed strings are ever placed in ORDER BY,
+ * so sortBy can never inject SQL. Text columns sort case-insensitively.
  */
-export const getUsersOverviewModel = async ({
-  departmentId,
-}: DepartmentFilterInput): Promise<UserOverviewRow[]> => {
+const USER_SORT_SQL: Record<UserSortField, string> = {
+  roleCode: "col_role",
+  userName: "LOWER(col_user_name)",
+  email: "LOWER(col_email)",
+  phoneNo: "col_phone_no",
+  createdAt: "col_created_at",
+};
+
+/**
+ * One page of users plus the total count, for the users table.
+ * Empty values (e.g. no phone) always sort last. col_user_id breaks ties so pages are stable.
+ */
+export const getUsersModel = async ({
+  page,
+  pageSize,
+  sortBy,
+  sortOrder,
+}: GetUsersBody): Promise<{ rows: UserListItem[]; totalItems: number }> => {
   const { rbacSchema } = getConfig();
+  const direction = sortOrder === "desc" ? "DESC" : "ASC";
+  const offset = (page - 1) * pageSize;
 
-  const query = `
-    WITH base AS (
-      SELECT
-        COALESCE(u.user_guid::text, u.user_id::text) AS "userId",
-        u.user_name          AS "userName",
-        u.email,
-        u.phone_no           AS "phoneNo",
-        u.work_location      AS "workLocation",
-        r.role_code          AS "roleCode",
-        r.role_name          AS "roleName",
-        COALESCE(d.department_guid::text, d.department_id::text) AS "departmentId",
-        d.department_name    AS "departmentName",
-        u.is_active          AS "isActive",
-        u.last_login_at      AS "lastLogin",
+  const [rowsResult, countResult] = await Promise.all([
+    getPool().query<UserListItem>(
+      `SELECT col_user_guid AS "userGuid",
+              col_role      AS "roleCode",
+              col_user_name AS "userName",
+              col_email     AS "email",
+              col_phone_no  AS "phoneNo"
+       FROM   ${rbacSchema}.tbl_app_user
+       ORDER  BY ${USER_SORT_SQL[sortBy]} ${direction} NULLS LAST, col_user_id ${direction}
+       LIMIT  $1 OFFSET $2`,
+      [pageSize, offset],
+    ),
+    getPool().query<{ total: string }>(`SELECT COUNT(*) AS total FROM ${rbacSchema}.tbl_app_user`),
+  ]);
 
-        -- groupsAssigned:
-        --   USER     → direct groups on this user
-        --   SysAdmin → 0
-        CASE
-          WHEN r.role_code = 'USER' THEN (
-            SELECT COUNT(DISTINCT ug.group_id)
-            FROM ${rbacSchema}.user_group ug
-            WHERE ug.user_id = u.user_id
-          )
-          ELSE 0
-        END AS "groupsAssigned",
-
-        -- queuesAssigned:
-        --   USER     → queues directly assigned in user_queue
-        --   SysAdmin → 0
-        CASE
-          WHEN r.role_code = 'USER' THEN (
-            SELECT COUNT(DISTINCT qu.queue_id)
-            FROM ${rbacSchema}.user_queue qu
-            WHERE qu.user_id = u.user_id
-          )
-          ELSE 0
-        END AS "queuesAssigned"
-
-      FROM ${rbacSchema}.app_user u
-
-      JOIN ${rbacSchema}.role r
-        ON r.role_id = u.role_id
-
-      LEFT JOIN ${rbacSchema}.department d
-        ON d.department_id = u.department_id
-
-      ${departmentId ? `WHERE (d.department_guid::text = $1 OR d.department_id::text = $1)` : ""}
-    )
-
-    SELECT
-      b.*,
-
-      -- Total records before pagination
-      COUNT(*) OVER() AS "totalCount"
-
-    FROM base b
-
-    ORDER BY
-      b."departmentName",
-      b."roleCode",
-      b."userName"
-  `;
-
-  const params: string[] = departmentId ? [String(departmentId)] : [];
-
-  const result = await getPool().query<UserOverviewRow>(query, params);
-  return result.rows;
+  return { rows: rowsResult.rows, totalItems: Number(countResult.rows[0]!.total) };
 };
 
 /**

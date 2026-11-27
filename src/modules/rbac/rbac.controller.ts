@@ -3,13 +3,13 @@ import { MESSAGES } from "../../constants/message.constants.js";
 import type { MessageConfig } from "../../types/common.js";
 import { isErrorResult } from "../../types/common.js";
 import asyncWrapper from "../../utils/asyncWrapper.js";
-import { addUserService, editUserService, getUsersOverviewService } from "./rbac.service.js";
+import { addUserService, editUserService, getUsersService } from "./rbac.service.js";
 import type {
   AddUserBody,
   AddUserError,
-  DepartmentFilterBody,
   EditUserBody,
   EditUserError,
+  GetUsersBody,
 } from "./rbac.types.js";
 
 /** Typed handler for a JSON POST body (already validated by Joi). */
@@ -51,12 +51,13 @@ export const addUser = handler<AddUserBody>(async (req, res) => {
 
 /**
  * POST /rbac/get-users
- * Body: { departmentId? }
+ * Body: { page?, pageSize?, sortBy?, sortOrder? } — defaults filled by getUsersSchema.
+ * Returns: { users: [{ userGuid, roleCode, userName, email, phoneNo }], pagination }
  */
-export const getUsers = handler<DepartmentFilterBody>(async (req, res) => {
-  const { departmentId } = req.body ?? {};
+export const getUsers = handler<GetUsersBody>(async (req, res) => {
+  const { page, pageSize, sortBy, sortOrder } = req.body;
 
-  const result = await getUsersOverviewService({ departmentId });
+  const result = await getUsersService({ page, pageSize, sortBy, sortOrder });
   return res.sendResponse(MESSAGES.usersFetched, result);
 });
 
@@ -71,7 +72,7 @@ export const editUser = handler<EditUserBody>(async (req, res) => {
   // Audit email of the caller, set by authenticateJwt from the token's email claim.
   // TODO: remove the fallback when authenticateJwt is re-enabled on this route (same as add-user).
   const updatedBy = req.user?.email || "test@gmail.com";
-    if (!updatedBy) return res.sendResponse(MESSAGES.unauthorized);
+  if (!updatedBy) return res.sendResponse(MESSAGES.unauthorized);
 
   const result = await editUserService({ userGuid, userName, email, phoneNo, updatedBy });
 

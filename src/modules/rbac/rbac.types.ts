@@ -1,4 +1,4 @@
-import type { ErrorResult, Id } from "../../types/common.js";
+import type { ErrorResult } from "../../types/common.js";
 
 // ─── Request bodies (shapes guaranteed by rbac.validation.ts) ──────────────────
 
@@ -13,8 +13,17 @@ export interface AddUserBody {
   phoneNo: string;
 }
 
-export interface DepartmentFilterBody {
-  departmentId?: number;
+/** Columns the users table can be sorted by (API names, mapped to DB columns in the model). */
+export const USER_SORT_FIELDS = ["roleCode", "userName", "email", "phoneNo", "createdAt"] as const;
+export type UserSortField = (typeof USER_SORT_FIELDS)[number];
+export type SortOrder = "asc" | "desc";
+
+/** Users table: pagination + sorting. Joi fills the defaults. */
+export interface GetUsersBody {
+  page: number;
+  pageSize: number;
+  sortBy: UserSortField;
+  sortOrder: SortOrder;
 }
 
 /** "Edit User" form. Role is not editable. Joi lowercases email. */
@@ -35,10 +44,6 @@ export interface AddUserInput {
   createdBy: string;
 }
 
-export interface DepartmentFilterInput {
-  departmentId?: Id | undefined;
-}
-
 export interface EditUserInput {
   userGuid: string;
   userName: string;
@@ -49,21 +54,25 @@ export interface EditUserInput {
   updatedBy: string;
 }
 
-export interface UserOverviewRow {
-  userId: string;
-  userName: string;
+/** One row of the users table. */
+export interface UserListItem {
+  userGuid: string;
+  roleCode: AppUserRole;
+  userName: string | null;
   email: string;
   phoneNo: string | null;
-  workLocation: string | null;
-  roleCode: string;
-  roleName: string;
-  departmentId: string | null;
-  departmentName: string | null;
-  isActive: boolean;
-  lastLogin: Date | null;
-  groupsAssigned: string | number;
-  queuesAssigned: string | number;
-  totalCount: string;
+}
+
+export interface Pagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+export interface GetUsersResult {
+  users: UserListItem[];
+  pagination: Pagination;
 }
 
 export type AddUserError = "EMAIL_EXISTS" | "USER_NAME_EXISTS";
@@ -71,19 +80,3 @@ export type AddUserResult = { userGuid: string } | ErrorResult<AddUserError>;
 
 export type EditUserError = "USER_NOT_FOUND" | "EMAIL_EXISTS" | "USER_NAME_EXISTS";
 export type EditUserResult = { userGuid: string } | ErrorResult<EditUserError>;
-
-export interface UserOverview {
-  userId: string;
-  userName: string;
-  email: string;
-  phoneNo: string | null;
-  workLocation: string | null;
-  roleCode: string;
-  roleName: string;
-  departmentId: string | null;
-  departmentName: string | null;
-  groupsAssigned: number;
-  queuesAssigned: number;
-  isActive: boolean;
-  lastLogin: Date | null;
-}
