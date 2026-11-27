@@ -29,12 +29,8 @@ export interface AppConfig {
 const REQUIRED_ENV = [
   "DB_HOST",
   "DB_PORT",
-  "DB_USERNAME",
   "DB_PASSWORD",
   "DB_NAME",
-  "RBAC_SCHEMA",
-  "APP_TYPE",
-  "TICKET_SCHEMA",
 ] as const;
 
 type RequiredEnvKey = (typeof REQUIRED_ENV)[number];
@@ -50,7 +46,11 @@ const parseList = (value: string | undefined): string[] | undefined => {
 };
 
 const validateEnv = (): AppConfig => {
-  const missing = REQUIRED_ENV.filter((field) => !process.env[field]);
+  const missing: string[] = REQUIRED_ENV.filter((field) => !process.env[field]);
+
+  // Accept DB_USER (docker-compose) or DB_USERNAME (.env).
+  const dbUser = process.env.DB_USER || process.env.DB_USERNAME;
+  if (!dbUser) missing.push("DB_USER (or DB_USERNAME)");
 
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
@@ -62,7 +62,7 @@ const validateEnv = (): AppConfig => {
   const db: DbConfig = Object.freeze({
     host: env.DB_HOST,
     port: env.DB_PORT,
-    user: env.DB_USERNAME,
+    user: dbUser as string,
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
     ssl: (env.DB_SSL ?? "true").trim().toLowerCase() !== "false",
@@ -72,9 +72,10 @@ const validateEnv = (): AppConfig => {
     port: Number(env.PORT) || 3000,
     env: env.NODE_ENV,
     db,
-    rbacSchema: env.RBAC_SCHEMA,
-    appType: env.APP_TYPE,
-    ticketSchema: env.TICKET_SCHEMA,
+    // Optional: fall back to defaults when unset.
+    rbacSchema: env.RBAC_SCHEMA || "public",
+    appType: env.APP_TYPE || "GENERIC",
+    ticketSchema: env.TICKET_SCHEMA || "public",
     tenantId: env.AZURE_AD_TENANT_ID,
     clientId: env.AZURE_AD_CLIENT_ID,
     awsRegion: env.STORAGE_S3_BUCKET_REGION,
