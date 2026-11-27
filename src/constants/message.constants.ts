@@ -11,6 +11,21 @@ export const MESSAGES = {
     statusCode: 500,
     messageText: "Internal Server Error",
   },
+  invalidJson: {
+    statusFlag: false,
+    statusCode: 400,
+    messageText: "Request body is not valid JSON.",
+  },
+  payloadTooLarge: {
+    statusFlag: false,
+    statusCode: 413,
+    messageText: "Request body is too large.",
+  },
+  badRequest: {
+    statusFlag: false,
+    statusCode: 400,
+    messageText: "Bad request.",
+  },
   unauthorized: {
     statusFlag: false,
     statusCode: 401,

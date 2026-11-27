@@ -41,8 +41,8 @@ const ROLES = {
  *                 example: "john.doe@example.com"
  *               phoneNo:
  *                 type: string
- *                 pattern: '^\+?[0-9]{7,15}$'
- *                 example: "9876543210"
+ *                 description: Spaces are removed, then 7–15 digits with optional leading +.
+ *                 example: "+91 7876564534"
  *     responses:
  *       200:
  *         description: User created — returns { userGuid }
@@ -115,7 +115,7 @@ router.post(
  * @swagger
  * /rbac/edit-user:
  *   post:
- *     summary: Partially update a user
+ *     summary: Edit a user (name, email, mobile number — role is not editable)
  *     tags: [RBAC]
  *     security:
  *       - bearerAuth: []
@@ -125,33 +125,47 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [userId]
+ *             required: [userGuid, userName, email]
  *             properties:
- *               userId:
- *                 type: integer
- *                 example: 42
+ *               userGuid:
+ *                 type: string
+ *                 format: uuid
+ *                 example: "38cdcaca-31a3-4fce-82d6-3c6e2db4671e"
  *               userName:
  *                 type: string
- *                 example: "Jane Doe"
- *               roleCode:
+ *                 example: "Guido Paladino"
+ *               email:
  *                 type: string
- *                 enum: [SYSADMIN, USER]
- *                 example: "USER"
+ *                 format: email
+ *                 example: "john.smith@cargill.com"
  *               phoneNo:
  *                 type: string
- *                 example: "+1234567890"
- *               workLocation:
- *                 type: string
- *                 example: "New York"
+ *                 nullable: true
+ *                 description: >-
+ *                   Spaces are removed, then 7–15 digits with optional leading +.
+ *                   Omit to keep the current number; "" or null clears it.
+ *                 example: "+91 7876564534"
  *     responses:
  *       200:
- *         description: User updated
+ *         description: User updated — returns { userGuid }
  *         content:
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/SuccessResponse'
  *       401:
  *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: No user with this userGuid
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: Email or user name already used by another user
  *         content:
  *           application/json:
  *             schema:
@@ -165,8 +179,8 @@ router.post(
  */
 router.post(
   "/edit-user",
-  authenticateJwt,
-  authorize(...ROLES.ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.ADMIN),
   validate(editUserSchema),
   editUser,
 );

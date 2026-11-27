@@ -38,7 +38,9 @@ export const validate = (
   target: ValidationTarget = "body",
 ): RequestHandler => {
   return (req, res, next) => {
-    const { error, value } = schema.validate(req[target], JOI_OPTIONS);
+    // No parsed body (e.g. Content-Type is not application/json) → validate as {} so required
+    // fields fail with 422 instead of Joi accepting `undefined` and the handler crashing.
+    const { error, value } = schema.validate(req[target] ?? {}, JOI_OPTIONS);
 
     if (error) {
       res.status(MESSAGES.validationError.statusCode).json({

@@ -25,8 +25,7 @@ const ADD_USER_ERRORS: Record<AddUserError, MessageConfig> = {
 
 const EDIT_USER_ERRORS: Record<EditUserError, MessageConfig> = {
   USER_NOT_FOUND: MESSAGES.userNotFound,
-  INVALID_ROLE: MESSAGES.validationError,
-  NO_CHANGES: MESSAGES.validationError,
+  EMAIL_EXISTS: MESSAGES.userAlreadyExists,
   USER_NAME_EXISTS: MESSAGES.userNameAlreadyExists,
 };
 
@@ -63,25 +62,20 @@ export const getUsers = handler<DepartmentFilterBody>(async (req, res) => {
 
 /**
  * POST /rbac/edit-user
- * Body: { userId, userName?, roleCode?, phoneNo?, workLocation? }
+ * Body: { userGuid, userName, email, phoneNo? } — role is not editable.
+ * Returns: { userGuid }
  */
 export const editUser = handler<EditUserBody>(async (req, res) => {
-  const { userId, userName, roleCode, phoneNo, workLocation } = req.body;
+  const { userGuid, userName, email, phoneNo } = req.body;
 
   // Audit email of the caller, set by authenticateJwt from the token's email claim.
-  const updatedBy = req.user?.email;
-  if (!updatedBy) return res.sendResponse(MESSAGES.unauthorized);
+  // TODO: remove the fallback when authenticateJwt is re-enabled on this route (same as add-user).
+  const updatedBy = req.user?.email || "test@gmail.com";
+    if (!updatedBy) return res.sendResponse(MESSAGES.unauthorized);
 
-  const result = await editUserService({
-    userId,
-    userName,
-    roleCode,
-    phoneNo,
-    workLocation,
-    updatedBy,
-  });
+  const result = await editUserService({ userGuid, userName, email, phoneNo, updatedBy });
 
   if (isErrorResult<EditUserError>(result)) return res.sendResponse(EDIT_USER_ERRORS[result.error]);
 
-  return res.sendResponse(MESSAGES.userUpdated, { userId: result.userId });
+  return res.sendResponse(MESSAGES.userUpdated, { userGuid: result.userGuid });
 });

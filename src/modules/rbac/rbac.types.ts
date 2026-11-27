@@ -2,8 +2,6 @@ import type { ErrorResult, Id } from "../../types/common.js";
 
 // ─── Request bodies (shapes guaranteed by rbac.validation.ts) ──────────────────
 
-export type AssignableRoleCode = "SYSADMIN" | "USER";
-
 /** Values allowed in rbac.app_user.role (enforced by the chk_app_user_role DB constraint). */
 export type AppUserRole = "sysadmin" | "user";
 
@@ -19,12 +17,13 @@ export interface DepartmentFilterBody {
   departmentId?: number;
 }
 
+/** "Edit User" form. Role is not editable. Joi lowercases email. */
 export interface EditUserBody {
-  userId: number;
-  userName?: string;
-  roleCode?: AssignableRoleCode;
-  phoneNo?: string;
-  workLocation?: string;
+  userGuid: string;
+  userName: string;
+  email: string;
+  /** undefined → keep current; "" or null → clear. */
+  phoneNo?: string | null;
 }
 
 export interface AddUserInput {
@@ -41,11 +40,11 @@ export interface DepartmentFilterInput {
 }
 
 export interface EditUserInput {
-  userId: Id;
-  userName?: string | undefined;
-  roleCode?: string | undefined;
-  phoneNo?: string | undefined;
-  workLocation?: string | undefined;
+  userGuid: string;
+  userName: string;
+  email: string;
+  /** undefined → keep current; null → clear. */
+  phoneNo?: string | null | undefined;
   /** Email of the signed-in user (req.user.email). */
   updatedBy: string;
 }
@@ -70,8 +69,8 @@ export interface UserOverviewRow {
 export type AddUserError = "EMAIL_EXISTS" | "USER_NAME_EXISTS";
 export type AddUserResult = { userGuid: string } | ErrorResult<AddUserError>;
 
-export type EditUserError = "USER_NOT_FOUND" | "INVALID_ROLE" | "NO_CHANGES" | "USER_NAME_EXISTS";
-export type EditUserResult = { userId: string } | ErrorResult<EditUserError>;
+export type EditUserError = "USER_NOT_FOUND" | "EMAIL_EXISTS" | "USER_NAME_EXISTS";
+export type EditUserResult = { userGuid: string } | ErrorResult<EditUserError>;
 
 export interface UserOverview {
   userId: string;

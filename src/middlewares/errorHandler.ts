@@ -14,6 +14,27 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, _req, res, _next
     return;
   }
 
+  // Client error raised by express.json() / body-parser (malformed JSON, body too large,
+  // bad encoding, ...). These carry `type`, a 4xx `status` and `expose: true`.
+  const httpErr = err as { type?: unknown; status?: unknown; expose?: unknown };
+  if (
+    typeof httpErr.type === "string" &&
+    typeof httpErr.status === "number" &&
+    httpErr.status >= 400 &&
+    httpErr.status < 500 &&
+    httpErr.expose === true
+  ) {
+    logger.warn({ type: httpErr.type, status: httpErr.status }, "Rejected request body");
+    const message =
+      httpErr.type === "entity.parse.failed"
+        ? MESSAGES.invalidJson.messageText
+        : httpErr.type === "entity.too.large"
+          ? MESSAGES.payloadTooLarge.messageText
+          : MESSAGES.badRequest.messageText;
+    res.status(httpErr.status).json({ success: false, message });
+    return;
+  }
+
   // Unexpected crash — log full stack, never leak internals to client
   logger.error({ err }, "Unhandled error");
 

@@ -1,6 +1,5 @@
 import getPool from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
-import { withTransaction } from "../../utils/transaction.js";
 import type {
   AddUserInput,
   AddUserResult,
@@ -10,7 +9,6 @@ import type {
   UserOverviewRow,
 } from "./rbac.types.js";
 
-/** Unique index on <rbac>.app_user.user_name (still 
 /** Name of the violated unique constraint for a pg unique_violation (23505), else undefined. */
 const uniqueViolation = (err: unknown): string | undefined => {
   const e = err as { code?: string; constraint?: string };
@@ -20,6 +18,14 @@ const uniqueViolation = (err: unknown): string | undefined => {
 /** Unique indexes on <gold>.tbl_app_user (data-team names — must match the DB). */
 const GOLD_EMAIL_UNIQUE = "gold_uq_app_user_email_ci";
 const GOLD_USER_NAME_UNIQUE = "gold_uq_app_user_user_name_ci";
+
+/** Maps a unique violation on tbl_app_user to its error code, or undefined for other errors. */
+const duplicateError = (err: unknown): "EMAIL_EXISTS" | "USER_NAME_EXISTS" | undefined => {
+  const constraint = uniqueViolation(err);
+  if (constraint === GOLD_EMAIL_UNIQUE) return "EMAIL_EXISTS";
+  if (constraint === GOLD_USER_NAME_UNIQUE) return "USER_NAME_EXISTS";
+  return undefined;
+};
 
 /**
  * Inserts a user into <gold>.tbl_app_user. col_user_guid and col_created_at come from
@@ -44,9 +50,8 @@ export const addUserModel = async ({
     );
     return result.rows[0]!;
   } catch (err) {
-    const constraint = uniqueViolation(err);
-    if (constraint === GOLD_EMAIL_UNIQUE) return { error: "EMAIL_EXISTS" };
-    if (constraint === GOLD_USER_NAME_UNIQUE) return { error: "USER_NAME_EXISTS" };
+    const error = duplicateError(err);
+    if (error) return { error };
     throw err;
   }
 };
@@ -136,81 +141,36 @@ export const getUsersOverviewModel = async ({
 };
 
 /**
- * Partially updates a user record. Only fields present (not undefined) are updated.
- *
- * Currently applied: userName, workLocation.
- * roleCode is validated (INVALID_ROLE) but not written; phoneNo is accepted but not written —
- * both updates are intentionally disabled, matching the JS implementation.
- * NOT editable: email, departmentId.
+ * Updates name, email and (optionally) phone of the user identified by col_user_guid.
+ * Role is never updated. phoneNo: undefined → unchanged, null → cleared.
+ * Returns USER_NOT_FOUND, or EMAIL_EXISTS / USER_NAME_EXISTS when the new value belongs to
+ * another user (case-insensitive unique indexes).
  */
 export const editUserModel = async ({
-  userId,
+  userGuid,
   userName,
-  roleCode,
-  workLocation,
+  email,
+  phoneNo,
   updatedBy,
 }: EditUserInput): Promise<EditUserResult> => {
   const { rbacSchema } = getConfig();
 
-  return withTransaction<EditUserResult>(async (client) => {
-    // 1. Verify user exists
-    const userCheck = await client.query(
-      `SELECT user_id FROM ${rbacSchema}.app_user WHERE user_id = $1 LIMIT 1`,
-      [userId],
+  try {
+    const result = await getPool().query<{ userGuid: string }>(
+      `UPDATE ${rbacSchema}.tbl_app_user
+       SET    col_user_name  = $2,
+              col_email      = $3,
+              col_phone_no   = CASE WHEN $4::boolean THEN $5 ELSE col_phone_no END,
+              col_updated_by = $6,
+              col_updated_at = CURRENT_TIMESTAMP
+       WHERE  col_user_guid  = $1
+       RETURNING col_user_guid AS "userGuid"`,
+      [userGuid, userName, email, phoneNo !== undefined, phoneNo || null, updatedBy],
     );
-    if (!userCheck.rows[0]) {
-      return { error: "USER_NOT_FOUND" };
-    }
-
-    // 2. Validate roleCode if provided (role_id update itself is disabled — see JSDoc)
-    if (roleCode !== undefined) {
-      const roleResult = await client.query(
-        `SELECT role_id FROM ${rbacSchema}.role WHERE LOWER(role_code) = LOWER($1) LIMIT 1`,
-        [roleCode],
-      );
-      if (!roleResult.rows[0]) {
-        return { error: "INVALID_ROLE" };
-      }
-    }
-
-    // 3. Build dynamic SET clause — only include fields that were actually sent
-    const setClauses: string[] = [];
-    const params: unknown[] = [];
-    let idx = 1;
-
-    if (userName !== undefined) {
-      setClauses.push(`user_name = $${idx++}`);
-      params.push(userName.trim());
-    }
-    if (workLocation !== undefined) {
-      setClauses.push(`work_location = $${idx++}`);
-      params.push(workLocation);
-    }
-
-    if (setClauses.length === 0) {
-      return { error: "NO_CHANGES" };
-    }
-
-    // Always stamp audit fields
-    setClauses.push(`updated_by = $${idx++}`);
-    params.push(updatedBy);
-    setClauses.push(`updated_at = CURRENT_TIMESTAMP`);
-
-    // 4. Execute update (user_name is unique, case-insensitive)
-    params.push(userId);
-    try {
-      const result = await client.query<{ userId: string }>(
-        `UPDATE ${rbacSchema}.app_user
-         SET    ${setClauses.join(", ")}
-         WHERE  user_id = $${idx}
-         RETURNING user_id AS "userId"`,
-        params,
-      );
-      return { userId: result.rows[0]!.userId };
-    } catch (err) {
-      // Returning an error result makes withTransaction roll back the aborted transaction.
-      if (uniqueViolation(err) === GOLD_USER_NAME_UNIQUE) return { error: "USER_NAME_EXISTS" };
-      throw err;
-    }
-  });
+    return result.rows[0] ?? { error: "USER_NOT_FOUND" };
+  } catch (err) {
+    const error = duplicateError(err);
+    if (error) return { error };
+    throw err;
+  }
 };

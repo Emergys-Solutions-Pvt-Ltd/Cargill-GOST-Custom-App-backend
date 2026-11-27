@@ -3,34 +3,39 @@ import type { AddUserBody, DepartmentFilterBody, EditUserBody } from "./rbac.typ
 
 const positiveInt = () => Joi.number().integer().positive();
 
+/**
+ * Mobile number: spaces are removed first ("+91 7876564534" → "+917876564534"), then it must be
+ * digits with an optional leading "+", 7–15 digits (E.164 length). Stored without spaces.
+ */
+const phoneNo = () =>
+  Joi.string()
+    .replace(/\s+/g, "")
+    .pattern(/^\+?[0-9]{7,15}$/)
+    .messages({
+      "string.pattern.base": "Mobile number must be 7–15 digits, optionally starting with +",
+    });
+
 /** Matches the "Add New User" form: User Role, User Name*, Email*, Mobile Number*. */
 export const addUserSchema = Joi.object<AddUserBody>({
   // Required; only "sysadmin" or "user" (case-insensitive, stored lowercase).
   roleCode: Joi.string().trim().lowercase().valid("sysadmin", "user").required(),
-  userName: Joi.string().trim().max(255).required(),
-  email: Joi.string().trim().lowercase().email().max(255).required(),
-  // Digits with optional leading "+", 7–15 digits (E.164 length).
-  phoneNo: Joi.string()
-    .trim()
-    .pattern(/^\+?[0-9]{7,15}$/)
-    .required()
-    .messages({
-      "string.pattern.base": "Mobile number must be 7–15 digits, optionally starting with +",
-    }),
+  userName: Joi.string().trim().max(100).required(),
+  email: Joi.string().trim().lowercase().email().max(320).required(),
+  phoneNo: phoneNo().required(),
 });
 
 export const getUsersSchema = Joi.object<DepartmentFilterBody>({
   departmentId: positiveInt().optional(),
 });
 
+/**
+ * Matches the "Edit User" form: User Name*, Email*, Mobile Number. Role is NOT editable —
+ * a roleCode in the body is stripped (stripUnknown) and never reaches the update.
+ */
 export const editUserSchema = Joi.object<EditUserBody>({
-  userId: positiveInt().required(),
-  userName: Joi.string().trim().optional(),
-  roleCode: Joi.string().valid("SYSADMIN", "USER").optional(),
-  phoneNo: Joi.string().trim().optional().allow(""),
-  workLocation: Joi.string().trim().optional().allow(""),
-})
-  .min(2) // userId counts as 1 — at least one field to edit is required
-  .messages({
-    "object.min": "At least one field to update must be provided",
-  });
+  userGuid: Joi.string().trim().guid().required(),
+  userName: Joi.string().trim().max(100).required(),
+  email: Joi.string().trim().lowercase().email().max(320).required(),
+  // Optional: omit to keep the current number; "" or null clears it.
+  phoneNo: phoneNo().allow("", null).optional(),
+});
