@@ -64,13 +64,13 @@ export const addUser = handler<AddUserBody>(async (req, res) => {
 
 /**
  * POST /rbac/get-users
- * Body: { page?, pageSize?, sortBy?, sortOrder? } — defaults filled by getUsersSchema.
+ * Body: { search?, page?, pageSize?, sortBy?, sortOrder? } — defaults filled by getUsersSchema.
  * Returns: { users: [{ userGuid, roleCode, userName, email, phoneNo }], pagination }
  */
 export const getUsers = handler<GetUsersBody>(async (req, res) => {
-  const { page, pageSize, sortBy, sortOrder } = req.body;
+  const { search, page, pageSize, sortBy, sortOrder } = req.body;
 
-  const result = await getUsersService({ page, pageSize, sortBy, sortOrder });
+  const result = await getUsersService({ search, page, pageSize, sortBy, sortOrder });
   return res.sendResponse(MESSAGES.usersFetched, result);
 });
 

@@ -73,10 +73,21 @@ const USER_SORT_SQL: Record<UserSortField, string> = {
 };
 
 /**
+ * Whole-word search on col_app_user_search_vector (GIN-indexed). plainto_tsquery ANDs the words
+ * and ignores operators, so user input is safe. Punctuation is turned into spaces first — the same
+ * way the vector splits emails — so "virat@gmail.com" searches the words virat, gmail, com.
+ */
+const SEARCH_FILTER = `WHERE col_app_user_search_vector @@
+         plainto_tsquery('simple', regexp_replace($1, '[^[:alnum:]]+', ' ', 'g'))`;
+
+/**
  * One page of users plus the total count, for the users table.
+ * search: every word must exactly match a word of the user's name, email, phone or role
+ * (case-insensitive). Text with no letters/digits means no filter. The count uses the same filter.
  * Empty values (e.g. no phone) always sort last. col_user_id breaks ties so pages are stable.
  */
 export const getUsersModel = async ({
+  search,
   page,
   pageSize,
   sortBy,
@@ -86,6 +97,11 @@ export const getUsersModel = async ({
   const direction = sortOrder === "desc" ? "DESC" : "ASC";
   const offset = (page - 1) * pageSize;
 
+  const hasSearch = !!search && /[\p{L}\p{N}]/u.test(search);
+  const filterParams = hasSearch ? [search] : [];
+  const where = hasSearch ? SEARCH_FILTER : "";
+  const limitParam = filterParams.length + 1;
+
   const [rowsResult, countResult] = await Promise.all([
     getPool().query<UserListItem>(
       `SELECT col_user_guid AS "userGuid",
@@ -94,11 +110,15 @@ export const getUsersModel = async ({
               col_email     AS "email",
               col_phone_no  AS "phoneNo"
        FROM   ${rbacSchema}.tbl_app_user
+       ${where}
        ORDER  BY ${USER_SORT_SQL[sortBy]} ${direction} NULLS LAST, col_user_id ${direction}
-       LIMIT  $1 OFFSET $2`,
-      [pageSize, offset],
+       LIMIT  $${limitParam} OFFSET $${limitParam + 1}`,
+      [...filterParams, pageSize, offset],
     ),
-    getPool().query<{ total: string }>(`SELECT COUNT(*) AS total FROM ${rbacSchema}.tbl_app_user`),
+    getPool().query<{ total: string }>(
+      `SELECT COUNT(*) AS total FROM ${rbacSchema}.tbl_app_user ${where}`,
+      filterParams,
+    ),
   ]);
 
   return { rows: rowsResult.rows, totalItems: Number(countResult.rows[0]!.total) };

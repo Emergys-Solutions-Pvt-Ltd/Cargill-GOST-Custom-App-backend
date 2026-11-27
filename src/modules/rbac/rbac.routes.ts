@@ -81,7 +81,7 @@ router.post(
  * @swagger
  * /rbac/get-users:
  *   post:
- *     summary: Users table — paginated and sortable
+ *     summary: Users table — searchable, paginated and sortable
  *     tags: [RBAC]
  *     security:
  *       - bearerAuth: []
@@ -92,6 +92,15 @@ router.post(
  *           schema:
  *             type: object
  *             properties:
+ *               search:
+ *                 type: string
+ *                 maxLength: 100
+ *                 nullable: true
+ *                 description: >-
+ *                   Search box, whole words only. Each word must match a word in the user's name,
+ *                   email, phone or role (case-insensitive), e.g. "sanket", "gmail", "9876543210".
+ *                   Empty or null → no filter.
+ *                   pagination.totalItems counts only the matching users.
  *               page:
  *                 type: integer
  *                 minimum: 1
@@ -110,6 +119,7 @@ router.post(
  *                 enum: [asc, desc]
  *                 description: Default desc when sorting by createdAt (newest first), otherwise asc.
  *           example:
+ *             search: "virat"
  *             page: 1
  *             pageSize: 8
  *             sortBy: userName

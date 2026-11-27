@@ -18,8 +18,10 @@ export const USER_SORT_FIELDS = ["roleCode", "userName", "email", "phoneNo", "cr
 export type UserSortField = (typeof USER_SORT_FIELDS)[number];
 export type SortOrder = "asc" | "desc";
 
-/** Users table: pagination + sorting. Joi fills the defaults. */
+/** Users table: search + pagination + sorting. Joi fills the defaults. */
 export interface GetUsersBody {
+  /** Search box text; whole words matched against name, email, phone and role. Empty → no filter. */
+  search?: string | null | undefined;
   page: number;
   pageSize: number;
   sortBy: UserSortField;
