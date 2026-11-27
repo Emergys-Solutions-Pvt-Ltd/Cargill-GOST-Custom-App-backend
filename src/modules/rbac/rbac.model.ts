@@ -10,19 +10,20 @@ import type {
   UserOverviewRow,
 } from "./rbac.types.js";
 
-/** Unique indexes on app_user (case-insensitive ones are on LOWER(column)). */
-const EMAIL_UNIQUE = new Set(["uq_app_user_email", "uq_app_user_email_ci"]);
-const USER_NAME_UNIQUE = "uq_app_user_user_name_ci";
-
+/** Unique index on <rbac>.app_user.user_name (still 
 /** Name of the violated unique constraint for a pg unique_violation (23505), else undefined. */
 const uniqueViolation = (err: unknown): string | undefined => {
   const e = err as { code?: string; constraint?: string };
   return e.code === "23505" ? e.constraint : undefined;
 };
 
+/** Unique indexes on <gold>.tbl_app_user (data-team names — must match the DB). */
+const GOLD_EMAIL_UNIQUE = "gold_uq_app_user_email_ci";
+const GOLD_USER_NAME_UNIQUE = "gold_uq_app_user_user_name_ci";
+
 /**
- * Inserts a user into app_user. user_guid and created_at come from column defaults.
- * Email and user_name are unique case-insensitively, enforced by the DB indexes above.
+ * Inserts a user into <gold>.tbl_app_user. col_user_guid and col_created_at come from
+ * column defaults. Email and user name are unique case-insensitively (indexes above).
  */
 export const addUserModel = async ({
   role,
@@ -35,16 +36,17 @@ export const addUserModel = async ({
 
   try {
     const result = await getPool().query<{ userGuid: string }>(
-      `INSERT INTO ${rbacSchema}.app_user (user_name, email, phone_no, role, created_by)
+      `INSERT INTO ${rbacSchema}.tbl_app_user
+         (col_user_name, col_email, col_phone_no, col_role, col_created_by)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING user_guid AS "userGuid"`,
+       RETURNING col_user_guid AS "userGuid"`,
       [userName, email, phoneNo, role, createdBy],
     );
     return result.rows[0]!;
   } catch (err) {
     const constraint = uniqueViolation(err);
-    if (constraint && EMAIL_UNIQUE.has(constraint)) return { error: "EMAIL_EXISTS" };
-    if (constraint === USER_NAME_UNIQUE) return { error: "USER_NAME_EXISTS" };
+    if (constraint === GOLD_EMAIL_UNIQUE) return { error: "EMAIL_EXISTS" };
+    if (constraint === GOLD_USER_NAME_UNIQUE) return { error: "USER_NAME_EXISTS" };
     throw err;
   }
 };
@@ -207,7 +209,7 @@ export const editUserModel = async ({
       return { userId: result.rows[0]!.userId };
     } catch (err) {
       // Returning an error result makes withTransaction roll back the aborted transaction.
-      if (uniqueViolation(err) === USER_NAME_UNIQUE) return { error: "USER_NAME_EXISTS" };
+      if (uniqueViolation(err) === GOLD_USER_NAME_UNIQUE) return { error: "USER_NAME_EXISTS" };
       throw err;
     }
   });
