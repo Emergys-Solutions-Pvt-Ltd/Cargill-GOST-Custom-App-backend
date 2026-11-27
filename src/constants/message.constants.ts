@@ -202,6 +202,26 @@ export const MESSAGES = {
     statusCode: 422,
     messageText: "A user with role USER can be assigned to at most one group.",
   },
+  usersDeleted: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Users deleted successfully.",
+  },
+  usersNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "None of the selected users exist.",
+  },
+  cannotDeleteSelf: {
+    statusFlag: false,
+    statusCode: 403,
+    messageText: "You cannot delete your own account.",
+  },
+  lastSysadmin: {
+    statusFlag: false,
+    statusCode: 409,
+    messageText: "At least one sysadmin must remain. Nothing was deleted.",
+  },
   userUpdated: {
     statusFlag: true,
     statusCode: 200,

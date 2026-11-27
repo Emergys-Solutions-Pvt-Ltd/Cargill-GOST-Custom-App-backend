@@ -1,7 +1,12 @@
 import { Router } from "express";
-import { addUser, getUsers, editUser } from "./rbac.controller.js";
+import { addUser, getUsers, editUser, deleteUsers } from "./rbac.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
-import { addUserSchema, getUsersSchema, editUserSchema } from "./rbac.validation.js";
+import {
+  addUserSchema,
+  getUsersSchema,
+  editUserSchema,
+  deleteUsersSchema,
+} from "./rbac.validation.js";
 // TODO: auth is disabled on every RBAC route for local testing. Restore these together with the
 // commented-out authenticateJwt / authorize lines below (authorize must first read tbl_app_user).
 // import { authenticateJwt } from "../../middlewares/auth.middleware.js";
@@ -205,6 +210,73 @@ router.post(
   // authorize(...ROLES.ADMIN),
   validate(editUserSchema),
   editUser,
+);
+
+/**
+ * @swagger
+ * /rbac/delete-users:
+ *   post:
+ *     summary: Hard-delete one or more users (table checkboxes or a row's action menu)
+ *     tags: [RBAC]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [userGuids]
+ *             properties:
+ *               userGuids:
+ *                 type: array
+ *                 minItems: 1
+ *                 maxItems: 100
+ *                 uniqueItems: true
+ *                 items:
+ *                   type: string
+ *                   format: uuid
+ *                 example: ["38cdcaca-31a3-4fce-82d6-3c6e2db4671e"]
+ *     responses:
+ *       200:
+ *         description: >-
+ *           Deleted. Returns { deletedCount, deletedUserGuids, notFoundUserGuids } — GUIDs that
+ *           no longer exist are skipped and listed in notFoundUserGuids.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       403:
+ *         description: The list contains the caller's own account. Nothing was deleted.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       404:
+ *         description: None of the GUIDs exist.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       409:
+ *         description: The delete would leave no sysadmin. Nothing was deleted.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/delete-users",
+  // authenticateJwt,
+  // authorize(...ROLES.ADMIN),
+  validate(deleteUsersSchema),
+  deleteUsers,
 );
 
 export default router;

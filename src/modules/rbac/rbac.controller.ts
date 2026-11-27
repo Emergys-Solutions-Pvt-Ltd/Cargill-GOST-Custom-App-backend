@@ -3,10 +3,17 @@ import { MESSAGES } from "../../constants/message.constants.js";
 import type { MessageConfig } from "../../types/common.js";
 import { isErrorResult } from "../../types/common.js";
 import asyncWrapper from "../../utils/asyncWrapper.js";
-import { addUserService, editUserService, getUsersService } from "./rbac.service.js";
+import {
+  addUserService,
+  deleteUsersService,
+  editUserService,
+  getUsersService,
+} from "./rbac.service.js";
 import type {
   AddUserBody,
   AddUserError,
+  DeleteUsersBody,
+  DeleteUsersError,
   EditUserBody,
   EditUserError,
   GetUsersBody,
@@ -27,6 +34,12 @@ const EDIT_USER_ERRORS: Record<EditUserError, MessageConfig> = {
   USER_NOT_FOUND: MESSAGES.userNotFound,
   EMAIL_EXISTS: MESSAGES.userAlreadyExists,
   USER_NAME_EXISTS: MESSAGES.userNameAlreadyExists,
+};
+
+const DELETE_USERS_ERRORS: Record<DeleteUsersError, MessageConfig> = {
+  USERS_NOT_FOUND: MESSAGES.usersNotFound,
+  CANNOT_DELETE_SELF: MESSAGES.cannotDeleteSelf,
+  LAST_SYSADMIN: MESSAGES.lastSysadmin,
 };
 
 // ─── Handlers ──────────────────────────────────────────────────────────────────
@@ -79,4 +92,24 @@ export const editUser = handler<EditUserBody>(async (req, res) => {
   if (isErrorResult<EditUserError>(result)) return res.sendResponse(EDIT_USER_ERRORS[result.error]);
 
   return res.sendResponse(MESSAGES.userUpdated, { userGuid: result.userGuid });
+});
+
+/**
+ * POST /rbac/delete-users — hard delete.
+ * Body: { userGuids: string[] } (1–100)
+ * Returns: { deletedCount, deletedUserGuids, notFoundUserGuids }
+ */
+export const deleteUsers = handler<DeleteUsersBody>(async (req, res) => {
+  const { userGuids } = req.body;
+
+  // Caller's email from the token; undefined while auth is disabled (self-delete check skipped).
+  const requestedBy = req.user?.email;
+
+  const result = await deleteUsersService({ userGuids, requestedBy });
+
+  if (isErrorResult<DeleteUsersError>(result)) {
+    return res.sendResponse(DELETE_USERS_ERRORS[result.error]);
+  }
+
+  return res.sendResponse(MESSAGES.usersDeleted, result);
 });

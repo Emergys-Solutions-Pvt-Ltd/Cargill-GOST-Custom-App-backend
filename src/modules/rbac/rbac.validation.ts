@@ -1,6 +1,6 @@
 import Joi from "joi";
 import { USER_SORT_FIELDS } from "./rbac.types.js";
-import type { AddUserBody, EditUserBody, GetUsersBody } from "./rbac.types.js";
+import type { AddUserBody, DeleteUsersBody, EditUserBody, GetUsersBody } from "./rbac.types.js";
 
 const positiveInt = () => Joi.number().integer().positive();
 
@@ -59,4 +59,21 @@ export const editUserSchema = Joi.object<EditUserBody>({
   email: Joi.string().trim().lowercase().email().max(320).required(),
   // Optional: omit to keep the current number; "" or null clears it.
   phoneNo: phoneNo().allow("", null).optional(),
+});
+
+/**
+ * Delete users: 1–100 GUIDs from the table's checkboxes (or one from a row's action menu).
+ * GUIDs are lowercased so the same user in different case counts as a duplicate.
+ */
+export const deleteUsersSchema = Joi.object<DeleteUsersBody>({
+  userGuids: Joi.array()
+    .items(Joi.string().trim().lowercase().guid())
+    .min(1)
+    .max(100)
+    .unique()
+    .required()
+    .messages({
+      "array.min": "Select at least one user to delete",
+      "array.unique": "userGuids contains the same user more than once",
+    }),
 });

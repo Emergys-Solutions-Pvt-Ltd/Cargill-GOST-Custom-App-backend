@@ -1,8 +1,11 @@
 import getPool from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
+import { withTransaction } from "../../utils/transaction.js";
 import type {
   AddUserInput,
   AddUserResult,
+  DeleteUsersInput,
+  DeleteUsersResult,
   EditUserInput,
   EditUserResult,
   GetUsersBody,
@@ -134,4 +137,59 @@ export const editUserModel = async ({
     if (error) return { error };
     throw err;
   }
+};
+
+/**
+ * Hard-deletes users by col_user_guid, in one transaction.
+ * - GUIDs that do not exist are skipped and reported; USERS_NOT_FOUND only if none exist.
+ * - CANNOT_DELETE_SELF if the caller's own account is in the list.
+ * - LAST_SYSADMIN if the delete would leave no sysadmin.
+ * Any rejection deletes nothing. Sysadmin rows are locked first, so two concurrent requests
+ * cannot each remove "the other" last sysadmin.
+ */
+export const deleteUsersModel = async ({
+  userGuids,
+  requestedBy,
+}: DeleteUsersInput): Promise<DeleteUsersResult> => {
+  const { rbacSchema } = getConfig();
+  const T = `${rbacSchema}.tbl_app_user`;
+
+  return withTransaction<DeleteUsersResult>(async (client) => {
+    // Lock every sysadmin row plus the targeted rows (lock order: by id, avoids deadlocks).
+    const locked = await client.query<{ guid: string; email: string; role: string }>(
+      `SELECT col_user_guid::text AS guid, col_email AS email, col_role AS role
+       FROM   ${T}
+       WHERE  col_role = 'sysadmin' OR col_user_guid = ANY($1::uuid[])
+       ORDER  BY col_user_id
+       FOR UPDATE`,
+      [userGuids],
+    );
+
+    const wanted = new Set(userGuids);
+    const targets = locked.rows.filter((r) => wanted.has(r.guid));
+    if (targets.length === 0) return { error: "USERS_NOT_FOUND" };
+
+    if (requestedBy && targets.some((r) => r.email.toLowerCase() === requestedBy.toLowerCase())) {
+      return { error: "CANNOT_DELETE_SELF" };
+    }
+
+    const sysadmins = locked.rows.filter((r) => r.role === "sysadmin").length;
+    const deletingSysadmins = targets.filter((r) => r.role === "sysadmin").length;
+    if (deletingSysadmins > 0 && sysadmins - deletingSysadmins < 1) {
+      return { error: "LAST_SYSADMIN" };
+    }
+
+    const deleted = await client.query<{ guid: string }>(
+      `DELETE FROM ${T} WHERE col_user_guid = ANY($1::uuid[]) RETURNING col_user_guid::text AS guid`,
+      [targets.map((r) => r.guid)],
+    );
+    const deletedUserGuids = deleted.rows.map((r) => r.guid);
+    const deletedSet = new Set(deletedUserGuids);
+
+    return {
+      deletedCount: deletedUserGuids.length,
+      deletedUserGuids,
+      notFoundUserGuids: userGuids.filter((g) => !deletedSet.has(g)),
+    };
+  });
 };

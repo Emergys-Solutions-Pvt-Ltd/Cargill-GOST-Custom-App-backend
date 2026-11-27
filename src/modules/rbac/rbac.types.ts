@@ -78,5 +78,21 @@ export interface GetUsersResult {
 export type AddUserError = "EMAIL_EXISTS" | "USER_NAME_EXISTS";
 export type AddUserResult = { userGuid: string } | ErrorResult<AddUserError>;
 
+/** Delete (checkbox selection or a single row's action menu). */
+export interface DeleteUsersBody {
+  userGuids: string[];
+}
+
+export interface DeleteUsersInput {
+  userGuids: string[];
+  /** Caller's email (req.user.email); used to block deleting your own account. */
+  requestedBy?: string | undefined;
+}
+
+export type DeleteUsersError = "USERS_NOT_FOUND" | "CANNOT_DELETE_SELF" | "LAST_SYSADMIN";
+export type DeleteUsersResult =
+  | { deletedCount: number; deletedUserGuids: string[]; notFoundUserGuids: string[] }
+  | ErrorResult<DeleteUsersError>;
+
 export type EditUserError = "USER_NOT_FOUND" | "EMAIL_EXISTS" | "USER_NAME_EXISTS";
 export type EditUserResult = { userGuid: string } | ErrorResult<EditUserError>;

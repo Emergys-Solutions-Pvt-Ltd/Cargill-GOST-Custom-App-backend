@@ -1,7 +1,9 @@
-import { addUserModel, editUserModel, getUsersModel } from "./rbac.model.js";
+import { addUserModel, deleteUsersModel, editUserModel, getUsersModel } from "./rbac.model.js";
 import type {
   AddUserInput,
   AddUserResult,
+  DeleteUsersInput,
+  DeleteUsersResult,
   EditUserInput,
   EditUserResult,
   GetUsersBody,
@@ -30,3 +32,7 @@ export const getUsersService = async (input: GetUsersBody): Promise<GetUsersResu
 /** Partially updates a user. Only fields present in payload are considered. */
 export const editUserService = async (input: EditUserInput): Promise<EditUserResult> =>
   editUserModel(input);
+
+/** Hard-deletes the selected users (see deleteUsersModel for the safety rules). */
+export const deleteUsersService = async (input: DeleteUsersInput): Promise<DeleteUsersResult> =>
+  deleteUsersModel(input);
