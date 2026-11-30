@@ -20,7 +20,7 @@ export const queryTicketBillingDetails = (ticketId: string): Promise<QueryResult
       b.col_stl_producto__c,
       b.col_stl_estado__c
     FROM gost.tbl_gost_stl_facturacion b
-    WHERE b.col_name = $1
+    WHERE b.col_id = $1;
   `;
 
   return getPool().query<BillingRow>(sql, [ticketId]);
