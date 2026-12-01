@@ -51,6 +51,26 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Ticket details fetched successfully.",
   },
+  countryDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Country details fetched successfully.",
+  },
+  bankAccountDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Bank account details fetched successfully.",
+  },
+  historyFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "History fetched successfully.",
+  },
+  adjustmentNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "Adjustment ticket not found.",
+  },
   filterOptionsFetched: {
     statusFlag: true,
     statusCode: 200,

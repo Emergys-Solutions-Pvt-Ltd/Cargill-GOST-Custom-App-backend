@@ -1,0 +1,209 @@
+import type { ErrorResult } from "../../types/common.js";
+
+// Adjustment app — table gost.tbl_gost_stl_request_adjustment_load (data team mapping).
+
+/** POST /adjustment/get-ticket-details */
+export interface GetTicketDetailsBody {
+  /** Salesforce record id (col_id). */
+  ticketId: string;
+}
+
+/** POST /adjustment/get-country-details — one page of the Country Details table. Joi fills the defaults. */
+export interface GetCountryDetailsBody {
+  /** Salesforce record id (col_id) of the adjustment. */
+  ticketId: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface Pagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+/**
+ * One row of the "Country Details" table — tbl_gost_stl_pending_payment rows linked to the
+ * adjustment (col_stl_request_adjustment_load__c). Comment = mapped DB column.
+ */
+export interface CountryDetailRow {
+  /** col_bmcrf_elevador__c */
+  countryStation: string | null;
+  /** col_bmcrf_nro_doc__c */
+  documentNumber: number | null;
+  /** col_bmcrf_cuit__c (bigint → string, to keep all digits) */
+  taxId: string | null;
+  /** col_bmcrf_doc_type__c */
+  documentType: string | null;
+  /** col_bmcrf_detail__c */
+  detail: string | null;
+  /** col_bmcrf_balance_doc__c */
+  balanceDocument: number | null;
+  /** col_bmcrf_product__c */
+  product: string | null;
+  /** col_bmcrf_payment_action__c */
+  paymentAction: string | null;
+  /** col_bmcrf_state__c */
+  status: string | null;
+  /** col_bmcrf_checkbox_test1__c */
+  excuseInterest: boolean | null;
+  /** col_bmcrf_checkbox_test2__c */
+  readjustment: boolean | null;
+  /** col_bmcrf_doc_date__c */
+  documentDate: string | null;
+  /** col_bmcrf_maturity_doc__c */
+  maturityDate: string | null;
+  /** col_bmcrf_days_delay__c */
+  daysDelay: number | null;
+}
+
+export interface CountryDetailsPage {
+  countryDetails: CountryDetailRow[];
+  pagination: Pagination;
+}
+
+/**
+ * "Ticket Details" card, in the data team's mapping order. Comment = mapped DB column.
+ * "Not mapped yet" fields are always null for now.
+ * Show History (history table) and Client Bank Accounts are links on the page, served by their own APIs.
+ */
+export interface AdjustmentTicketDetails {
+  ticketId: string;
+  /** col_name */
+  ticketNumber: string | null;
+  /** col_stl_cliente__c */
+  client: string | null;
+  /** Not mapped yet */
+  abNumber: string | null;
+  /** col_stl_corredor__c */
+  broker: string | null;
+  /** col_stl_acopio__c */
+  collection: string | null;
+  /** col_stl_documento_asociado__c */
+  relatedDocument: string | null;
+  /** col_stl_instrumento_de_ajuste__c */
+  adjustmentInstrument: string | null;
+  /** col_stl_accion_de_liquidacion_pago__c */
+  relatedDocumentNumber: string | null;
+  /** col_stl_moneda__c */
+  currency: string | null;
+  /** col_stl_total__c */
+  rate: number | null;
+  /** col_stl_tarifa__c */
+  total: number | null;
+  /** col_stl_motivo_del_ajuste__c */
+  adjustmentReason: string | null;
+  /** col_stl_observaciones__c */
+  observations: string | null;
+  /** col_stl_payments_reviews__c */
+  paymentReviews: string | null;
+  /** col_stl_n_de_ajuste__c */
+  adjustmentNumber: string | null;
+  /** Not mapped yet */
+  requestedBuUser: string | null;
+  /** col_stl_revisi_n_de_pag__c */
+  lastPaymentUser: string | null;
+  /** Not mapped yet */
+  assignedEquipment: string | null;
+  /** col_stl_usuarion_asignado__c */
+  assignedUser: string | null;
+  /** col_created_time__c */
+  creationDate: Date | null;
+  /** col_stl_producto__c */
+  product: string | null;
+  /** col_stl_concepto_de_ajuste__c */
+  adjustmentConcept: string | null;
+  /** col_stl_acopiador_productor__c */
+  collectorProducer: string | null;
+  /** col_stl_cosecha__c */
+  harvest: string | null;
+  /** col_stl_comercial_solicitante__c */
+  requestingSalesRepresentative: string | null;
+  /** col_stl_toneladas_ajustadas__c */
+  adjustedTons: number | null;
+  /** col_stl_accion_de_liquidacion_pago__c */
+  settlementPaymentAction: string | null;
+  /** col_stl_estado__c */
+  status: string | null;
+  /** Not mapped yet */
+  certificationComment: string | null;
+  /** col_stl_payment_control_comments__c */
+  paymentControlComments: string | null;
+  /** Not mapped yet */
+  lastCertificationUser: string | null;
+  /** Not mapped yet */
+  lastPaymentControlUser: string | null;
+}
+
+export type GetTicketDetailsError = "NOT_FOUND";
+/** Model result: the "Ticket Details" card of one ticket. */
+export type GetTicketDetailsResult = AdjustmentTicketDetails | ErrorResult<GetTicketDetailsError>;
+
+/** POST /adjustment/get-bank-account-details */
+export interface GetBankAccountDetailsBody {
+  /** Salesforce record id (col_id) of the adjustment. */
+  ticketId: string;
+}
+
+/**
+ * Farmer bank account of the adjustment ("View Account Details") —
+ * tbl_gost_stl_request_adjustment_load. Values are stored as text.
+ */
+export interface BankAccountDetail {
+  /** col_bmcrf_bank_account_1__c */
+  bankAccount: string | null;
+  /** col_bmcrf_cantidad_1__c */
+  amount: string | null;
+  /** col_bmcrf_payment_detail_1__c */
+  paymentDetail: string | null;
+}
+
+export interface BankAccountDetailsResponse {
+  bankAccountDetails: BankAccountDetail;
+}
+export type GetBankAccountDetailsResult =
+  BankAccountDetailsResponse | ErrorResult<GetTicketDetailsError>;
+
+/** POST /adjustment/get-history */
+export interface GetHistoryBody {
+  /** Salesforce record id (col_id) of the adjustment. */
+  ticketId: string;
+}
+
+/** One entry of "View History" — tbl_gost_bmcrf_stl_request_adjustment_load__history. */
+export interface HistoryEntry {
+  /** col_createddate */
+  createdDate: Date | null;
+  /** col_createdbyname */
+  createdByName: string | null;
+  /** col_action */
+  action: string | null;
+}
+
+export interface HistoryResponse {
+  history: HistoryEntry[];
+}
+
+/** One file of the "Attachment" section — tbl_gost_attachment rows whose col_parentid is the ticket. */
+export interface AttachmentDetail {
+  /** col_id */
+  attachmentId: string;
+  /** col_name (file name shown on the card) */
+  fileName: string | null;
+  /** col_s3relativepath — "Attach File" in the mapping; used to view/download */
+  relativePath: string | null;
+  /** col_contenttype, e.g. application/pdf */
+  contentType: string | null;
+  /** col_bodylength, in bytes */
+  size: number | null;
+  /** col_createddate */
+  createdDate: Date | null;
+}
+
+/** API response, keyed by page section. Paginated sections (Country Details) have their own APIs. */
+export interface AdjustmentTicketPage {
+  ticketDetails: AdjustmentTicketDetails;
+  attachmentDetails: AttachmentDetail[];
+}
+export type GetTicketPageResult = AdjustmentTicketPage | ErrorResult<GetTicketDetailsError>;
