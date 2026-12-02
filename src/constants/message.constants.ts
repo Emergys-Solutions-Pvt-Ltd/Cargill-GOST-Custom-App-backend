@@ -51,6 +51,16 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Ticket details fetched successfully.",
   },
+  historyFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "History fetched successfully.",
+  },
+  rtNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "RT ticket not found.",
+  },
   filterOptionsFetched: {
     statusFlag: true,
     statusCode: 200,
