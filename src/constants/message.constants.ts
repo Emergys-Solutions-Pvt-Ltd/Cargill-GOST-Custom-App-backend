@@ -36,6 +36,11 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Ticket details fetched successfully.",
   },
+  elevatorDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Elevator details fetched successfully.",
+  },
   ticketHistoryFetched: {
     statusFlag: true,
     statusCode: 200,

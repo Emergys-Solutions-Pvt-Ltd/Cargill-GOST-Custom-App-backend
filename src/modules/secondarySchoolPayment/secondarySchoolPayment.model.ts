@@ -38,8 +38,12 @@ t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User"
   return getPool().query<SspDetailRow>(sql, [ticketId]);
 };
 
-/** Fetches elevator detail rows (payment_secundaria_ticket) linked to a ticket. */
-export const querySspElevatorDetails = (ticketId: string): Promise<QueryResult<SspDetailRow>> => {
+/** Fetches one page of elevator detail rows (payment_secundaria_ticket) linked to a ticket. */
+export const querySspElevatorDetails = (
+  ticketId: string,
+  pageSize: number,
+  offset: number,
+): Promise<QueryResult<SspDetailRow>> => {
   const sql = `
     SELECT
 s.col_id AS "elevatorDetailId",
@@ -63,10 +67,23 @@ s.col_secpen_vendedor__c AS "Seller"
     FROM ${GOST_SCHEMA}.tbl_gost_stl_payment_secundaria_ticket s
     WHERE s.col_stl_pendiente_secundaria__c = $1
       AND COALESCE(s.col_isdeleted, false) = false
-    ORDER BY s.col_createddate DESC
+    ORDER BY s.col_createddate DESC, s.col_id
+    LIMIT $2 OFFSET $3
   `;
 
-  return getPool().query<SspDetailRow>(sql, [ticketId]);
+  return getPool().query<SspDetailRow>(sql, [ticketId, pageSize, offset]);
+};
+
+/** Counts elevator detail rows linked to a ticket (for pagination). */
+export const countSspElevatorDetails = (ticketId: string): Promise<QueryResult<{ total: string }>> => {
+  const sql = `
+    SELECT COUNT(*) AS total
+    FROM ${GOST_SCHEMA}.tbl_gost_stl_payment_secundaria_ticket s
+    WHERE s.col_stl_pendiente_secundaria__c = $1
+      AND COALESCE(s.col_isdeleted, false) = false
+  `;
+
+  return getPool().query<{ total: string }>(sql, [ticketId]);
 };
 
 /** Fetches attachments (with preview log) for a ticket, newest first. */

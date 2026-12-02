@@ -1,20 +1,20 @@
 import {
+  countSspElevatorDetails,
   querySspAttachments,
   querySspElevatorDetails,
   querySspTicketDetail,
   querySspTicketHistory,
 } from "./secondarySchoolPayment.model.js";
-import type { SspDetailRow, SspTicketDetails } from "./secondarySchoolPayment.types.js";
+import type { SspDetailRow, SspElevatorDetails, SspTicketDetails } from "./secondarySchoolPayment.types.js";
 
-/** Ticket record + elevator details + attachments. Returns null if not found. */
+/** Ticket record + attachments. Returns null if not found. */
 export const fetchSecondaryTicketDetails = async ({
   spptTicketId,
 }: {
   spptTicketId: string;
 }): Promise<SspTicketDetails | null> => {
-  const [detailResult, elevatorResult, attachmentsResult] = await Promise.all([
+  const [detailResult, attachmentsResult] = await Promise.all([
     querySspTicketDetail(spptTicketId),
-    querySspElevatorDetails(spptTicketId),
     querySspAttachments(spptTicketId),
   ]);
 
@@ -23,8 +23,40 @@ export const fetchSecondaryTicketDetails = async ({
 
   return {
     ticket,
-    elevatorDetails: elevatorResult.rows,
     attachments: attachmentsResult.rows,
+  };
+};
+
+/** One page of elevator detail rows for a ticket, with pagination metadata. */
+export const fetchSecondaryElevatorDetails = async ({
+  spptTicketId,
+  page,
+  pageSize,
+}: {
+  spptTicketId: string;
+  page: number;
+  pageSize: number;
+}): Promise<SspElevatorDetails> => {
+  const offset = (page - 1) * pageSize;
+
+  const [rowsResult, countResult] = await Promise.all([
+    querySspElevatorDetails(spptTicketId, pageSize, offset),
+    countSspElevatorDetails(spptTicketId),
+  ]);
+
+  const total = parseInt(countResult.rows[0]?.total ?? "0", 10);
+  const totalPages = Math.ceil(total / pageSize);
+
+  return {
+    rows: rowsResult.rows,
+    pagination: {
+      total,
+      page,
+      pageSize,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
   };
 };
 
