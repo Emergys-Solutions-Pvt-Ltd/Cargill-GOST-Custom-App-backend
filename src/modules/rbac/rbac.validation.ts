@@ -52,11 +52,12 @@ export const getUsersSchema = Joi.object<GetUsersBody>({
 });
 
 /**
- * Matches the "Edit User" form: User Name*, Email*, Mobile Number. Role is NOT editable —
- * a roleCode in the body is stripped (stripUnknown) and never reaches the update.
+ * Matches the "Edit User" form: User Role, User Name*, Email*, Mobile Number.
+ * roleCode: "sysadmin" or "user" (case-insensitive, stored lowercase); omit to keep the current role.
  */
 export const editUserSchema = Joi.object<EditUserBody>({
   userGuid: Joi.string().trim().guid().required(),
+  roleCode: Joi.string().trim().lowercase().valid("sysadmin", "user").optional(),
   userName: Joi.string().trim().max(100).required(),
   email: Joi.string().trim().lowercase().email().max(320).required(),
   // Optional: omit to keep the current number; "" or null clears it.

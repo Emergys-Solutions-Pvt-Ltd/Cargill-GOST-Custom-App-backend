@@ -34,6 +34,7 @@ const EDIT_USER_ERRORS: Record<EditUserError, MessageConfig> = {
   USER_NOT_FOUND: MESSAGES.userNotFound,
   EMAIL_EXISTS: MESSAGES.userAlreadyExists,
   USER_NAME_EXISTS: MESSAGES.userNameAlreadyExists,
+  LAST_SYSADMIN: MESSAGES.lastSysadminRoleChange,
 };
 
 const DELETE_USERS_ERRORS: Record<DeleteUsersError, MessageConfig> = {
@@ -76,18 +77,25 @@ export const getUsers = handler<GetUsersBody>(async (req, res) => {
 
 /**
  * POST /rbac/edit-user
- * Body: { userGuid, userName, email, phoneNo? } — role is not editable.
+ * Body: { userGuid, roleCode?, userName, email, phoneNo? } — omit roleCode to keep the role.
  * Returns: { userGuid }
  */
 export const editUser = handler<EditUserBody>(async (req, res) => {
-  const { userGuid, userName, email, phoneNo } = req.body;
+  const { userGuid, roleCode, userName, email, phoneNo } = req.body;
 
   // Audit email of the caller, set by authenticateJwt from the token's email claim.
   // TODO: remove the fallback when authenticateJwt is re-enabled on this route (same as add-user).
   const updatedBy = req.user?.email || "test@gmail.com";
   if (!updatedBy) return res.sendResponse(MESSAGES.unauthorized);
 
-  const result = await editUserService({ userGuid, userName, email, phoneNo, updatedBy });
+  const result = await editUserService({
+    userGuid,
+    role: roleCode,
+    userName,
+    email,
+    phoneNo,
+    updatedBy,
+  });
 
   if (isErrorResult<EditUserError>(result)) return res.sendResponse(EDIT_USER_ERRORS[result.error]);
 

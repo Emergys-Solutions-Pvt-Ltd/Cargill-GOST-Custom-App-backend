@@ -28,9 +28,11 @@ export interface GetUsersBody {
   sortOrder: SortOrder;
 }
 
-/** "Edit User" form. Role is not editable. Joi lowercases email. */
+/** "Edit User" form. Joi lowercases roleCode and email. */
 export interface EditUserBody {
   userGuid: string;
+  /** undefined → keep the current role. */
+  roleCode?: AppUserRole;
   userName: string;
   email: string;
   /** undefined → keep current; "" or null → clear. */
@@ -48,6 +50,8 @@ export interface AddUserInput {
 
 export interface EditUserInput {
   userGuid: string;
+  /** undefined → keep the current role. */
+  role?: AppUserRole | undefined;
   userName: string;
   email: string;
   /** undefined → keep current; null → clear. */
@@ -96,5 +100,6 @@ export type DeleteUsersResult =
   | { deletedCount: number; deletedUserGuids: string[]; notFoundUserGuids: string[] }
   | ErrorResult<DeleteUsersError>;
 
-export type EditUserError = "USER_NOT_FOUND" | "EMAIL_EXISTS" | "USER_NAME_EXISTS";
+export type EditUserError =
+  "USER_NOT_FOUND" | "EMAIL_EXISTS" | "USER_NAME_EXISTS" | "LAST_SYSADMIN";
 export type EditUserResult = { userGuid: string } | ErrorResult<EditUserError>;

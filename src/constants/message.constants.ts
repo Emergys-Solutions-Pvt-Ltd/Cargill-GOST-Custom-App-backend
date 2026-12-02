@@ -222,6 +222,11 @@ export const MESSAGES = {
     statusCode: 409,
     messageText: "At least one sysadmin must remain. Nothing was deleted.",
   },
+  lastSysadminRoleChange: {
+    statusFlag: false,
+    statusCode: 409,
+    messageText: "At least one sysadmin must remain. The role was not changed.",
+  },
   userUpdated: {
     statusFlag: true,
     statusCode: 200,

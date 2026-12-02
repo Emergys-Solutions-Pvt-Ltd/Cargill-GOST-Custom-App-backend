@@ -152,7 +152,7 @@ router.post(
  * @swagger
  * /rbac/edit-user:
  *   post:
- *     summary: Edit a user (name, email, mobile number — role is not editable)
+ *     summary: Edit a user (role, name, email, mobile number)
  *     tags: [RBAC]
  *     security:
  *       - bearerAuth: []
@@ -168,6 +168,11 @@ router.post(
  *                 type: string
  *                 format: uuid
  *                 example: "38cdcaca-31a3-4fce-82d6-3c6e2db4671e"
+ *               roleCode:
+ *                 type: string
+ *                 enum: [sysadmin, user]
+ *                 description: Case-insensitive. Omit to keep the current role.
+ *                 example: "user"
  *               userName:
  *                 type: string
  *                 example: "Guido Paladino"
@@ -202,7 +207,9 @@ router.post(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *       409:
- *         description: Email or user name already used by another user
+ *         description: >-
+ *           Email or user name already used by another user, or the change would demote the
+ *           only sysadmin (at least one sysadmin must remain)
  *         content:
  *           application/json:
  *             schema:

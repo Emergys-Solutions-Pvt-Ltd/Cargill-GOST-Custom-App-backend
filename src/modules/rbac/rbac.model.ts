@@ -125,33 +125,65 @@ export const getUsersModel = async ({
 };
 
 /**
- * Updates name, email and (optionally) phone of the user identified by col_user_guid.
- * Role is never updated. phoneNo: undefined → unchanged, null → cleared.
- * Returns USER_NOT_FOUND, or EMAIL_EXISTS / USER_NAME_EXISTS when the new value belongs to
- * another user (case-insensitive unique indexes).
+ * Updates role (optional), name, email and (optionally) phone of the user identified by col_user_guid.
+ * role / phoneNo: undefined → unchanged; phoneNo null → cleared.
+ * Returns USER_NOT_FOUND, LAST_SYSADMIN when the change would demote the only sysadmin, or
+ * EMAIL_EXISTS / USER_NAME_EXISTS when the new value belongs to another user
+ * (case-insensitive unique indexes). One transaction; sysadmin rows are locked first, so two
+ * concurrent requests cannot each demote "the other" last sysadmin.
  */
 export const editUserModel = async ({
   userGuid,
+  role,
   userName,
   email,
   phoneNo,
   updatedBy,
 }: EditUserInput): Promise<EditUserResult> => {
   const { rbacSchema } = getConfig();
+  const T = `${rbacSchema}.tbl_app_user`;
 
   try {
-    const result = await getPool().query<{ userGuid: string }>(
-      `UPDATE ${rbacSchema}.tbl_app_user
-       SET    col_user_name  = $2,
-              col_email      = $3,
-              col_phone_no   = CASE WHEN $4::boolean THEN $5 ELSE col_phone_no END,
-              col_updated_by = $6,
-              col_updated_at = CURRENT_TIMESTAMP
-       WHERE  col_user_guid  = $1
-       RETURNING col_user_guid AS "userGuid"`,
-      [userGuid, userName, email, phoneNo !== undefined, phoneNo || null, updatedBy],
-    );
-    return result.rows[0] ?? { error: "USER_NOT_FOUND" };
+    return await withTransaction<EditUserResult>(async (client) => {
+      // Lock every sysadmin row plus the target (lock order: by id, avoids deadlocks).
+      const locked = await client.query<{ guid: string; role: string }>(
+        `SELECT col_user_guid::text AS guid, col_role AS role
+         FROM   ${T}
+         WHERE  col_role = 'sysadmin' OR col_user_guid = $1
+         ORDER  BY col_user_id
+         FOR UPDATE`,
+        [userGuid],
+      );
+      const target = locked.rows.find((r) => r.guid === userGuid);
+      if (!target) return { error: "USER_NOT_FOUND" };
+
+      const demotingSysadmin =
+        target.role === "sysadmin" && role !== undefined && role !== "sysadmin";
+      const sysadmins = locked.rows.filter((r) => r.role === "sysadmin").length;
+      if (demotingSysadmin && sysadmins <= 1) return { error: "LAST_SYSADMIN" };
+
+      const result = await client.query<{ userGuid: string }>(
+        `UPDATE ${T}
+         SET    col_role       = COALESCE($7, col_role),
+                col_user_name  = $2,
+                col_email      = $3,
+                col_phone_no   = CASE WHEN $4::boolean THEN $5 ELSE col_phone_no END,
+                col_updated_by = $6,
+                col_updated_at = CURRENT_TIMESTAMP
+         WHERE  col_user_guid  = $1
+         RETURNING col_user_guid AS "userGuid"`,
+        [
+          userGuid,
+          userName,
+          email,
+          phoneNo !== undefined,
+          phoneNo || null,
+          updatedBy,
+          role ?? null,
+        ],
+      );
+      return result.rows[0] ?? { error: "USER_NOT_FOUND" };
+    });
   } catch (err) {
     const error = duplicateError(err);
     if (error) return { error };
