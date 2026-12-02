@@ -47,12 +47,92 @@ export type GetAfPaymentTicketDetailsError = "NOT_FOUND";
 export type GetAfPaymentTicketDetailsResult =
   AfPaymentTicketDetails | ErrorResult<GetAfPaymentTicketDetailsError>;
 
+/** One file of the "Attachment" section — tbl_gost_attachment rows whose col_parentid is the ticket. */
+export interface AfPaymentAttachmentDetail {
+  /** col_id */
+  attachmentId: string;
+  /** col_name (file name shown on the card) */
+  fileName: string | null;
+  /** col_s3relativepath — used to view/download */
+  relativePath: string | null;
+  /** col_contenttype, e.g. application/pdf */
+  contentType: string | null;
+  /** col_bodylength, in bytes */
+  size: number | null;
+  /** col_createddate */
+  createdDate: Date | null;
+}
+
 /** API response, keyed by page section. */
 export interface AfPaymentTicketPage {
   ticketDetails: AfPaymentTicketDetails;
+  attachmentDetails: AfPaymentAttachmentDetail[];
 }
 export type GetAfPaymentTicketPageResult =
   AfPaymentTicketPage | ErrorResult<GetAfPaymentTicketDetailsError>;
+
+/** POST /af-payment/get-stockpiling-details — one page of the Stockpiling Details table. Joi fills the defaults. */
+export interface GetAfPaymentStockpilingDetailsBody {
+  /** Salesforce record id (col_id) of the AF payment. */
+  ticketId: string;
+  page: number;
+  pageSize: number;
+}
+
+export interface Pagination {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+}
+
+/**
+ * One row of the "Stockpiling Details" table — tbl_gost_stl_pago_af_line rows linked to the
+ * AF payment (col_bmcrf_stl_pago_af__c). Comment = mapped DB column.
+ */
+export interface AfPaymentStockpilingRow {
+  /** col_id of the line (row key) */
+  lineId: string;
+  /** col_bmcrf_acopio__c */
+  stockpiling: string | null;
+  /** col_bmcrf_nro_de_documento__c (varchar) */
+  documentNumber: string | null;
+  /** col_bmcrf_tipo_de_anticipo__c */
+  typeOfAdvance: string | null;
+  /** col_bmcrf_validacion_del_boleto__c */
+  ticketValidation: string | null;
+  /** col_bmcrf_accion__c */
+  action: string | null;
+  /** col_bmcrf_prioridad_de_pago__c */
+  paymentPriority: string | null;
+}
+
+export interface AfPaymentStockpilingDetailsPage {
+  stockpilingDetails: AfPaymentStockpilingRow[];
+  pagination: Pagination;
+}
+
+/** POST /af-payment/get-bank-account-details */
+export interface GetAfPaymentBankAccountDetailsBody {
+  /** Salesforce record id (col_id) of the AF payment. */
+  ticketId: string;
+}
+
+/** Bank account of the AF payment — tbl_gost_stl_pago_af. Values are stored as text. */
+export interface AfPaymentBankAccountDetail {
+  /** col_bmcrf_bank_account_1__c */
+  bankAccount: string | null;
+  /** col_bmcrf_cantidad_1__c */
+  quantity: string | null;
+  /** col_bmcrf_payment_detail_1__c */
+  paymentDetail: string | null;
+}
+
+export interface AfPaymentBankAccountDetailsResponse {
+  bankAccountDetails: AfPaymentBankAccountDetail;
+}
+export type GetAfPaymentBankAccountDetailsResult =
+  AfPaymentBankAccountDetailsResponse | ErrorResult<GetAfPaymentTicketDetailsError>;
 
 /** POST /af-payment/get-history */
 export interface GetAfPaymentHistoryBody {

@@ -51,6 +51,16 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Ticket details fetched successfully.",
   },
+  stockpilingDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Stockpiling details fetched successfully.",
+  },
+  bankAccountDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Bank account details fetched successfully.",
+  },
   historyFetched: {
     statusFlag: true,
     statusCode: 200,
