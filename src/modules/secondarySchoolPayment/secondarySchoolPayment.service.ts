@@ -2,8 +2,9 @@ import {
   querySspAttachments,
   querySspElevatorDetails,
   querySspTicketDetail,
+  querySspTicketHistory,
 } from "./secondarySchoolPayment.model.js";
-import type { SspTicketDetails } from "./secondarySchoolPayment.types.js";
+import type { SspDetailRow, SspTicketDetails } from "./secondarySchoolPayment.types.js";
 
 /** Ticket record + elevator details + attachments. Returns null if not found. */
 export const fetchSecondaryTicketDetails = async ({
@@ -25,4 +26,14 @@ export const fetchSecondaryTicketDetails = async ({
     elevatorDetails: elevatorResult.rows,
     attachments: attachmentsResult.rows,
   };
+};
+
+/** Field-change history rows for a ticket (empty array if none). */
+export const fetchSecondaryTicketHistory = async ({
+  spptTicketId,
+}: {
+  spptTicketId: string;
+}): Promise<SspDetailRow[]> => {
+  const { rows } = await querySspTicketHistory(spptTicketId);
+  return rows;
 };

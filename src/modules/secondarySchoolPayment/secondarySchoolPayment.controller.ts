@@ -1,7 +1,7 @@
 import type { ParamsDictionary } from "express-serve-static-core";
 import { MESSAGES } from "../../constants/message.constants.js";
 import asyncWrapper from "../../utils/asyncWrapper.js";
-import { fetchSecondaryTicketDetails } from "./secondarySchoolPayment.service.js";
+import { fetchSecondaryTicketDetails, fetchSecondaryTicketHistory } from "./secondarySchoolPayment.service.js";
 import type { SspTicketIdBody } from "./secondarySchoolPayment.types.js";
 
 /** Typed handler for a JSON POST body (already validated by Joi). */
@@ -19,4 +19,15 @@ export const getSecondaryTicketDetails = handler<SspTicketIdBody>(async (req, re
   if (!result) return res.sendResponse(MESSAGES.notFound);
 
   return res.sendResponse(MESSAGES.ticketDetailsFetched, result);
+});
+
+/**
+ * GET /secondary-school-payment/get-secondaryticket-history
+ * Body: { spptTicketId } — the record's col_id.
+ */
+export const getSecondaryTicketHistory = handler<SspTicketIdBody>(async (req, res) => {
+  const { spptTicketId } = req.body;
+  const history = await fetchSecondaryTicketHistory({ spptTicketId });
+
+  return res.sendResponse(MESSAGES.ticketHistoryFetched, history);
 });

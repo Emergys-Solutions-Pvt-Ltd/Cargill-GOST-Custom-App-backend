@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getSecondaryTicketDetails } from "./secondarySchoolPayment.controller.js";
+import { getSecondaryTicketDetails, getSecondaryTicketHistory } from "./secondarySchoolPayment.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import { getSecondaryTicketDetailsSchema } from "./secondarySchoolPayment.schema.js";
 import { authenticateJwt } from "../../middlewares/auth.middleware.js";
@@ -48,6 +48,43 @@ router.get(
   authorize(...ROLES.NON_ADMIN),
   validate(getSecondaryTicketDetailsSchema, "body"),
   getSecondaryTicketDetails,
+);
+
+/**
+ * @swagger
+ * /secondary-school-payment/get-secondaryticket-history:
+ *   get:
+ *     summary: Field-change history for a secondary school payment ticket
+ *     tags: [Secondary School Payment]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [spptTicketId]
+ *             properties:
+ *               spptTicketId:
+ *                 type: string
+ *                 description: Record col_id
+ *     responses:
+ *       200:
+ *         description: Ticket history returned (empty array if no history)
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ *       422:
+ *         description: Validation error
+ */
+router.get(
+  "/get-secondaryticket-history",
+  authenticateJwt,
+  authorize(...ROLES.NON_ADMIN),
+  validate(getSecondaryTicketDetailsSchema, "body"),
+  getSecondaryTicketHistory,
 );
 
 export default router;

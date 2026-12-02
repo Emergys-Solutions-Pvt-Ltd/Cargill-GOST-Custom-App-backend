@@ -100,3 +100,20 @@ export const querySspAttachments = (ticketId: string): Promise<QueryResult<SspDe
 
   return getPool().query<SspDetailRow>(sql, [ticketId]);
 };
+
+/** Fetches field-change history for a ticket, in sequence order (oldest first). */
+export const querySspTicketHistory = (ticketId: string): Promise<QueryResult<SspDetailRow>> => {
+  const sql = `
+    SELECT
+      h.col_historyid     AS "historyId",
+      h.col_createddate   AS "Date",
+      h.col_createdbyname AS "User",
+      h.col_fieldlabel    AS "Field",
+      h.col_action        AS "Action"
+    FROM ${GOST_SCHEMA}.tbl_gost_stl_pendiente_secundaria__history h
+    WHERE h.col_parentid = $1
+    ORDER BY h.col_seq ASC, h.col_createddate ASC
+  `;
+
+  return getPool().query<SspDetailRow>(sql, [ticketId]);
+};
