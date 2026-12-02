@@ -40,6 +40,7 @@ const options: swaggerJsdoc.Options = {
       { name: "Health", description: "Service health check" },
       { name: "Auth", description: "Authentication & user context" },
       { name: "Tickets", description: "Ticket management" },
+      { name: "Secondary School Payment", description: "Secondary school payment tickets" },
       {
         name: "RBAC",
         description: "Role-based access control — users, groups, queues, departments",
@@ -47,7 +48,7 @@ const options: swaggerJsdoc.Options = {
     ],
   },
   // Scan all route files for @swagger JSDoc comments
-  apis: ["health", "auth", "ticket", "rbac"].map(routeGlob),
+  apis: ["health", "auth", "ticket", "rbac", "secondarySchoolPayment"].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);
