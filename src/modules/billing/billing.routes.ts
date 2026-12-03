@@ -51,7 +51,7 @@ const ROLES = {
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get(
+router.post(
   "/get-billing-details",
   authenticateJwt,
   authorize(...ROLES.NON_ADMIN),
@@ -98,7 +98,7 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get(
+router.post(
   "/get-billing-history",
   authenticateJwt,
   authorize(...ROLES.NON_ADMIN),
