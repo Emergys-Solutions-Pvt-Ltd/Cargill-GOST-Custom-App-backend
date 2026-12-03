@@ -6,19 +6,19 @@ import {
 } from "./secondarySchoolPayment.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import { getElevatorDetailsSchema, sspTicketIdSchema } from "./secondarySchoolPayment.schema.js";
-import { authenticateJwt } from "../../middlewares/auth.middleware.js";
-import { authorize } from "../../middlewares/authorize.middleware.js";
+// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// import { authorize } from "../../middlewares/authorize.middleware.js";
 
 const router: Router = Router();
 
-const ROLES = {
-  NON_ADMIN: ["user"],
-} as const;
+// const ROLES = {
+//   NON_ADMIN: ["user"],
+// } as const;
 
 /**
  * @swagger
  * /secondary-school-payment/get-secondaryschoolticket-details:
- *   get:
+ *   post:
  *     summary: Secondary school payment ticket details (record, attachments)
  *     tags: [Secondary School Payment]
  *     security:
@@ -34,6 +34,7 @@ const ROLES = {
  *               spptTicketId:
  *                 type: string
  *                 description: Record col_id
+ *                 example: DEMOPSE00000000001
  *     responses:
  *       200:
  *         description: Ticket details returned
@@ -46,10 +47,10 @@ const ROLES = {
  *       422:
  *         description: Validation error
  */
-router.get(
+router.post(
   "/get-secondaryschoolticket-details",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(sspTicketIdSchema, "body"),
   getSecondaryTicketDetails,
 );
@@ -57,7 +58,7 @@ router.get(
 /**
  * @swagger
  * /secondary-school-payment/get-secondaryticket-elevator-details:
- *   get:
+ *   post:
  *     summary: Paginated elevator details for a secondary school payment ticket
  *     tags: [Secondary School Payment]
  *     security:
@@ -73,6 +74,7 @@ router.get(
  *               spptTicketId:
  *                 type: string
  *                 description: Record col_id
+ *                 example: DEMOPSE00000000001
  *               page:
  *                 type: integer
  *                 minimum: 1
@@ -92,10 +94,10 @@ router.get(
  *       422:
  *         description: Validation error
  */
-router.get(
+router.post(
   "/get-secondaryticket-elevator-details",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getElevatorDetailsSchema, "body"),
   getSecondaryElevatorDetails,
 );
@@ -103,7 +105,7 @@ router.get(
 /**
  * @swagger
  * /secondary-school-payment/get-secondaryticket-history:
- *   get:
+ *   post:
  *     summary: Field-change history for a secondary school payment ticket
  *     tags: [Secondary School Payment]
  *     security:
@@ -119,6 +121,7 @@ router.get(
  *               spptTicketId:
  *                 type: string
  *                 description: Record col_id
+ *                 example: DEMOPSE00000000001
  *     responses:
  *       200:
  *         description: Ticket history returned (empty array if no history)
@@ -129,10 +132,10 @@ router.get(
  *       422:
  *         description: Validation error
  */
-router.get(
+router.post(
   "/get-secondaryticket-history",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(sspTicketIdSchema, "body"),
   getSecondaryTicketHistory,
 );
