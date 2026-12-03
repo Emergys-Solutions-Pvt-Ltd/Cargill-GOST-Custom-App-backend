@@ -21,7 +21,7 @@ const options: swaggerJsdoc.Options = {
     },
     servers: [
       {
-        url: "/api/v1",
+        url: "/api",
         description: "API v1",
       },
     ],
@@ -44,10 +44,11 @@ const options: swaggerJsdoc.Options = {
         name: "RBAC",
         description: "Role-based access control — users, groups, queues, departments",
       },
+      { name: "Billing", description: "Ticket billing details and history" },
     ],
   },
   // Scan all route files for @swagger JSDoc comments
-  apis: ["health", "auth", "ticket", "rbac"].map(routeGlob),
+  apis: ["health", "auth", "ticket", "rbac", "billing"].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

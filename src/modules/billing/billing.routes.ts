@@ -15,7 +15,7 @@ const ROLES = {
 /**
  * @swagger
  * /billing/get-billing-details:
- *   get:
+ *   post:
  *     summary: Get billing details for a ticket
  *     tags: [Billing]
  *     security:
@@ -62,7 +62,7 @@ router.post(
 /**
  * @swagger
  * /billing/get-billing-history:
- *   get:
+ *   post:
  *     summary: Get billing history for a ticket
  *     tags: [Billing]
  *     security:
