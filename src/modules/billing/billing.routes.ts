@@ -2,15 +2,15 @@ import { Router } from "express";
 import { getBillingHistory, getTicketBillingDetails } from "./billing.controller.js";
 import { getBillingHistorySchema, getTicketBillingSchema } from "./billing.schema.js";
 import { validate } from "../../middlewares/validate.middleware.js";
-import { authenticateJwt } from "../../middlewares/auth.middleware.js";
-import { authorize } from "../../middlewares/authorize.middleware.js";
+// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// import { authorize } from "../../middlewares/authorize.middleware.js";
 
 const router: Router = Router();
 
-const ROLES = {
-  ADMIN: ["sysadmin"],
-  NON_ADMIN: ["user"],
-} as const;
+// const ROLES = {
+//   ADMIN: ["sysadmin"],
+//   NON_ADMIN: ["user"],
+// } as const;
 
 /**
  * @swagger
@@ -30,7 +30,7 @@ const ROLES = {
  *             properties:
  *               ticketId:
  *                 type: string
- *                 example: "TKT-001"
+ *                 example: "DEMOFAC00000000001"
  *     responses:
  *       200:
  *         description: Billing details returned
@@ -53,8 +53,8 @@ const ROLES = {
  */
 router.post(
   "/get-billing-details",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getTicketBillingSchema, "body"),
   getTicketBillingDetails,
 );
@@ -77,7 +77,7 @@ router.post(
  *             properties:
  *               ticketId:
  *                 type: string
- *                 example: "TKT-001"
+ *                 example: "DEMOFAC00000000001"
  *     responses:
  *       200:
  *         description: Billing history returned
@@ -100,8 +100,8 @@ router.post(
  */
 router.post(
   "/get-billing-history",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getBillingHistorySchema, "body"),
   getBillingHistory,
 );
