@@ -1,6 +1,5 @@
 import {
   countSspElevatorDetails,
-  querySspAttachments,
   querySspElevatorDetails,
   querySspTicketDetail,
   querySspTicketHistory,
@@ -13,17 +12,17 @@ export const fetchSecondaryTicketDetails = async ({
 }: {
   spptTicketId: string;
 }): Promise<SspTicketDetails | null> => {
-  const [detailResult, attachmentsResult] = await Promise.all([
-    querySspTicketDetail(spptTicketId),
-    querySspAttachments(spptTicketId),
-  ]);
+  const { rows } = await querySspTicketDetail(spptTicketId);
 
-  const ticket = detailResult.rows[0];
-  if (!ticket) return null;
+  const row = rows[0];
+  if (!row) return null;
+
+  // Attachments come back joined as a JSON array column; split them out to keep the { ticket, attachments } shape.
+  const { attachments, ...ticket } = row;
 
   return {
     ticket,
-    attachments: attachmentsResult.rows,
+    attachments: (attachments as SspDetailRow[] | null) ?? [],
   };
 };
 

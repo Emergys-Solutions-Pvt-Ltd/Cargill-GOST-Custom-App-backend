@@ -27,9 +27,43 @@ t.col_id_liquidacion__c AS "Settlement ID",
 t.col_bmcrf_sec_observacio_n_de_cdp__c AS "CDP Observation",
 t.col_observacion_de_control__c AS "Control Observations",
 t.col_bmcrf_secpp_last_assigned_control_user__c AS "Last Control User",
-t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User"
+t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User",
+      att.attachments                          AS "attachments"
 
     FROM ${GOST_SCHEMA}.tbl_gost_stl_pendiente_secundaria t
+    LEFT JOIN LATERAL (
+      SELECT COALESCE(
+        json_agg(
+          json_build_object(
+            'attachmentId',     a.col_id,
+            'title',            a.col_name,
+            'contentType',      a.col_contenttype,
+            -- same ISO-UTC format the pg timestamp parser produces for top-level columns
+            'lastModifiedDate', to_char(a.col_lastmodifieddate, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+            'createdBy',        a.col_created_by_user,
+            'filePath',         a.col_s3absolutepath,
+            'relativePath',     a.col_s3relativepath,
+            'downloadCount',    a.col_download_count,
+            'previewList',      COALESCE(vl.preview_list, '[]'::json)
+          )
+          ORDER BY a.col_lastmodifieddate DESC
+        ),
+        '[]'::json
+      ) AS attachments
+      FROM ${GOST_SCHEMA}.tbl_gost_attachment a
+      LEFT JOIN (
+        SELECT
+          col_attachment_id,
+          json_agg(
+            json_build_object('userName', col_user_name, 'viewedAt', col_viewed_at)
+            ORDER BY col_viewed_at DESC
+          ) AS preview_list
+        FROM ${GOST_SCHEMA}.tbl_gost_attachment_view_logs
+        GROUP BY col_attachment_id
+      ) vl ON vl.col_attachment_id = a.col_id
+      WHERE a.col_parentid = t.col_id
+        AND COALESCE(a.col_isdeleted, false) = false
+    ) att ON true
     WHERE t.col_id = $1
       AND COALESCE(t.col_isdeleted, false) = false
     LIMIT 1
@@ -84,38 +118,6 @@ export const countSspElevatorDetails = (ticketId: string): Promise<QueryResult<{
   `;
 
   return getPool().query<{ total: string }>(sql, [ticketId]);
-};
-
-/** Fetches attachments (with preview log) for a ticket, newest first. */
-export const querySspAttachments = (ticketId: string): Promise<QueryResult<SspDetailRow>> => {
-  const sql = `
-  SELECT
-  a.col_id               AS "attachmentId",
-    a.col_name             AS "title",
-      a.col_contenttype      AS "contentType",
-        a.col_lastmodifieddate AS "lastModifiedDate",
-          a.col_created_by_user  AS "createdBy",
-            a.col_s3absolutepath   AS "filePath",
-              a.col_s3relativepath   AS "relativePath",
-                a.col_download_count   AS "downloadCount",
-                  COALESCE(vl.preview_list, '[]':: json) AS "previewList"
-    FROM ${GOST_SCHEMA}.tbl_gost_attachment a
-    LEFT JOIN(
-                    SELECT
-        col_attachment_id,
-                    json_agg(
-                      json_build_object('userName', col_user_name, 'viewedAt', col_viewed_at)
-          ORDER BY col_viewed_at DESC
-                    ) AS preview_list
-      FROM ${GOST_SCHEMA}.tbl_gost_attachment_view_logs
-      GROUP BY col_attachment_id
-                  ) vl ON vl.col_attachment_id = a.col_id
-    WHERE a.col_parentid = $1
-      AND COALESCE(a.col_isdeleted, false) = false
-    ORDER BY a.col_lastmodifieddate DESC
-    `;
-
-  return getPool().query<SspDetailRow>(sql, [ticketId]);
 };
 
 /** Fetches field-change history for a ticket, in sequence order (oldest first). */
