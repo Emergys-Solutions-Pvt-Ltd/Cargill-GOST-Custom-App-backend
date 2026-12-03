@@ -36,6 +36,26 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Ticket details fetched successfully.",
   },
+  paymentTicketDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Payment ticket details fetched successfully.",
+  },
+  countryDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Country details fetched successfully.",
+  },
+  historyDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "History details fetched successfully.",
+  },
+  pendingPaymentDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Pending payment details fetched successfully.",
+  },
   filterOptionsFetched: {
     statusFlag: true,
     statusCode: 200,

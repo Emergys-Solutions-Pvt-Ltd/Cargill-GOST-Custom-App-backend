@@ -82,7 +82,7 @@ export const getTickets = handler<GetTicketsBody>(async (req, res) => {
   // Inject allowed queues if not explicitly provided by UI
   // filters.queue = await getAllowedQueuesModel(userId!, roleCode!, filters.queue);
 
-  if (filters.queue.length === 0) {
+  if (filters.queue?.length === 0) {
     return res.sendResponse(MESSAGES.ticketsFetched, {
       tickets: [],
       pagination: {
@@ -204,7 +204,7 @@ export const getFilterOptions = handler<GetFilterOptionsBody>(async (req, res) =
   // // Inject allowed queues if not explicitly provided by UI
   // filters.queue = await getAllowedQueuesModel(userId!, roleCode!, filters.queue);
 
-  if (filters.queue.length === 0) {
+  if (filters.queue?.length === 0) {
     return res.sendResponse(MESSAGES.filterOptionsFetched, EMPTY_FILTER_OPTIONS);
   }
 
