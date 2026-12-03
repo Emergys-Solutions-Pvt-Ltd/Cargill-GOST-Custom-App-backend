@@ -41,7 +41,7 @@ const router: Router = Router();
  *               ticketId:
  *                 type: string
  *                 description: Daily action ticket col_id/name, or an LSG col_id/name. LSGs are linked to a ticket via the ticket's farmer (LSG client).
- *                 example: "DEMODAT00000000004"
+ *                 example: "DEMOLSG00000000001"
  *     responses:
  *       200:
  *         description: LSG details returned
@@ -89,7 +89,7 @@ router.post(
  *               lsgId:
  *                 type: string
  *                 description: col_id of the LSG returned by get-lsg-details
- *                 example: "DEMOLSG00000000004"
+ *                 example: "DEMOLSG00000000001"
  *     responses:
  *       200:
  *         description: LSG history returned (newest first)
@@ -137,7 +137,7 @@ router.post(
  *               lsgId:
  *                 type: string
  *                 description: col_id of the LSG returned by get-lsg-details
- *                 example: "DEMOLSG00000000004"
+ *                 example: "DEMOLSG00000000001"
  *               page:
  *                 type: integer
  *                 minimum: 1
@@ -194,7 +194,7 @@ router.post(
  *               FarmerId:
  *                 type: string
  *                 description: Farmer col_id (LSG client, col_bmcrf_cliente__c)
- *                 example: "DEMOFRM00000000004"
+ *                 example: "DEMOFRM00000000001"
  *     responses:
  *       200:
  *         description: Farmer bank accounts of the LSG (bank account, quantity and payment detail per slot 1-15)
