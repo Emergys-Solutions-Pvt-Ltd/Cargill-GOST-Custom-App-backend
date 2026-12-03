@@ -27,15 +27,32 @@ const options: swaggerJsdoc.Options = {
     ],
     components: {
       securitySchemes: {
-        BearerAuth: {
+        bearerAuth: {
           type: "http",
           scheme: "bearer",
           bearerFormat: "JWT",
           description: "AWS Cognito JWT — paste the `id_token` here.",
         },
       },
+      schemas: {
+        SuccessResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            message: { type: "string", example: "Fetched successfully." },
+            data: { description: "Endpoint-specific payload (omitted when there is none)." },
+          },
+        },
+        ErrorResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: false },
+            message: { type: "string", example: "Something went wrong." },
+          },
+        },
+      },
     },
-    security: [{ BearerAuth: [] }],
+    security: [{ bearerAuth: [] }],
     tags: [
       { name: "Health", description: "Service health check" },
       { name: "Auth", description: "Authentication & user context" },
@@ -44,10 +61,14 @@ const options: swaggerJsdoc.Options = {
         name: "RBAC",
         description: "Role-based access control — users, groups, queues, departments",
       },
+      {
+        name: "LSG",
+        description: "LSG details, history, stockpilling and farmer bank accounts",
+      },
     ],
   },
   // Scan all route files for @swagger JSDoc comments
-  apis: ["health", "auth", "ticket", "rbac"].map(routeGlob),
+  apis: ["health", "auth", "ticket", "rbac", "lsg"].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

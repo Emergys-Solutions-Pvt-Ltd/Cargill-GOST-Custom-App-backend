@@ -18,22 +18,22 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> =
     SELECT
       json_build_object(
         'lsgId',                        l.col_id,
-        'ticketNumber',                 l.col_name,
-        'assignedEquipment',            l.col_ownerid,
-        'FarmerId',                     l.col_bmcrf_cliente__c,
-        'buName',                       l.col_bmcrf_bu_name__c,
-        'abNumber',                     cli.col_name,
-        'creationDate',                 to_char(l.col_bmcrf_createddate_clone__c, 'YYYY-MM-DD'),
-        'brokerName',                   COALESCE(brk.col_bmcrf_farmer_name__c, l.col_bmcrf_corredor_name__c, l.col_bmcrf_corredor__c),
-        'countryStation',               l.col_bmcrf_bu_country_station__c,
-        'assignedUser',                 l.col_bmcrf_assigned_user__c,
-        'status',                       l.col_bmcrf_estado__c,
-        'buObservation',                l.col_bmcrf_bu_observation__c,
-        'certificationObservation',     l.col_bmcrf_certification_observation__c,
-        'settlementObservation',        l.col_bmcrf_settlement_observation__c,
-        'paymentObservation',           l.col_bmcrf_payment_observation__c,
-        'settlementControlObservation', l.col_bmcrf_settlement_control_observation__c,
-        'paymentControlObservation',    l.col_bmcrf_payment_control_observation__c
+        'Ticket Number',                  l.col_name,
+        'Assigned Equipment',             l.col_ownerid,
+        'Client',                         l.col_bmcrf_cliente__c,
+        'BU Name',                        l.col_bmcrf_bu_name__c,
+        'AB Number',                      cli.col_name,
+        'Creation Date',                  to_char(l.col_bmcrf_createddate_clone__c, 'YYYY-MM-DD'),
+        'Broker Name',                    COALESCE(brk.col_bmcrf_farmer_name__c, l.col_bmcrf_corredor_name__c, l.col_bmcrf_corredor__c),
+        'Country Station',                l.col_bmcrf_bu_country_station__c,
+        'Assigned User',                  l.col_bmcrf_assigned_user__c,
+        'Status',                         l.col_bmcrf_estado__c,
+        'BU Observation',                 l.col_bmcrf_bu_observation__c,
+        'Certification Observation',      l.col_bmcrf_certification_observation__c,
+        'Settlement Observation',         l.col_bmcrf_settlement_observation__c,
+        'Payment Observation',            l.col_bmcrf_payment_observation__c,
+        'Settlement Control Observation', l.col_bmcrf_settlement_control_observation__c,
+        'Payment Control Observation',    l.col_bmcrf_payment_control_observation__c
       ) AS "lsgDetails",
       COALESCE(
         json_agg(json_build_object('s3RelativePath', a.col_s3relativepath) ORDER BY a.col_createddate)
@@ -80,11 +80,11 @@ export const queryLsgStockpilling = (
     SELECT
       ll.col_id                            AS "lineId",
       ll.col_name                          AS "lineNumber",
-      ll.col_bmcrf_acopio__c               AS "stockpilling",
-      ll.col_bmcrf_consignatario__c        AS "consignee",
-      ll.col_nro_de_documento__c           AS "documentNumber",
-      ll.col_bmcrf_tipo_de_carga__c        AS "loadType",
-      ll.col_accion_de_pago_liquidacion__c AS "settlementPaymentAction"
+      ll.col_bmcrf_acopio__c               AS "Stockpiling",
+      ll.col_bmcrf_consignatario__c        AS "Consignee",
+      ll.col_nro_de_documento__c           AS "Document Number",
+      ll.col_bmcrf_tipo_de_carga__c        AS "Load Type",
+      ll.col_accion_de_pago_liquidacion__c AS "Payment/Settlement Action"
     FROM gost.tbl_gost_stl_lsg_line ll
     WHERE ll.col_bmcrf_stl_lsg__c = $1
     ORDER BY ll.col_name, ll.col_id

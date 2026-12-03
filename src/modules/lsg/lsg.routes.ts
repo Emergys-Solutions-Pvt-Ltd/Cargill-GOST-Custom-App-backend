@@ -12,15 +12,15 @@ import {
   getLsgStockpillingSchema,
 } from "./lsg.schema.js";
 import { validate } from "../../middlewares/validate.middleware.js";
-import { authenticateJwt } from "../../middlewares/auth.middleware.js";
-import { authorize } from "../../middlewares/authorize.middleware.js";
+// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// import { authorize } from "../../middlewares/authorize.middleware.js";
 
 const router: Router = Router();
 
-const ROLES = {
-  ADMIN: ["sysadmin"],
-  NON_ADMIN: ["user"],
-} as const;
+// const ROLES = {
+//   ADMIN: ["sysadmin"],
+//   NON_ADMIN: ["user"],
+// } as const;
 
 /**
  * @swagger
@@ -62,10 +62,10 @@ const ROLES = {
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get(
+router.post(
   "/get-lsg-details",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getLsgDetailSchema, "body"),
   getLsgDetail,
 );
@@ -110,10 +110,10 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get(
+router.post(
   "/get-lsg-history",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getLsgHistorySchema, "body"),
   getLsgHistory,
 );
@@ -167,10 +167,10 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get(
+router.post(
   "/get-lsg-stockpilling",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getLsgStockpillingSchema, "body"),
   getLsgStockpilling,
 );
@@ -221,10 +221,10 @@ router.get(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.get(
+router.post(
   "/get-lsg-farmer-bank-accounts",
-  authenticateJwt,
-  authorize(...ROLES.NON_ADMIN),
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
   validate(getLsgFarmerBankAccountsSchema, "body"),
   getLsgFarmerBankAccounts,
 );

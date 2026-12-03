@@ -24,7 +24,7 @@ export const getLsgStockpillingSchema = Joi.object<LsgStockpillingParams>({
 });
 
 
-/** FarmerId: col_id of a farmer (e.g. "DEMOLSG00000000004"). */
+/** FarmerId: col_id of a farmer / LSG client (e.g. "DEMOFRM00000000004"). */
 export const getLsgFarmerBankAccountsSchema = Joi.object<LsgFarmerBankAccountsParams>({
   FarmerId: Joi.string().trim().max(255).required(),
 });
