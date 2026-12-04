@@ -34,6 +34,29 @@ const options: swaggerJsdoc.Options = {
           description: "AWS Cognito JWT — paste the `id_token` here.",
         },
       },
+      // Standard envelope from res.sendResponse / validate middleware — referenced by every route.
+      schemas: {
+        SuccessResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            message: { type: "string" },
+            data: { description: "Endpoint-specific payload" },
+          },
+        },
+        ErrorResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: false },
+            message: { type: "string" },
+            errors: {
+              type: "object",
+              additionalProperties: { type: "string" },
+              description: "Field → message map (validation errors only)",
+            },
+          },
+        },
+      },
     },
     security: [{ BearerAuth: [] }],
     tags: [
@@ -44,10 +67,15 @@ const options: swaggerJsdoc.Options = {
         name: "RBAC",
         description: "Role-based access control — users, groups, queues, departments",
       },
+      {
+        name: "Daily Action Entries",
+        description:
+          "Daily Action Entries ticket details — header, drill-downs and attachments",
+      },
     ],
   },
   // Scan all route files for @swagger JSDoc comments
-  apis: ["health", "auth", "ticket", "rbac"].map(routeGlob),
+  apis: ["health", "auth", "ticket", "rbac", "dailyActionEntries"].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

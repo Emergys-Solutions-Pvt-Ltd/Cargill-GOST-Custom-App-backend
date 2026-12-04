@@ -277,6 +277,48 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Logged out successfully.",
   },
+
+  // ─── Daily Action Entries ──────────────────────────────────────────────────
+  dailyActionTicketNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "Daily action ticket not found.",
+  },
+  dailyActionTicketDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Daily action ticket details fetched successfully.",
+  },
+  authorizationSalesOutstandingFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Authorization sales outstanding fetched successfully.",
+  },
+  balanceProducerFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Balance producer fetched successfully.",
+  },
+  servicesPendingBillsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Services pending bills fetched successfully.",
+  },
+  billPendingFreightsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Bill pending freights fetched successfully.",
+  },
+  unsoldStocksFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Unsold stocks fetched successfully.",
+  },
+  dailyActionTicketAttachmentsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Daily action ticket attachments fetched successfully.",
+  },
 } as const satisfies Record<string, MessageConfig>;
 
 export type MessageKey = keyof typeof MESSAGES;
