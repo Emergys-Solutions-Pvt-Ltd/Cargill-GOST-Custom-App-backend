@@ -104,19 +104,23 @@ export const countLsgStockpilling = (lsgId: string): Promise<QueryResult<{ total
 };
 
 /**
- * Fetches the Farmer Bank Accounts of an LSG, always slots 1..15.
-
+ * Fetches the Farmer Bank Accounts from the LSG of a farmer (LSG client).
+ * col_bmcrf_cliente__c is an FK (not unique) — one farmer can own many LSGs — so the
+ * most recent non-deleted LSG is picked deterministically.
  */
 export const queryLsgFarmerBankAccounts = (
   farmerId: string,
 ): Promise<QueryResult<LsgFarmerBankAccountsRow>> => {
   const sql = `
     SELECT
-      f.col_bmcrf_bank_account_1__c As "Bank Account 1",
-      f.col_bmcrf_cantidad_1__c As "Quantity 1",
-      f.col_bmcrf_payment_detail_1__c As "Payment Detail 1"
-FROM gost.tbl_gost_stl_lsg f
-     WHERE f.col_bmcrf_cliente__c = $1;
+      l.col_bmcrf_bank_account_1__c   AS "Bank Account 1",
+      l.col_bmcrf_cantidad_1__c       AS "Quantity 1",
+      l.col_bmcrf_payment_detail_1__c AS "Payment Detail 1"
+    FROM gost.tbl_gost_stl_lsg l
+    WHERE l.col_bmcrf_cliente__c = $1
+      AND l.col_isdeleted IS NOT TRUE
+    ORDER BY l.col_createddate DESC NULLS LAST, l.col_id DESC
+    LIMIT 1;
   `;
   return getPool().query<LsgFarmerBankAccountsRow>(sql, [farmerId]);
 };
