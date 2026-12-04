@@ -99,6 +99,9 @@ router.post(
  *                 description: >-
  *                   Search box, whole words only. Each word must match a word in the user's name,
  *                   email, phone or role (case-insensitive), e.g. "sanket", "gmail", "9876543210".
+ *                   A search of only digits and phone punctuation (+ - ( ) . spaces) with 4+ digits
+ *                   also matches part of a phone number, ignoring "+", spaces and dashes —
+ *                   "8986578909", "+91 89865-78909" and "65789" all find "+918986578909".
  *                   Empty or null → no filter.
  *                   pagination.totalItems counts only the matching users.
  *               page:

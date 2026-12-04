@@ -77,13 +77,38 @@ const USER_SORT_SQL: Record<UserSortField, string> = {
  * and ignores operators, so user input is safe. Punctuation is turned into spaces first — the same
  * way the vector splits emails — so "virat@gmail.com" searches the words virat, gmail, com.
  */
-const SEARCH_FILTER = `WHERE col_app_user_search_vector @@
+const WORD_MATCH = `col_app_user_search_vector @@
          plainto_tsquery('simple', regexp_replace($1, '[^[:alnum:]]+', ' ', 'g'))`;
+
+/**
+ * Phone search: a search made only of digits and phone punctuation (+ - ( ) . spaces) with at
+ * least MIN_PHONE_DIGITS digits also matches any phone whose digits contain the searched digits,
+ * ignoring "+", spaces and dashes on both sides. So "8986578909", "918986578909",
+ * "+918986578909" and "+91 89865-78909" all find "+918986578909" — word search alone can't,
+ * because the vector keeps "+918986578909" as one word.
+ */
+const PHONE_LIKE = /^[\d\s+\-().]+$/;
+const MIN_PHONE_DIGITS = 4;
+const PHONE_MATCH = `regexp_replace(COALESCE(col_phone_no, ''), '[^0-9]', '', 'g') LIKE '%' || $2 || '%'`;
+
+/** WHERE clause + params for the users search. No letters/digits → no filter. */
+const buildUserSearch = (
+  search: string | null | undefined,
+): { where: string; params: string[] } => {
+  if (!search || !/[\p{L}\p{N}]/u.test(search)) return { where: "", params: [] };
+
+  const digits = search.replace(/\D/g, "");
+  if (PHONE_LIKE.test(search) && digits.length >= MIN_PHONE_DIGITS) {
+    return { where: `WHERE (${WORD_MATCH} OR ${PHONE_MATCH})`, params: [search, digits] };
+  }
+  return { where: `WHERE ${WORD_MATCH}`, params: [search] };
+};
 
 /**
  * One page of users plus the total count, for the users table.
  * search: every word must exactly match a word of the user's name, email, phone or role
- * (case-insensitive). Text with no letters/digits means no filter. The count uses the same filter.
+ * (case-insensitive); a phone-like search also matches part of a phone number (see PHONE_LIKE).
+ * Text with no letters/digits means no filter. The count uses the same filter.
  * Empty values (e.g. no phone) always sort last. col_user_id breaks ties so pages are stable.
  */
 export const getUsersModel = async ({
@@ -97,9 +122,7 @@ export const getUsersModel = async ({
   const direction = sortOrder === "desc" ? "DESC" : "ASC";
   const offset = (page - 1) * pageSize;
 
-  const hasSearch = !!search && /[\p{L}\p{N}]/u.test(search);
-  const filterParams = hasSearch ? [search] : [];
-  const where = hasSearch ? SEARCH_FILTER : "";
+  const { where, params: filterParams } = buildUserSearch(search);
   const limitParam = filterParams.length + 1;
 
   const [rowsResult, countResult] = await Promise.all([

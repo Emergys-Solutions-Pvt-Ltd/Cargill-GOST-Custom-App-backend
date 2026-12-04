@@ -20,7 +20,10 @@ export type SortOrder = "asc" | "desc";
 
 /** Users table: search + pagination + sorting. Joi fills the defaults. */
 export interface GetUsersBody {
-  /** Search box text; whole words matched against name, email, phone and role. Empty → no filter. */
+  /**
+   * Search box text; whole words matched against name, email, phone and role. A phone-like search
+   * (digits, + - ( ) . spaces; 4+ digits) also matches part of a phone number. Empty → no filter.
+   */
   search?: string | null | undefined;
   page: number;
   pageSize: number;
