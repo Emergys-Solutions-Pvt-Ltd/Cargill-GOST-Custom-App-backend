@@ -73,9 +73,9 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [ticketId]
+ *             required: [ticketHistoryId]
  *             properties:
- *               ticketId:
+ *               ticketHistoryId:
  *                 type: string
  *                 example: "DEMOFAC00000000001"
  *     responses:

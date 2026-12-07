@@ -5,7 +5,7 @@ import type { TicketBillingParams, billingHistoryParams } from "./billing.types.
 import { fetchBillingHistory, fetchTicketBillingDetails } from "./billing.service.js";
 
 /**
- * GET /billing/get-billing-details
+ * POST /billing/get-billing-details
  * Body: { ticketId } (validated by Joi)
  * Returns 200 with an empty `billingDetails` array when the ticket has no billing rows.
  */
@@ -19,8 +19,8 @@ export const getTicketBillingDetails = asyncWrapper<ParamsDictionary, unknown, T
 );
 
 /**
- * GET /billing/get-billing-history
- * Body: { ticketId } (validated by Joi)
+ * POST /billing/get-billing-history
+ * Body: { ticketHistoryId } (validated by Joi)
  * Returns 200 with an empty `billingHistory` array when the ticket has no history rows.
  */
 export const getBillingHistory = asyncWrapper<ParamsDictionary, unknown, billingHistoryParams>(
