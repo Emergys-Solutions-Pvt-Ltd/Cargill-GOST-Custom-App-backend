@@ -45,7 +45,6 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
       t.col_createdateclone__c::text             AS "Date",
       t.col_bmcrf_team__c                        AS "Team",
       t.col_bmcrf_assigned_user__c               AS "Assigned User",
-      t.col_bmcrf_assigned_user_name__c          AS "Assigned User Name",
       t.col_stl_daily_action_ticket_existing__c  AS "Existing Ticket",
       t.col_bmcrf_certification_observation__c   AS "Certification Observations",
       t.col_bmcrf_settlement_observation__c      AS "Settlement Observations",
@@ -165,7 +164,7 @@ export const queryBalanceProducer = (
       bp.col_bmcrf_settlement_exchange_value__c AS "Settlement Exchange Value",
       bp.col_bmcrf_payments_value_to_apply__c   AS "Payment Value To Apply",
       bp.col_bmcrf_isexcuseinterest__c          AS "Excuse interest",
-      bp.col_bmcrf_isreadjustment__c            AS "Readjustment"
+      bp.col_bmcrf_isreadjustment__c            AS "Readjust"
     FROM ${ticketSchema}.tbl_gost_stl_balance_producer bp
     WHERE bp.col_bmcrf_stl_daily_action_ticket__c = $1
       AND bp.col_isdeleted IS NOT TRUE
