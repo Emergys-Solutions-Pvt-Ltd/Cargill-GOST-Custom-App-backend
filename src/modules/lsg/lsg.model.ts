@@ -22,9 +22,9 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> =
         'Assigned Equipment',             l.col_ownerid,
         'Client',                         l.col_bmcrf_cliente__c,
         'BU Name',                        l.col_bmcrf_bu_name__c,
-        'AB Number',                      cli.col_name,
+        'AB Number',                      l.col_bmcrf_cliente__c,
         'Creation Date',                  to_char(l.col_bmcrf_createddate_clone__c, 'YYYY-MM-DD'),
-        'Broker Name',                    COALESCE(brk.col_bmcrf_farmer_name__c, l.col_bmcrf_corredor_name__c, l.col_bmcrf_corredor__c),
+        'Broker Name',                    l.col_bmcrf_corredor__c,
         'Country Station',                l.col_bmcrf_bu_country_station__c,
         'Assigned User',                  l.col_bmcrf_assigned_user__c,
         'Status',                         l.col_bmcrf_estado__c,
@@ -41,13 +41,11 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> =
         '[]'::json
       ) AS "attachments"
     FROM gost.tbl_gost_stl_lsg l
-    LEFT JOIN gost.tbl_gost_stl_farmer_detail cli ON cli.col_id = l.col_bmcrf_cliente__c
-    LEFT JOIN gost.tbl_gost_stl_farmer_detail brk ON brk.col_id = l.col_bmcrf_corredor__c
     LEFT JOIN gost.tbl_gost_attachment a
       ON a.col_parentid = l.col_id
      AND a.col_isdeleted IS NOT TRUE
     WHERE l.col_id = $1
-    GROUP BY l.col_id, cli.col_id, brk.col_id;
+    GROUP BY l.col_id;
   `;
   return getPool().query<LsgRow>(sql, [ticketId]);
 };
