@@ -1,14 +1,18 @@
 import { Router } from "express";
 import {
   getAfPaymentBankAccountDetails,
+  getAfPaymentFilterOptions,
   getAfPaymentHistory,
+  getAfPaymentList,
   getAfPaymentStockpilingDetails,
   getAfPaymentTicketDetails,
 } from "./af-payment.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import {
   getAfPaymentBankAccountDetailsSchema,
+  getAfPaymentFilterOptionsSchema,
   getAfPaymentHistorySchema,
+  getAfPaymentListSchema,
   getAfPaymentStockpilingDetailsSchema,
   getAfPaymentTicketDetailsSchema,
 } from "./af-payment.validation.js";
@@ -219,6 +223,139 @@ router.post(
   // authenticateJwt,
   validate(getAfPaymentHistorySchema),
   getAfPaymentHistory,
+);
+
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     AfPaymentFilters:
+ *       type: object
+ *       properties:
+ *         team:
+ *           type: array
+ *           description: Assigned Team (col_ownerid), any of.
+ *           items: { type: string }
+ *         status:
+ *           type: array
+ *           description: Status (col_bmcrf_estado__c), any of.
+ *           items: { type: string }
+ *           example: ["Pendiente"]
+ *         client:
+ *           type: array
+ *           description: Customer (col_bmcrf_farmer_name__c), any of.
+ *           items: { type: string }
+ *         createdDateFrom:
+ *           type: string
+ *           format: date
+ *           description: Date of Creation (col_bmcrf_createddate_clone__c) from, inclusive.
+ *           example: "2026-10-01"
+ *         createdDateTo:
+ *           type: string
+ *           format: date
+ *           description: Date of Creation to, inclusive.
+ *           example: "2026-11-30"
+ *         globalSearch:
+ *           type: string
+ *           description: >-
+ *             Whole-word search over every landing-table column (case-insensitive, any order).
+ *             Each word must equal a word of some column: "PAF-000001", "000001", "esperanza",
+ *             "2026-10-03" and "2026" match; part of a word ("esper", "0000") does not.
+ *             Text with no letters or digits means no filter.
+ *           example: "esperanza pendiente"
+ */
+
+/**
+ * @swagger
+ * /af-payment/get-data:
+ *   post:
+ *     summary: AF Payment — landing table (paginated, filtered, sorted)
+ *     description: >-
+ *       tbl_gost_stl_pago_af rows (deleted rows excluded). Default sort: createdDate desc.
+ *       Filters combine with AND; values within one multi-select combine with OR.
+ *     tags: [AF Payment]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             allOf:
+ *               - $ref: '#/components/schemas/AfPaymentFilters'
+ *               - type: object
+ *                 properties:
+ *                   page: { type: integer, minimum: 1, default: 1 }
+ *                   pageSize: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *                   sort:
+ *                     type: array
+ *                     maxItems: 5
+ *                     items:
+ *                       type: object
+ *                       required: [col, dir]
+ *                       properties:
+ *                         col:
+ *                           type: string
+ *                           enum: [ticketNumber, customer, team, assignedUser, status, createdDate]
+ *                         dir: { type: string, enum: [asc, desc] }
+ *     responses:
+ *       200:
+ *         description: >-
+ *           { tickets: [{ id, ticketNumber, customer, team, assignedUser, status,
+ *             createdDate (YYYY-MM-DD) }],
+ *             pagination: { total, page, pageSize, totalPages, hasNextPage, hasPrevPage } }
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/get-data",
+  // authenticateJwt,
+  validate(getAfPaymentListSchema),
+  getAfPaymentList,
+);
+
+/**
+ * @swagger
+ * /af-payment/get-filter-options:
+ *   post:
+ *     summary: AF Payment — filter panel dropdown options
+ *     description: >-
+ *       Distinct Assigned Team, Status and Customer values. Each list is narrowed by the other
+ *       active filters and the search box, but not by its own selection (so more values can be added).
+ *     tags: [AF Payment]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AfPaymentFilters'
+ *     responses:
+ *       200:
+ *         description: "{ team: [...], status: [...], client: [...] }"
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/get-filter-options",
+  // authenticateJwt,
+  validate(getAfPaymentFilterOptionsSchema),
+  getAfPaymentFilterOptions,
 );
 
 export default router;

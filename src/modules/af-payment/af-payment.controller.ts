@@ -5,13 +5,17 @@ import { isErrorResult } from "../../types/common.js";
 import asyncWrapper from "../../utils/asyncWrapper.js";
 import {
   getAfPaymentBankAccountDetailsService,
+  getAfPaymentFilterOptionsService,
   getAfPaymentHistoryService,
+  getAfPaymentListService,
   getAfPaymentStockpilingDetailsService,
   getAfPaymentTicketDetailsService,
 } from "./af-payment.service.js";
 import type {
   GetAfPaymentBankAccountDetailsBody,
+  GetAfPaymentFilterOptionsBody,
   GetAfPaymentHistoryBody,
+  GetAfPaymentListBody,
   GetAfPaymentStockpilingDetailsBody,
   GetAfPaymentTicketDetailsBody,
   GetAfPaymentTicketDetailsError,
@@ -80,4 +84,26 @@ export const getAfPaymentHistory = handler<GetAfPaymentHistoryBody>(async (req, 
   const result = await getAfPaymentHistoryService(req.body.ticketId);
 
   return res.sendResponse(MESSAGES.historyFetched, result);
+});
+
+/**
+ * POST /af-payment/get-data — landing table.
+ * Body: { page?, pageSize?, sort?, team?, status?, client?, createdDateFrom?, createdDateTo?, globalSearch? }
+ * Returns: { tickets: [...], pagination }
+ */
+export const getAfPaymentList = handler<GetAfPaymentListBody>(async (req, res) => {
+  const result = await getAfPaymentListService(req.body);
+
+  return res.sendResponse(MESSAGES.ticketsFetched, result);
+});
+
+/**
+ * POST /af-payment/get-filter-options — filter panel dropdowns.
+ * Body: same filters as get-data (no paging/sort).
+ * Returns: { team: [...], status: [...], client: [...] }
+ */
+export const getAfPaymentFilterOptions = handler<GetAfPaymentFilterOptionsBody>(async (req, res) => {
+  const result = await getAfPaymentFilterOptionsService(req.body);
+
+  return res.sendResponse(MESSAGES.filterOptionsFetched, result);
 });
