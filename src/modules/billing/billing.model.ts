@@ -14,6 +14,7 @@ export const queryTicketBillingDetails = (ticketId: string): Promise<QueryResult
       b.col_stl_cosecha__c AS "Harvest",
       b.col_stl_assigned_user__c AS "Assigned User",
       b.col_stl_certification_observation__c AS "Certification Observation",
+      b.col_ownerid AS "Assigned Equipment",
       b.col_stl_bu_name__c AS "BU Name",
       b.col_stl_accion_de_facturacion__c AS "Billing Action",
       b.col_stl_contrato_de_servicio__c AS "Service Contract",
