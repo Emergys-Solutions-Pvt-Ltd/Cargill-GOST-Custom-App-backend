@@ -19,7 +19,7 @@ t. col_bmcrf_sec_equipo__c AS "Team",
 t.col_bmcrf_sec_estado__c AS "Status",
 t.col_bmcrf_sec_payment_priority__c AS "Payment Priority",
 t.col_total_debits__c AS "Total Debits",
- 
+ t.col_total_balanced_docs__c AS "Total Credits",
 t.col_bmcrf_sec_observacio_n_de_pagos__c AS "Payment Observations",
 t.col_observacion_de_liquidacion__c AS "Liquidation Observations",
 t.col_id_pagos__c AS "Paid IDs",
@@ -109,7 +109,9 @@ s.col_secpen_vendedor__c AS "Seller"
 };
 
 /** Counts elevator detail rows linked to a ticket (for pagination). */
-export const countSspElevatorDetails = (ticketId: string): Promise<QueryResult<{ total: string }>> => {
+export const countSspElevatorDetails = (
+  ticketId: string,
+): Promise<QueryResult<{ total: string }>> => {
   const sql = `
     SELECT COUNT(*) AS total
     FROM ${GOST_SCHEMA}.tbl_gost_stl_payment_secundaria_ticket s

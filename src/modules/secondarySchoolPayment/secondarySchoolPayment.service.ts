@@ -4,7 +4,11 @@ import {
   querySspTicketDetail,
   querySspTicketHistory,
 } from "./secondarySchoolPayment.model.js";
-import type { SspDetailRow, SspElevatorDetails, SspTicketDetails } from "./secondarySchoolPayment.types.js";
+import type {
+  SspDetailRow,
+  SspElevatorDetails,
+  SspTicketDetails,
+} from "./secondarySchoolPayment.types.js";
 
 /** Ticket record + attachments. Returns null if not found. */
 export const fetchSecondaryTicketDetails = async ({
