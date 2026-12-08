@@ -48,7 +48,7 @@ export interface RtTicketDetails {
   buName: string | null;
   /** col_bmcrf_bu_observation__c */
   buObservation: string | null;
-  /** Not mapped yet */
+  /** col_ownerid */
   assignedEquipment: string | null;
   /** col_bmcrf_assigned_user__c */
   assignedUser: string | null;
@@ -114,3 +114,86 @@ export interface RtHistoryEntry {
 export interface RtHistoryResponse {
   history: RtHistoryEntry[];
 }
+
+// ─── Landing page: get-data / get-filter-options ───────────────────────────────
+
+/** Landing-table columns the UI may sort by (API names). */
+export const RT_SORTABLE_COLS = [
+  "ticketNumber",
+  "issuerClient",
+  "team",
+  "assignedUser",
+  "status",
+  "createdDate",
+] as const;
+
+export type RtSortCol = (typeof RT_SORTABLE_COLS)[number];
+
+export interface RtSortItem {
+  col: RtSortCol;
+  dir: "asc" | "desc";
+}
+
+/** Filter panel + search box. Shared by get-data and get-filter-options; Joi fills the defaults. */
+export interface RtFilters {
+  /** "Assigned Team" — col_ownerid, any of */
+  team: string[];
+  /** "Status" — col_bmcrf_estado__c, any of */
+  status: string[];
+  /** "Customer" — issuing client, col_bmcrf_cliente_emisor_name__c, any of */
+  client: string[];
+  /** "Date of Creation" from — col_createddate on or after this day (YYYY-MM-DD) */
+  createdDateFrom?: string;
+  /** "Date of Creation" to — col_createddate on or before this day (YYYY-MM-DD, whole day included) */
+  createdDateTo?: string;
+  /** Search box: whole words; each must be a word of some landing-table column (col_rt_search_vector) */
+  globalSearch?: string;
+}
+
+/** Filters that have a dropdown in the filter panel. */
+export type RtOptionFilter = "team" | "status" | "client";
+
+/** POST /rt/get-filter-options */
+export type GetRtFilterOptionsBody = RtFilters;
+
+/** POST /rt/get-data */
+export interface GetRtListBody extends RtFilters {
+  page: number;
+  pageSize: number;
+  sort: RtSortItem[];
+}
+
+/** One row of the RT landing table. Comment = mapped DB column. */
+export interface RtListRow {
+  /** col_id — record id, used to open the ticket */
+  id: string;
+  /** col_name */
+  ticketNumber: string | null;
+  /** col_bmcrf_cliente_emisor_name__c */
+  issuerClient: string | null;
+  /** col_ownerid — "Assigned Team" (mapping: Assigned Equipment) */
+  team: string | null;
+  /** col_bmcrf_assigned_user__c */
+  assignedUser: string | null;
+  /** col_bmcrf_estado__c */
+  status: string | null;
+  /** col_createddate — timestamp (UTC), returned as an ISO string */
+  createdDate: Date | null;
+}
+
+export interface RtPagination {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface RtList {
+  tickets: RtListRow[];
+  pagination: RtPagination;
+}
+
+/** Filter panel dropdown values. */
+export type RtFilterOptions = Record<RtOptionFilter, string[]>;
