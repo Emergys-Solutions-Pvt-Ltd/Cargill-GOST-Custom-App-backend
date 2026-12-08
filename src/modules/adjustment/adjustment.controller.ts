@@ -4,12 +4,16 @@ import type { MessageConfig } from "../../types/common.js";
 import { isErrorResult } from "../../types/common.js";
 import asyncWrapper from "../../utils/asyncWrapper.js";
 import {
+  getAdjustmentFilterOptionsService,
+  getAdjustmentListService,
   getBankAccountDetailsService,
   getCountryDetailsService,
   getHistoryService,
   getTicketDetailsService,
 } from "./adjustment.service.js";
 import type {
+  GetAdjustmentFilterOptionsBody,
+  GetAdjustmentListBody,
   GetBankAccountDetailsBody,
   GetCountryDetailsBody,
   GetHistoryBody,
@@ -74,4 +78,27 @@ export const getHistory = handler<GetHistoryBody>(async (req, res) => {
   const result = await getHistoryService(req.body.ticketId);
 
   return res.sendResponse(MESSAGES.historyFetched, result);
+});
+
+/**
+ * POST /adjustment/get-data — landing table.
+ * Body: { page?, pageSize?, sort?, team?, status?, client?, adjustmentConcept?, createdDateFrom?,
+ *         createdDateTo?, globalSearch? }
+ * Returns: { tickets: [...], pagination }
+ */
+export const getAdjustmentList = handler<GetAdjustmentListBody>(async (req, res) => {
+  const result = await getAdjustmentListService(req.body);
+
+  return res.sendResponse(MESSAGES.ticketsFetched, result);
+});
+
+/**
+ * POST /adjustment/get-filter-options — filter panel dropdowns.
+ * Body: same filters as get-data (no paging/sort).
+ * Returns: { team: [...], status: [...], client: [...], adjustmentConcept: [...] }
+ */
+export const getAdjustmentFilterOptions = handler<GetAdjustmentFilterOptionsBody>(async (req, res) => {
+  const result = await getAdjustmentFilterOptionsService(req.body);
+
+  return res.sendResponse(MESSAGES.filterOptionsFetched, result);
 });

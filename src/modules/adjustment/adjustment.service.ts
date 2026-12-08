@@ -1,5 +1,7 @@
 import { isErrorResult } from "../../types/common.js";
 import {
+  getAdjustmentDistinctModel,
+  getAdjustmentListModel,
   getAttachmentsModel,
   getBankAccountDetailsModel,
   getCountryDetailsModel,
@@ -7,7 +9,11 @@ import {
   getTicketDetailsModel,
 } from "./adjustment.model.js";
 import type {
+  AdjustmentFilterOptions,
+  AdjustmentFilters,
+  AdjustmentList,
   CountryDetailsPage,
+  GetAdjustmentListBody,
   GetBankAccountDetailsResult,
   GetCountryDetailsBody,
   GetTicketDetailsError,
@@ -52,3 +58,40 @@ export const getBankAccountDetailsService = async (
 export const getHistoryService = async (ticketId: string): Promise<HistoryResponse> => ({
   history: await getHistoryModel(ticketId),
 });
+
+/** Landing table: { tickets, pagination }. */
+export const getAdjustmentListService = async ({
+  page,
+  pageSize,
+  sort,
+  ...filters
+}: GetAdjustmentListBody): Promise<AdjustmentList> => {
+  const { rows, total } = await getAdjustmentListModel(filters, sort, page, pageSize);
+  const totalPages = Math.ceil(total / pageSize);
+
+  return {
+    tickets: rows,
+    pagination: {
+      total,
+      page,
+      pageSize,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
+  };
+};
+
+/** Filter panel dropdowns: { team, status, client, adjustmentConcept }, each narrowed by the other active filters. */
+export const getAdjustmentFilterOptionsService = async (
+  filters: AdjustmentFilters,
+): Promise<AdjustmentFilterOptions> => {
+  const [team, status, client, adjustmentConcept] = await Promise.all([
+    getAdjustmentDistinctModel("team", filters),
+    getAdjustmentDistinctModel("status", filters),
+    getAdjustmentDistinctModel("client", filters),
+    getAdjustmentDistinctModel("adjustmentConcept", filters),
+  ]);
+
+  return { team, status, client, adjustmentConcept };
+};

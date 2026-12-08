@@ -1,5 +1,7 @@
 import { Router } from "express";
 import {
+  getAdjustmentFilterOptions,
+  getAdjustmentList,
   getBankAccountDetails,
   getCountryDetails,
   getHistory,
@@ -7,6 +9,8 @@ import {
 } from "./adjustment.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import {
+  getAdjustmentFilterOptionsSchema,
+  getAdjustmentListSchema,
   getBankAccountDetailsSchema,
   getCountryDetailsSchema,
   getHistorySchema,
@@ -225,6 +229,143 @@ router.post(
   // authenticateJwt,
   validate(getHistorySchema),
   getHistory,
+);
+
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     AdjustmentFilters:
+ *       type: object
+ *       properties:
+ *         team:
+ *           type: array
+ *           description: Assigned Team (col_stl_team_field__c), any of.
+ *           items: { type: string }
+ *           example: ["Certification"]
+ *         status:
+ *           type: array
+ *           description: Status (col_stl_status__c), any of.
+ *           items: { type: string }
+ *         client:
+ *           type: array
+ *           description: Customer (col_stl_cliente__c), any of.
+ *           items: { type: string }
+ *         adjustmentConcept:
+ *           type: array
+ *           description: Adjustment Concept (col_stl_instrumento_de_ajuste__c), any of.
+ *           items: { type: string }
+ *         createdDateFrom:
+ *           type: string
+ *           format: date
+ *           description: Date of Creation (col_createddate) from, inclusive.
+ *           example: "2026-10-01"
+ *         createdDateTo:
+ *           type: string
+ *           format: date
+ *           description: Date of Creation to (the whole day is included).
+ *           example: "2026-11-30"
+ *         globalSearch:
+ *           type: string
+ *           description: >-
+ *             Whole-word search over every landing-table column (case-insensitive, any order).
+ *             Each word must equal a word of some column: "RAL-000001", "000001", "esperanza",
+ *             "2026-10-03" and "2026" match; part of a word ("esper", "0000") does not.
+ *             Text with no letters or digits means no filter.
+ *           example: "esperanza rosario"
+ */
+
+/**
+ * @swagger
+ * /adjustment/get-data:
+ *   post:
+ *     summary: Adjustments — landing table (paginated, filtered, sorted)
+ *     description: >-
+ *       tbl_gost_stl_request_adjustment_load rows (deleted rows excluded). Default sort: createdDate desc.
+ *       Filters combine with AND; values within one multi-select combine with OR.
+ *     tags: [Adjustment]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             allOf:
+ *               - $ref: '#/components/schemas/AdjustmentFilters'
+ *               - type: object
+ *                 properties:
+ *                   page: { type: integer, minimum: 1, default: 1 }
+ *                   pageSize: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *                   sort:
+ *                     type: array
+ *                     maxItems: 5
+ *                     items:
+ *                       type: object
+ *                       required: [col, dir]
+ *                       properties:
+ *                         col:
+ *                           type: string
+ *                           enum: [ticketNumber, customer, stockpiling, action, adjustmentConcept, team, assignedUser, status, createdDate]
+ *                         dir: { type: string, enum: [asc, desc] }
+ *     responses:
+ *       200:
+ *         description: >-
+ *           { tickets: [{ id, ticketNumber, customer, stockpiling, action, adjustmentConcept, team,
+ *             assignedUser, status, createdDate (ISO timestamp) }],
+ *             pagination: { total, page, pageSize, totalPages, hasNextPage, hasPrevPage } }
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/get-data",
+  // authenticateJwt,
+  validate(getAdjustmentListSchema),
+  getAdjustmentList,
+);
+
+/**
+ * @swagger
+ * /adjustment/get-filter-options:
+ *   post:
+ *     summary: Adjustments — filter panel dropdown options
+ *     description: >-
+ *       Distinct Assigned Team, Status, Customer and Adjustment Concept values. Each list is narrowed
+ *       by the other active filters and the search box, but not by its own selection.
+ *     tags: [Adjustment]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/AdjustmentFilters'
+ *     responses:
+ *       200:
+ *         description: "{ team: [...], status: [...], client: [...], adjustmentConcept: [...] }"
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/get-filter-options",
+  // authenticateJwt,
+  validate(getAdjustmentFilterOptionsSchema),
+  getAdjustmentFilterOptions,
 );
 
 export default router;

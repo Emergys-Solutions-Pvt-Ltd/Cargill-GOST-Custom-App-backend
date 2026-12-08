@@ -124,7 +124,7 @@ export interface AdjustmentTicketDetails {
   adjustedTons: number | null;
   /** col_stl_accion_de_liquidacion_pago__c */
   settlementPaymentAction: string | null;
-  /** col_stl_estado__c */
+  /** col_stl_status__c */
   status: string | null;
   /** Not mapped yet */
   certificationComment: string | null;
@@ -207,3 +207,97 @@ export interface AdjustmentTicketPage {
   attachmentDetails: AttachmentDetail[];
 }
 export type GetTicketPageResult = AdjustmentTicketPage | ErrorResult<GetTicketDetailsError>;
+
+// ─── Landing page ───────────────────────────────────────────────────────────────
+
+/** Landing-table columns the UI may sort by (API names). */
+export const ADJUSTMENT_SORTABLE_COLS = [
+  "ticketNumber",
+  "customer",
+  "stockpiling",
+  "action",
+  "adjustmentConcept",
+  "team",
+  "assignedUser",
+  "status",
+  "createdDate",
+] as const;
+
+export type AdjustmentSortCol = (typeof ADJUSTMENT_SORTABLE_COLS)[number];
+
+export interface AdjustmentSortItem {
+  col: AdjustmentSortCol;
+  dir: "asc" | "desc";
+}
+
+/** Filter panel + search box. Shared by get-data and get-filter-options; Joi fills the defaults. */
+export interface AdjustmentFilters {
+  /** Assigned Team — col_stl_team_field__c, any of */
+  team: string[];
+  /** Status — col_stl_status__c, any of */
+  status: string[];
+  /** Customer — col_stl_cliente__c, any of */
+  client: string[];
+  /** Adjustment Concept — col_stl_instrumento_de_ajuste__c, any of */
+  adjustmentConcept: string[];
+  /** col_createddate on or after this date (YYYY-MM-DD) */
+  createdDateFrom?: string;
+  /** col_createddate on or before this date, whole day included (YYYY-MM-DD) */
+  createdDateTo?: string;
+  /** Search box: whole words; each must be a word of some landing-table column (col_request_adjustment_load_search_vector) */
+  globalSearch?: string;
+}
+
+/** Filters that have a dropdown in the filter panel. */
+export type AdjustmentOptionFilter = "team" | "status" | "client" | "adjustmentConcept";
+
+/** POST /adjustment/get-filter-options */
+export type GetAdjustmentFilterOptionsBody = AdjustmentFilters;
+
+/** POST /adjustment/get-data */
+export interface GetAdjustmentListBody extends AdjustmentFilters {
+  page: number;
+  pageSize: number;
+  sort: AdjustmentSortItem[];
+}
+
+/** One row of the landing table. Comment = mapped DB column. */
+export interface AdjustmentListRow {
+  /** col_id — record id, used to open the ticket */
+  id: string;
+  /** col_name */
+  ticketNumber: string | null;
+  /** col_stl_cliente__c */
+  customer: string | null;
+  /** col_stl_acopio__c (Collection / Stockpiling) */
+  stockpiling: string | null;
+  /** col_stl_accion_de_liquidacion_pago__c */
+  action: string | null;
+  /** col_stl_instrumento_de_ajuste__c */
+  adjustmentConcept: string | null;
+  /** col_stl_team_field__c (Assigned Team) */
+  team: string | null;
+  /** col_stl_usuarion_asignado__c */
+  assignedUser: string | null;
+  /** col_stl_status__c */
+  status: string | null;
+  /** col_createddate — timestamp */
+  createdDate: Date | null;
+}
+
+export interface AdjustmentListPagination {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface AdjustmentList {
+  tickets: AdjustmentListRow[];
+  pagination: AdjustmentListPagination;
+}
+
+/** Filter panel dropdown values. */
+export type AdjustmentFilterOptions = Record<AdjustmentOptionFilter, string[]>;
