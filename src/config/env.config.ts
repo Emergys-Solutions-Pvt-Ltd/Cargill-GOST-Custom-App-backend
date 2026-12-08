@@ -18,6 +18,8 @@ export interface AppConfig {
   readonly appType: string;
   /** Schema holding replicated ticket tables. */
   readonly ticketSchema: string;
+  /** Schema holding the GOST app tables (tbl_gost_stl_*). GOST_SCHEMA, default "gost". */
+  readonly gostSchema: string;
   readonly tenantId: string | undefined;
   readonly clientId: string | undefined;
   readonly awsRegion: string | undefined;
@@ -75,6 +77,7 @@ const validateEnv = (): AppConfig => {
     rbacSchema: env.RBAC_SCHEMA,
     appType: env.APP_TYPE,
     ticketSchema: env.TICKET_SCHEMA,
+    gostSchema: env.GOST_SCHEMA?.trim() || "gost",
     tenantId: env.AZURE_AD_TENANT_ID,
     clientId: env.AZURE_AD_CLIENT_ID,
     awsRegion: env.STORAGE_S3_BUCKET_REGION,

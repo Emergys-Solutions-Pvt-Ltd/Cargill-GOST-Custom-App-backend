@@ -1,0 +1,150 @@
+import { Router } from "express";
+import {
+  getSecTicketFilterOptions,
+  getSecTickets,
+} from "./secondary-school-payment-ticket.controller.js";
+import { validate } from "../../middlewares/validate.middleware.js";
+import {
+  getSecTicketFilterOptionsSchema,
+  getSecTicketsSchema,
+} from "./secondary-school-payment-ticket.validation.js";
+// TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
+// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+
+const router: Router = Router();
+
+/**
+ * @swagger
+ * components:
+ *   schemas:
+ *     SecTicketFilters:
+ *       type: object
+ *       properties:
+ *         team:
+ *           type: array
+ *           description: Assigned Team (col_bmcrf_sec_equipo__c), any of.
+ *           items: { type: string }
+ *           example: ["Payment"]
+ *         status:
+ *           type: array
+ *           description: Status (col_bmcrf_sec_estado__c), any of.
+ *           items: { type: string }
+ *           example: ["Pendiente"]
+ *         beneficiary:
+ *           type: array
+ *           description: Beneficiary (col_bmcrf_secpp_beneficiario__c), any of.
+ *           items: { type: string }
+ *         createdDateFrom:
+ *           type: string
+ *           format: date
+ *           description: Date of Creation from (inclusive).
+ *           example: "2026-10-01"
+ *         createdDateTo:
+ *           type: string
+ *           format: date
+ *           description: Date of Creation to (the whole day is included).
+ *           example: "2026-11-30"
+ *         globalSearch:
+ *           type: string
+ *           description: >-
+ *             Whole-word search over every landing-table column (case-insensitive, any order).
+ *             Each word must equal a word of some column: "PSE-000010", "000010", "rossi",
+ *             "2026-11-17" and "2026" match; part of a word ("ross", "0000") does not.
+ *             Text with no letters or digits means no filter.
+ *           example: "rossi payment"
+ */
+
+/**
+ * @swagger
+ * /secondary-school-payment-ticket/get-data:
+ *   post:
+ *     summary: Secondary School Payment Ticket — landing table (paginated, filtered, sorted)
+ *     description: >-
+ *       tbl_gost_stl_pendiente_secundaria rows (deleted rows excluded). Default sort: createdDate desc.
+ *       Filters combine with AND; values within one multi-select combine with OR.
+ *     tags: [Secondary School Payment Ticket]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             allOf:
+ *               - $ref: '#/components/schemas/SecTicketFilters'
+ *               - type: object
+ *                 properties:
+ *                   page: { type: integer, minimum: 1, default: 1 }
+ *                   pageSize: { type: integer, minimum: 1, maximum: 100, default: 10 }
+ *                   sort:
+ *                     type: array
+ *                     maxItems: 5
+ *                     items:
+ *                       type: object
+ *                       required: [col, dir]
+ *                       properties:
+ *                         col:
+ *                           type: string
+ *                           enum: [ticketNumber, broker, beneficiary, createdDate, status, team, assignedUser]
+ *                         dir: { type: string, enum: [asc, desc] }
+ *     responses:
+ *       200:
+ *         description: >-
+ *           { tickets: [{ id, ticketNumber, broker, beneficiary, createdDate (ISO timestamp),
+ *             status, team, assignedUser }],
+ *             pagination: { total, page, pageSize, totalPages, hasNextPage, hasPrevPage } }
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/get-data",
+  // authenticateJwt,
+  validate(getSecTicketsSchema),
+  getSecTickets,
+);
+
+/**
+ * @swagger
+ * /secondary-school-payment-ticket/get-filter-options:
+ *   post:
+ *     summary: Secondary School Payment Ticket — filter panel dropdown options
+ *     description: >-
+ *       Distinct Team, Status and Beneficiary values. Each list is narrowed by the other active
+ *       filters and the search box, but not by its own selection (so more values can be added).
+ *     tags: [Secondary School Payment Ticket]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/SecTicketFilters'
+ *     responses:
+ *       200:
+ *         description: "{ team: [...], status: [...], beneficiary: [...] }"
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       422:
+ *         description: Validation error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post(
+  "/get-filter-options",
+  // authenticateJwt,
+  validate(getSecTicketFilterOptionsSchema),
+  getSecTicketFilterOptions,
+);
+
+export default router;

@@ -1,0 +1,85 @@
+// Secondary School Payment Ticket app — table gost.tbl_gost_stl_pendiente_secundaria (data team mapping).
+
+/** Landing-table columns the UI may sort by (API names). */
+export const SEC_TICKET_SORTABLE_COLS = [
+  "ticketNumber",
+  "broker",
+  "beneficiary",
+  "createdDate",
+  "status",
+  "team",
+  "assignedUser",
+] as const;
+
+export type SecTicketSortCol = (typeof SEC_TICKET_SORTABLE_COLS)[number];
+
+export interface SecTicketSortItem {
+  col: SecTicketSortCol;
+  dir: "asc" | "desc";
+}
+
+/** Filter panel + search box. Shared by get-data and get-filter-options; Joi fills the defaults. */
+export interface SecTicketFilters {
+  /** "Assigned Team" — col_bmcrf_sec_equipo__c, any of */
+  team: string[];
+  /** "Status" — col_bmcrf_sec_estado__c, any of */
+  status: string[];
+  /** "Beneficiary" — col_bmcrf_secpp_beneficiario__c, any of */
+  beneficiary: string[];
+  /** "Date of Creation" from — col_createddate on or after this day (YYYY-MM-DD) */
+  createdDateFrom?: string;
+  /** "Date of Creation" to — col_createddate on or before this day (YYYY-MM-DD, whole day included) */
+  createdDateTo?: string;
+  /** Search box: whole words; each must be a word of some landing-table column */
+  globalSearch?: string;
+}
+
+/** Filters that have a dropdown in the filter panel. */
+export type SecTicketOptionFilter = "team" | "status" | "beneficiary";
+
+/** POST /secondary-school-payment-ticket/get-filter-options */
+export type GetSecTicketFilterOptionsBody = SecTicketFilters;
+
+/** POST /secondary-school-payment-ticket/get-data */
+export interface GetSecTicketsBody extends SecTicketFilters {
+  page: number;
+  pageSize: number;
+  sort: SecTicketSortItem[];
+}
+
+/** One row of the landing table. Comment = mapped DB column. */
+export interface SecTicketRow {
+  /** col_id — record id, used to open the ticket */
+  id: string;
+  /** col_name */
+  ticketNumber: string | null;
+  /** col_bmcrf_secpp_corredor__c (shown as "Corridor" in the UI) */
+  broker: string | null;
+  /** col_bmcrf_secpp_beneficiario__c */
+  beneficiary: string | null;
+  /** col_createddate — timestamp (UTC), returned as an ISO string */
+  createdDate: string | null;
+  /** col_bmcrf_sec_estado__c */
+  status: string | null;
+  /** col_bmcrf_sec_equipo__c */
+  team: string | null;
+  /** col_bmcrf_secpp_usuario_asignado__c */
+  assignedUser: string | null;
+}
+
+export interface SecTicketPagination {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface SecTicketList {
+  tickets: SecTicketRow[];
+  pagination: SecTicketPagination;
+}
+
+/** Filter panel dropdown values. */
+export type SecTicketFilterOptions = Record<SecTicketOptionFilter, string[]>;
