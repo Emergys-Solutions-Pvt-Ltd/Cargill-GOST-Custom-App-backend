@@ -45,7 +45,7 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> =
       ON a.col_parentid = l.col_id
      AND a.col_isdeleted IS NOT TRUE
     WHERE l.col_id = $1
-    GROUP BY l.col_id, cli.col_id, brk.col_id;
+    GROUP BY l.col_id;
   `;
   return getPool().query<LsgRow>(sql, [ticketId]);
 };
