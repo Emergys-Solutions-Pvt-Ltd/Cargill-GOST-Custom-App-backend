@@ -28,15 +28,68 @@ const options: swaggerJsdoc.Options = {
     ],
     components: {
       securitySchemes: {
-        BearerAuth: {
+        // Key must match the `security: - bearerAuth: []` used in route JSDoc
+        bearerAuth: {
           type: "http",
           scheme: "bearer",
           bearerFormat: "JWT",
           description: "AWS Cognito JWT — paste the `id_token` here.",
         },
       },
+      schemas: {
+        // Envelope produced by res.sendResponse() (middlewares/responseHelper.ts)
+        SuccessResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: true },
+            message: { type: "string", example: "Fetched successfully." },
+            data: { description: "Endpoint-specific payload" },
+          },
+        },
+        ErrorResponse: {
+          type: "object",
+          properties: {
+            success: { type: "boolean", example: false },
+            message: { type: "string", example: "Validation error." },
+            data: { description: "Optional error details" },
+          },
+        },
+        // Mirrors `filterFields` in modules/ticket/ticket.schema.ts
+        TicketFilters: {
+          type: "object",
+          properties: {
+            userId: { type: "integer" },
+            roleCode: { type: "string" },
+            ticketType: {
+              type: "string",
+              enum: ["ALL", "SERVICE_REQUEST", "INCIDENT", "TASK"],
+              default: "ALL",
+            },
+            queue: { type: "array", items: { type: "string" } },
+            priority: { type: "array", items: { type: "integer" } },
+            status: { type: "array", items: { type: "string" } },
+            employee: { type: "array", items: { type: "string" }, description: "Incident only" },
+            requestor: { type: "array", items: { type: "string" }, description: "Incident only" },
+            categoryLevel1: { type: "array", items: { type: "string" }, description: "Incident only" },
+            categoryLevel2: { type: "array", items: { type: "string" }, description: "Incident only" },
+            categoryLevel3: { type: "array", items: { type: "string" }, description: "Incident only" },
+            shortDescription: { type: "string", maxLength: 200 },
+            description: { type: "string", maxLength: 200 },
+            resolution: { type: "string", maxLength: 200 },
+            openDateFrom: { type: "string", format: "date-time" },
+            openDateTo: { type: "string", format: "date-time" },
+            dueDateFrom: { type: "string", format: "date-time" },
+            dueDateTo: { type: "string", format: "date-time" },
+            resolveDateFrom: { type: "string", format: "date-time", description: "Incident only" },
+            resolveDateTo: { type: "string", format: "date-time", description: "Incident only" },
+            closedDateFrom: { type: "string", format: "date-time" },
+            closedDateTo: { type: "string", format: "date-time" },
+            globalSearch: { type: "string", maxLength: 500 },
+          },
+        },
+      },
     },
-    security: [{ BearerAuth: [] }],
+    security: [{ bearerAuth: [] }],
     tags: [
       { name: "Health", description: "Service health check" },
       { name: "Auth", description: "Authentication & user context" },
@@ -45,10 +98,14 @@ const options: swaggerJsdoc.Options = {
         name: "RBAC",
         description: "Role-based access control — users, groups, queues, departments",
       },
+      { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
+      { name: "AF Payment", description: "AF payment tickets — landing page and details" },
+      { name: "Billing", description: "Billing tickets — landing page" },
     ],
   },
   // Scan all route files for @swagger JSDoc comments
-  apis: ["health", "auth", "ticket", "rbac"].map(routeGlob),
+  // New modules must be added here to show up in /api-docs.
+  apis: ["health", "auth", "ticket", "rbac", "adjustment", "af-payment", "billing"].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);
