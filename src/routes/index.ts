@@ -9,6 +9,7 @@ import afPaymentRoutes from "../modules/af-payment/af-payment.routes.js";
 import billingRoutes from "../modules/billing/billing.routes.js";
 import dailyActionEntryRoutes from "../modules/daily-action-entry/daily-action-entry.routes.js";
 import lsgRoutes from "../modules/lsg/lsg.routes.js";
+import rtRoutes from "../modules/rt/rt.routes.js";
 
 const router: Router = Router();
 
@@ -21,5 +22,6 @@ router.use("/af-payment", afPaymentRoutes);
 router.use("/billing", billingRoutes);
 router.use("/daily-action-entry", dailyActionEntryRoutes);
 router.use("/lsg", lsgRoutes);
+router.use("/rt", rtRoutes);
 
 export default router;

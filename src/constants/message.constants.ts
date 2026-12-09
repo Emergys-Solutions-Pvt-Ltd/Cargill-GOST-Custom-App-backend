@@ -81,6 +81,11 @@ export const MESSAGES = {
     statusCode: 404,
     messageText: "AF payment ticket not found.",
   },
+  rtNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "RT ticket not found.",
+  },
   filterOptionsFetched: {
     statusFlag: true,
     statusCode: 200,
