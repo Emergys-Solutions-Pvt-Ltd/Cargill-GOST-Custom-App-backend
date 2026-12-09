@@ -158,7 +158,14 @@ router.post(
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/SuccessResponse'
+ *               allOf:
+ *                 - $ref: '#/components/schemas/SuccessResponse'
+ *                 - type: object
+ *                   properties:
+ *                     message:
+ *                       example: "Pending payment details fetched successfully."
+ *                     data:
+ *                       $ref: '#/components/schemas/PendingPaymentDetail'
  *       401:
  *         description: Unauthorized
  *         content:

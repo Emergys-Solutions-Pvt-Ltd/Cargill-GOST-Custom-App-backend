@@ -10,6 +10,17 @@ const routeGlob = (moduleName: string): string =>
     .join(currentDir, "..", "modules", moduleName, `${moduleName}.routes.{ts,js}`)
     .replace(/\\/g, "/");
 
+type SchemaProp = { type: string; nullable: true };
+
+// Builds "<label> 1".."<label> 15" nullable properties; `numberIdx` marks which indexes are numeric.
+const numberedFields = (label: string, numberIdx: number[] = []): Record<string, SchemaProp> =>
+  Object.fromEntries(
+    Array.from({ length: 15 }, (_, i) => [
+      `${label} ${i + 1}`,
+      { type: numberIdx.includes(i + 1) ? "number" : "string", nullable: true as const },
+    ]),
+  );
+
 const options: swaggerJsdoc.Options = {
   definition: {
     openapi: "3.0.0",
@@ -85,6 +96,24 @@ const options: swaggerJsdoc.Options = {
             closedDateFrom: { type: "string", format: "date-time" },
             closedDateTo: { type: "string", format: "date-time" },
             globalSearch: { type: "string", maxLength: 500 },
+          },
+        },
+        // Mirrors `PendingPaymentDetailRow` in modules/payment-ticket/payment-ticket.types.ts
+        PendingPaymentDetail: {
+          type: "object",
+          properties: {
+            id: { type: "string", example: "DEMOPPY00000000001" },
+            "Days Delay": { type: "number", nullable: true },
+            Harvest: { type: "string", nullable: true },
+            Transmitter: { type: "number", nullable: true },
+            Detail: { type: "string", nullable: true },
+            "Billing Type": { type: "string", nullable: true },
+            "Created Date": { type: "string", nullable: true },
+            Aging: { type: "number", nullable: true },
+            "Aging 2": { type: "string", nullable: true },
+            ...numberedFields("Bank Account"),
+            ...numberedFields("Quantity"),
+            ...numberedFields("Payment Detail", [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
           },
         },
       },
