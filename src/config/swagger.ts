@@ -101,11 +101,21 @@ const options: swaggerJsdoc.Options = {
       { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
       { name: "AF Payment", description: "AF payment tickets — landing page and details" },
       { name: "Billing", description: "Billing tickets — landing page" },
+      { name: "Daily Action Entry", description: "Daily action entry tickets — landing page" },
     ],
   },
   // Scan all route files for @swagger JSDoc comments
   // New modules must be added here to show up in /api-docs.
-  apis: ["health", "auth", "ticket", "rbac", "adjustment", "af-payment", "billing"].map(routeGlob),
+  apis: [
+    "health",
+    "auth",
+    "ticket",
+    "rbac",
+    "adjustment",
+    "af-payment",
+    "billing",
+    "daily-action-entry",
+  ].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);
