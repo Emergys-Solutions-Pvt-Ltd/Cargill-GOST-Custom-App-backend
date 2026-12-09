@@ -88,8 +88,8 @@ export interface AdjustmentTicketDetails {
   relatedDocumentNumber: string | null;
   /** col_stl_moneda__c */
   currency: string | null;
-  /** col_stl_total__c */
-  rate: number | null;
+  /** col_stl_total__c (text in the new DDL; read as text so it is always a string) */
+  rate: string | null;
   /** col_stl_tarifa__c */
   total: number | null;
   /** col_stl_motivo_del_ajuste__c */
