@@ -130,7 +130,7 @@ const options: swaggerJsdoc.Options = {
       },
       { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
       { name: "AF Payment", description: "AF payment tickets — landing page and details" },
-      { name: "Billing", description: "Billing tickets — landing page" },
+      { name: "Billing", description: "Billing tickets — landing page, details and history" },
       { name: "Daily Action Entry", description: "Daily action entry tickets — landing page" },
       { name: "LSG", description: "LSG tickets — landing page" },
       { name: "RT", description: "RT tickets — landing page and details" },
