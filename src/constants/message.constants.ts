@@ -56,6 +56,11 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Country details fetched successfully.",
   },
+  stockpilingDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Stockpiling details fetched successfully.",
+  },
   bankAccountDetailsFetched: {
     statusFlag: true,
     statusCode: 200,
@@ -70,6 +75,11 @@ export const MESSAGES = {
     statusFlag: false,
     statusCode: 404,
     messageText: "Adjustment ticket not found.",
+  },
+  afPaymentNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "AF payment ticket not found.",
   },
   filterOptionsFetched: {
     statusFlag: true,
