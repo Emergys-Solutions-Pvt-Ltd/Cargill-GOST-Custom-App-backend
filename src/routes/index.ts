@@ -11,6 +11,7 @@ import dailyActionEntryRoutes from "../modules/daily-action-entry/daily-action-e
 import lsgRoutes from "../modules/lsg/lsg.routes.js";
 import rtRoutes from "../modules/rt/rt.routes.js";
 import secTicketRoutes from "../modules/secondary-school-payment-ticket/secondary-school-payment-ticket.routes.js";
+import paymentTicketRoutes from "../modules/payment-ticket/payment-ticket.routes.js";
 
 const router: Router = Router();
 
@@ -25,5 +26,6 @@ router.use("/daily-action-entry", dailyActionEntryRoutes);
 router.use("/lsg", lsgRoutes);
 router.use("/rt", rtRoutes);
 router.use("/secondary-school-payment-ticket", secTicketRoutes);
+router.use("/payment-ticket", paymentTicketRoutes);
 
 export default router;
