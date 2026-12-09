@@ -21,8 +21,9 @@ const options: swaggerJsdoc.Options = {
     },
     servers: [
       {
-        url: "/api/v1",
-        description: "API v1",
+        // Must match the mount path in app.ts: app.use("/api", apiRouter)
+        url: "/api",
+        description: "API",
       },
     ],
     components: {

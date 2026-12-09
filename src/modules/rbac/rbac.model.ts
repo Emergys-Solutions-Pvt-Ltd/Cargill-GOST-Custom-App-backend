@@ -19,20 +19,20 @@ const uniqueViolation = (err: unknown): string | undefined => {
   return e.code === "23505" ? e.constraint : undefined;
 };
 
-/** Unique indexes on <gold>.tbl_app_user (data-team names — must match the DB). */
-const GOLD_EMAIL_UNIQUE = "gold_uq_app_user_email_ci";
-const GOLD_USER_NAME_UNIQUE = "gold_uq_app_user_user_name_ci";
+/** Unique indexes on <gost>.tbl_gost_app_user (data-team names — must match the DB). */
+const GOST_EMAIL_UNIQUE = "gost_uq_app_user_email_ci";
+const GOST_USER_NAME_UNIQUE = "gost_uq_app_user_user_name_ci";
 
-/** Maps a unique violation on tbl_app_user to its error code, or undefined for other errors. */
+/** Maps a unique violation on tbl_gost_app_user to its error code, or undefined for other errors. */
 const duplicateError = (err: unknown): "EMAIL_EXISTS" | "USER_NAME_EXISTS" | undefined => {
   const constraint = uniqueViolation(err);
-  if (constraint === GOLD_EMAIL_UNIQUE) return "EMAIL_EXISTS";
-  if (constraint === GOLD_USER_NAME_UNIQUE) return "USER_NAME_EXISTS";
+  if (constraint === GOST_EMAIL_UNIQUE) return "EMAIL_EXISTS";
+  if (constraint === GOST_USER_NAME_UNIQUE) return "USER_NAME_EXISTS";
   return undefined;
 };
 
 /**
- * Inserts a user into <gold>.tbl_app_user. col_user_guid and col_created_at come from
+ * Inserts a user into <gost>.tbl_gost_app_user. col_user_guid and col_created_at come from
  * column defaults. Email and user name are unique case-insensitively (indexes above).
  */
 export const addUserModel = async ({
@@ -42,11 +42,11 @@ export const addUserModel = async ({
   phoneNo,
   createdBy,
 }: AddUserInput): Promise<AddUserResult> => {
-  const { rbacSchema } = getConfig();
+  const { gostSchema } = getConfig();
 
   try {
     const result = await getPool().query<{ userGuid: string }>(
-      `INSERT INTO ${rbacSchema}.tbl_app_user
+      `INSERT INTO ${gostSchema}.tbl_gost_app_user
          (col_user_name, col_email, col_phone_no, col_role, col_created_by)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING col_user_guid AS "userGuid"`,
@@ -118,7 +118,7 @@ export const getUsersModel = async ({
   sortBy,
   sortOrder,
 }: GetUsersBody): Promise<{ rows: UserListItem[]; totalItems: number }> => {
-  const { rbacSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const direction = sortOrder === "desc" ? "DESC" : "ASC";
   const offset = (page - 1) * pageSize;
 
@@ -132,14 +132,14 @@ export const getUsersModel = async ({
               col_user_name AS "userName",
               col_email     AS "email",
               col_phone_no  AS "phoneNo"
-       FROM   ${rbacSchema}.tbl_app_user
+       FROM   ${gostSchema}.tbl_gost_app_user
        ${where}
        ORDER  BY ${USER_SORT_SQL[sortBy]} ${direction} NULLS LAST, col_user_id ${direction}
        LIMIT  $${limitParam} OFFSET $${limitParam + 1}`,
       [...filterParams, pageSize, offset],
     ),
     getPool().query<{ total: string }>(
-      `SELECT COUNT(*) AS total FROM ${rbacSchema}.tbl_app_user ${where}`,
+      `SELECT COUNT(*) AS total FROM ${gostSchema}.tbl_gost_app_user ${where}`,
       filterParams,
     ),
   ]);
@@ -163,8 +163,8 @@ export const editUserModel = async ({
   phoneNo,
   updatedBy,
 }: EditUserInput): Promise<EditUserResult> => {
-  const { rbacSchema } = getConfig();
-  const T = `${rbacSchema}.tbl_app_user`;
+  const { gostSchema } = getConfig();
+  const T = `${gostSchema}.tbl_gost_app_user`;
 
   try {
     return await withTransaction<EditUserResult>(async (client) => {
@@ -226,8 +226,8 @@ export const deleteUsersModel = async ({
   userGuids,
   requestedBy,
 }: DeleteUsersInput): Promise<DeleteUsersResult> => {
-  const { rbacSchema } = getConfig();
-  const T = `${rbacSchema}.tbl_app_user`;
+  const { gostSchema } = getConfig();
+  const T = `${gostSchema}.tbl_gost_app_user`;
 
   return withTransaction<DeleteUsersResult>(async (client) => {
     // Lock every sysadmin row plus the targeted rows (lock order: by id, avoids deadlocks).

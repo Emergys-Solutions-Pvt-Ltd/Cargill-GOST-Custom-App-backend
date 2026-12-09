@@ -42,14 +42,13 @@ export const getRoleCodeByEmail = async (email: string): Promise<string | null> 
     return cached;
   }
 
-  const { rbacSchema } = getConfig();
+  // GOST users: one table, role stored on the user row ('sysadmin' | 'user'); no active flag.
+  const { gostSchema } = getConfig();
   const result = await getPool().query<{ roleCode: string }>(
     `
-    SELECT r.role_code AS "roleCode"
-    FROM   ${rbacSchema}.app_user au
-    JOIN   ${rbacSchema}.role      r  ON r.role_id = au.role_id
-    WHERE  LOWER(au.email) = LOWER($1)
-      AND  au.is_active = TRUE
+    SELECT col_role AS "roleCode"
+    FROM   ${gostSchema}.tbl_gost_app_user
+    WHERE  LOWER(col_email) = LOWER($1)
     LIMIT 1
   `,
     [email],
@@ -79,13 +78,12 @@ export const getUserIdByEmail = async (email: string): Promise<string | null> =>
     return cached;
   }
 
-  const { rbacSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const result = await getPool().query<{ userId: string }>(
     `
-    SELECT au.user_id AS "userId"
-    FROM   ${rbacSchema}.app_user au
-    WHERE  LOWER(au.email) = LOWER($1)
-      AND  au.is_active = TRUE
+    SELECT col_user_id::text AS "userId"
+    FROM   ${gostSchema}.tbl_gost_app_user
+    WHERE  LOWER(col_email) = LOWER($1)
     LIMIT 1
   `,
     [email],

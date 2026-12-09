@@ -11,7 +11,6 @@ import { responseHelper } from "./middlewares/responseHelper.js";
 import logger from "./utils/logger.js";
 import { MESSAGES } from "./constants/message.constants.js";
 import { swaggerSpec } from "./config/swagger.js";
-import { getConfig } from "./config/env.config.js";
 
 const app: Express = express();
 
@@ -50,7 +49,8 @@ app.use((_req, res, next) => {
   res.setHeader("Pragma", "no-cache");
   next();
 });
-app.use("", apiRouter);
+// Every API route is under /api (keep in sync with the Swagger server URL in config/swagger.ts).
+app.use("/api", apiRouter);
 
 // 404 — catch all unmatched routes, return JSON (not Express default HTML)
 app.use((_req, res) => {

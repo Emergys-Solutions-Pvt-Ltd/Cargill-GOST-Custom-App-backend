@@ -12,12 +12,10 @@ export interface AppConfig {
   readonly port: number;
   readonly env: string | undefined;
   readonly db: DbConfig;
-  /** Schema holding RBAC tables (app_user, role, department, groups, queue, ...). */
-  readonly rbacSchema: string;
   /** "HR" | "GENERIC" */
   readonly appType: string;
-  /** Schema holding replicated ticket tables. */
-  readonly ticketSchema: string;
+  /** The only DB schema the app uses: every table (users, GOST tickets, /tickets). GOST_SCHEMA, default "gost". */
+  readonly gostSchema: string;
   readonly tenantId: string | undefined;
   readonly clientId: string | undefined;
   readonly awsRegion: string | undefined;
@@ -32,9 +30,7 @@ const REQUIRED_ENV = [
   "DB_USERNAME",
   "DB_PASSWORD",
   "DB_NAME",
-  "RBAC_SCHEMA",
   "APP_TYPE",
-  "TICKET_SCHEMA",
 ] as const;
 
 type RequiredEnvKey = (typeof REQUIRED_ENV)[number];
@@ -72,9 +68,8 @@ const validateEnv = (): AppConfig => {
     port: Number(env.PORT) || 3000,
     env: env.NODE_ENV,
     db,
-    rbacSchema: env.RBAC_SCHEMA,
     appType: env.APP_TYPE,
-    ticketSchema: env.TICKET_SCHEMA,
+    gostSchema: env.GOST_SCHEMA?.trim() || "gost",
     tenantId: env.AZURE_AD_TENANT_ID,
     clientId: env.AZURE_AD_CLIENT_ID,
     awsRegion: env.STORAGE_S3_BUCKET_REGION,

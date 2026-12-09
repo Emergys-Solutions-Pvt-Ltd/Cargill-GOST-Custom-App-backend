@@ -22,7 +22,7 @@ export const queryTickets = (
   pageSize: number,
   offset: number,
 ): Promise<QueryResult<TicketListRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
     id as id,
@@ -38,7 +38,7 @@ export const queryTickets = (
         BMCServiceDesk__clientId__c as "clientId",
         request_definition_formula__c AS "ticketFormName",
         createddate::timestamp AS "ticketOpenDate"
-    FROM ${ticketSchema}.bmcservicedesk__incident__c
+    FROM ${gostSchema}.bmcservicedesk__incident__c
     UNION ALL
     SELECT
         id as id,
@@ -51,7 +51,7 @@ export const queryTickets = (
         BMCServiceDesk__Client_ID__c as "clientId",
         null AS "ticketFormName",
         BMCServiceDesk__openDateTime__c::timestamp AS "ticketOpenDate"
-    FROM ${ticketSchema}.bmcservicedesk__task__c
+    FROM ${gostSchema}.bmcservicedesk__task__c
 
     ORDER BY "ticketOpenDate" DESC
     LIMIT $1 OFFSET $2
@@ -62,15 +62,15 @@ export const queryTickets = (
 
 /** Counts total tickets (legacy). */
 export const countTickets = (): Promise<QueryResult<CountRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
    WITH combined AS (
         SELECT name
-        FROM ${ticketSchema}.bmcservicedesk__incident__c
+        FROM ${gostSchema}.bmcservicedesk__incident__c
         UNION ALL
 
         SELECT name
-        FROM ${ticketSchema}.bmcservicedesk__task__c
+        FROM ${gostSchema}.bmcservicedesk__task__c
     )
     SELECT COUNT(*) AS total
     FROM combined
@@ -88,7 +88,7 @@ export const countTickets = (): Promise<QueryResult<CountRow>> => {
 export const queryServiceRequestFormDetails = (
   ticketId: string,
 ): Promise<QueryResult<ServiceRequestFormRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
 
   const sql = `
     SELECT
@@ -131,7 +131,7 @@ export const queryServiceRequestFormDetails = (
 
       bmcservicedesk__queue__c                AS "queue",
       Staff_Email__c             AS "staff"
-    FROM ${ticketSchema}.bmcservicedesk__incident__c
+    FROM ${gostSchema}.bmcservicedesk__incident__c
     WHERE id = $1
   `;
 
@@ -140,7 +140,7 @@ export const queryServiceRequestFormDetails = (
 
 /** Fetches action history for a ticket. */
 export const queryActionHistory = (ticketId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     select
     bmcservicedesk__actionid__c as "action" ,
@@ -151,7 +151,7 @@ export const queryActionHistory = (ticketId: string): Promise<QueryResult<Detail
   bmcservicedesk__note__c as "note",
   bmcservicedesk__description__c as "description",
   bmcservicedesk__duration__c as "duration"
-   from ${ticketSchema}.bmcservicedesk__incidenthistory__c ih
+   from ${gostSchema}.bmcservicedesk__incidenthistory__c ih
  where bmcservicedesk__fkincident__c = $1
  ORDER BY ih.bmcservicedesk__date__c DESC;
   `;
@@ -161,7 +161,7 @@ export const queryActionHistory = (ticketId: string): Promise<QueryResult<Detail
 
 /** Fetches notes and attachments (with preview log) for a ticket or task. */
 export const queryNotesAndAttachments = (ticketId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
       SELECT
       a.name as "title",
@@ -172,7 +172,7 @@ export const queryNotesAndAttachments = (ticketId: string): Promise<QueryResult<
       a.id as "attachmentId",
       a.download_count,
       COALESCE(vl.preview_list, '[]'::json) AS preview_list
-    FROM ${ticketSchema}.attachment a
+    FROM ${gostSchema}.attachment a
     LEFT JOIN (
       SELECT
         attachment_id,
@@ -180,7 +180,7 @@ export const queryNotesAndAttachments = (ticketId: string): Promise<QueryResult<
           json_build_object('user_name', user_name,'viewed_at', viewed_at,'user_role',user_role)
           ORDER BY viewed_at DESC
         ) AS preview_list
-      FROM ${ticketSchema}.attachment_view_logs
+      FROM ${gostSchema}.attachment_view_logs
       GROUP BY attachment_id
     ) vl ON vl.attachment_id = a.id
     WHERE a.parentid  = $1
@@ -192,13 +192,13 @@ export const queryNotesAndAttachments = (ticketId: string): Promise<QueryResult<
 
 /** Fetches field-change history for a ticket. */
 export const queryIncidentHistory = (ticketId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
      select
       "CreatedDate" as "Date",
       "CreatedByName" as "User",
       "Action" as "Actions"
-     from ${ticketSchema}.bmcservicedesk__Incident__History	where "ParentId" = $1 order by "Seq" asc
+     from ${gostSchema}.bmcservicedesk__Incident__History	where "ParentId" = $1 order by "Seq" asc
   `;
 
   return getPool().query<DetailRow>(sql, [ticketId]);
@@ -206,7 +206,7 @@ export const queryIncidentHistory = (ticketId: string): Promise<QueryResult<Deta
 
 /** Fetches tasks linked to a ticket. */
 export const queryLinkedTasks = (ticketId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
   select
   name as "taskId",
@@ -215,7 +215,7 @@ export const queryLinkedTasks = (ticketId: string): Promise<QueryResult<DetailRo
   bmcservicedesk__queue__c as "queue",
   bmcservicedesk__duedatetime__c as "dueDate",
   staff_formula__c as "staff"
-  from ${ticketSchema}.bmcservicedesk__task__c where bmcservicedesk__fkincident__c = $1
+  from ${gostSchema}.bmcservicedesk__task__c where bmcservicedesk__fkincident__c = $1
 
   `;
 
@@ -224,11 +224,11 @@ export const queryLinkedTasks = (ticketId: string): Promise<QueryResult<DetailRo
 
 /** Fetches the incident number for a ticket id. */
 export const queryLinkedIncidents = (ticketId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     select
     name as "incidentId"
-     from ${ticketSchema}.bmcservicedesk__incident__c	where id = $1
+     from ${gostSchema}.bmcservicedesk__incident__c	where id = $1
   `;
 
   return getPool().query<DetailRow>(sql, [ticketId]);
@@ -236,7 +236,7 @@ export const queryLinkedIncidents = (ticketId: string): Promise<QueryResult<Deta
 
 /** Fetches the Task fields required by the task form detail screen. */
 export const queryTaskFormDetails = (taskId: string): Promise<QueryResult<TaskFormRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       "contact_formula__c"                      AS "contact",
@@ -261,7 +261,7 @@ export const queryTaskFormDetails = (taskId: string): Promise<QueryResult<TaskFo
       "staff_formula__c"          AS "staff",
       "bmcservicedesk__duedatetime__c" AS "dueDate",
       "bmcservicedesk__closedatetime__c" AS "closeDate"
-    FROM ${ticketSchema}.bmcservicedesk__task__c
+    FROM ${gostSchema}.bmcservicedesk__task__c
     WHERE id = $1
   `;
 
@@ -274,7 +274,7 @@ export const queryTaskFormDetails = (taskId: string): Promise<QueryResult<TaskFo
 
 /** Fetches action history for a task. */
 export const queryTaskActionHistory = (taskId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
     bmcservicedesk__action_id__c   as "action",
@@ -284,10 +284,10 @@ export const queryTaskActionHistory = (taskId: string): Promise<QueryResult<Deta
     sender_formula__c as "sender",
     bmcservicedesk__description__c as "description",
     bmcservicedesk__note__c as "note"
-    FROM gold.bmcservicedesk__taskhistory__c
+    FROM ${gostSchema}.bmcservicedesk__taskhistory__c
     WHERE bmcservicedesk__taskid__c in (select name
 from
-${ticketSchema}.bmcservicedesk__task__c
+${gostSchema}.bmcservicedesk__task__c
 where id=$1
 )
  ORDER BY bmcservicedesk__date__c DESC;`;
@@ -300,11 +300,11 @@ where id=$1
  * NOTE: placeholder (empty SELECT list) — unused; tasks use queryNotesAndAttachments.
  */
 export const queryTaskNotesAndAttachments = (taskId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
 
-    FROM ${ticketSchema}.bmcservicedesk__taskhistory__c
+    FROM ${gostSchema}.bmcservicedesk__taskhistory__c
     WHERE id = $1
     ORDER BY last_modified DESC
   `;
@@ -314,11 +314,11 @@ export const queryTaskNotesAndAttachments = (taskId: string): Promise<QueryResul
 
 /** Fetches approval history for a task. NOTE: placeholder table — currently unused. */
 export const queryTaskApprovalHistory = (taskId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
 
   const sql = `
     SELECT *
-    FROM ${ticketSchema}.approval_history_table
+    FROM ${gostSchema}.approval_history_table
     WHERE ticket_id = $1
     ORDER BY step_approved_date DESC
   `;
@@ -328,13 +328,13 @@ export const queryTaskApprovalHistory = (taskId: string): Promise<QueryResult<De
 
 /** Fetches field-change history for a task. */
 export const queryTaskIncidentHistory = (taskId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
     "CreatedDate" as "Date",
     "CreatedByName" as "User",
     "Action" as "Actions"
-    FROM ${ticketSchema}.bmcservicedesk__task__History
+    FROM ${gostSchema}.bmcservicedesk__task__History
     WHERE "ParentId" = $1 order by "Seq" asc
   `;
 
@@ -375,15 +375,15 @@ export const queryTaskLinkedIncidents = (taskId: string): Promise<QueryResult<De
  * @param ticketId Salesforce incident ID (e.g. alTUv00000HdlwXMAR)
  */
 export const querySubmittedForm = (ticketId: string): Promise<QueryResult<SubmittedFormRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       bmcservicedesk__input__c    AS "input",
       bmcservicedesk__response__c AS "response"
-    FROM ${ticketSchema}.bmcservicedesk__srm_requestdetailinputs__c bsrc
+    FROM ${gostSchema}.bmcservicedesk__srm_requestdetailinputs__c bsrc
     WHERE bmcservicedesk__fkrequestdetail__c = (
       SELECT id
-      FROM ${ticketSchema}.bmcservicedesk__srm_requestdetail__c bsrc2
+      FROM ${gostSchema}.bmcservicedesk__srm_requestdetail__c bsrc2
       WHERE bsrc2.bmcservicedesk__fkincident__c = $1
     )
     and is_not_visible is null
@@ -568,9 +568,9 @@ export const queryIncidentTickets = (
   pageSize: number,
   offset: number,
 ): Promise<QueryResult<TicketListRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const p = params.length;
-  const sql = `SELECT ${INCIDENT_COLS} FROM ${ticketSchema}.bmcservicedesk__incident__c ${whereClause}
+  const sql = `SELECT ${INCIDENT_COLS} FROM ${gostSchema}.bmcservicedesk__incident__c ${whereClause}
      ORDER BY "ticketOpenDate" DESC
      LIMIT $${p + 1} OFFSET $${p + 2}`;
   return getPool().query<TicketListRow>(sql, [...params, pageSize, offset]);
@@ -582,9 +582,9 @@ export const queryTaskTickets = (
   pageSize: number,
   offset: number,
 ): Promise<QueryResult<TicketListRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const p = params.length;
-  const sql = `SELECT ${TASK_COLS} FROM ${ticketSchema}.bmcservicedesk__task__c ${whereClause}
+  const sql = `SELECT ${TASK_COLS} FROM ${gostSchema}.bmcservicedesk__task__c ${whereClause}
      ORDER BY "ticketOpenDate" DESC
      LIMIT $${p + 1} OFFSET $${p + 2}`;
   return getPool().query<TicketListRow>(sql, [...params, pageSize, offset]);
@@ -630,13 +630,13 @@ export const queryUnionTickets = (
   offset: number,
   sort: SortItem[],
 ): Promise<QueryResult<TicketListRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const iLen = incParams.length;
   const orderBy = buildSortClause(sort);
 
   const sql = `
   WITH filtered AS MATERIALIZED(
-      SELECT ${INCIDENT_COLS} FROM ${ticketSchema}.mv_ticket_it ${incWhere}
+      SELECT ${INCIDENT_COLS} FROM ${gostSchema}.mv_ticket_it ${incWhere}
 )
       SELECT ${FILTERED_INCIDENT_COLS} FROM filtered
      ${orderBy}
@@ -649,9 +649,9 @@ export const countIncidentTickets = (
   whereClause: string,
   params: unknown[],
 ): Promise<QueryResult<CountRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   return getPool().query<CountRow>(
-    `SELECT COUNT(*) AS total FROM ${ticketSchema}.bmcservicedesk__incident__c ${whereClause}`,
+    `SELECT COUNT(*) AS total FROM ${gostSchema}.bmcservicedesk__incident__c ${whereClause}`,
     params,
   );
 };
@@ -660,9 +660,9 @@ export const countTaskTickets = (
   whereClause: string,
   params: unknown[],
 ): Promise<QueryResult<CountRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   return getPool().query<CountRow>(
-    `SELECT COUNT(*) AS total FROM ${ticketSchema}.bmcservicedesk__task__c ${whereClause}`,
+    `SELECT COUNT(*) AS total FROM ${gostSchema}.bmcservicedesk__task__c ${whereClause}`,
     params,
   );
 };
@@ -674,8 +674,8 @@ export const countUnionTickets = (
   _taskWhere?: string,
   _taskParams?: unknown[],
 ): Promise<QueryResult<CountRow>> => {
-  const { ticketSchema } = getConfig();
-  const sql = ` SELECT COUNT(id) as total FROM ${ticketSchema}.mv_ticket_it ${incWhere}
+  const { gostSchema } = getConfig();
+  const sql = ` SELECT COUNT(id) as total FROM ${gostSchema}.mv_ticket_it ${incWhere}
   `;
   return getPool().query<CountRow>(sql, [...incParams]);
 };
@@ -688,9 +688,9 @@ export const queryIncidentDistinct = (
   whereClause: string,
   params: unknown[],
 ): Promise<QueryResult<DistinctValueRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   return getPool().query<DistinctValueRow>(
-    `SELECT DISTINCT ${col} AS value FROM ${ticketSchema}.bmcservicedesk__incident__c ${whereClause} AND ${col} IS NOT NULL ORDER BY ${col}`,
+    `SELECT DISTINCT ${col} AS value FROM ${gostSchema}.bmcservicedesk__incident__c ${whereClause} AND ${col} IS NOT NULL ORDER BY ${col}`,
     params,
   );
 };
@@ -701,9 +701,9 @@ export const queryTaskDistinct = (
   whereClause: string,
   params: unknown[],
 ): Promise<QueryResult<DistinctValueRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   return getPool().query<DistinctValueRow>(
-    `SELECT DISTINCT ${col} AS value FROM ${ticketSchema}.bmcservicedesk__task__c ${whereClause} AND ${col} IS NOT NULL ORDER BY ${col}`,
+    `SELECT DISTINCT ${col} AS value FROM ${gostSchema}.bmcservicedesk__task__c ${whereClause} AND ${col} IS NOT NULL ORDER BY ${col}`,
     params,
   );
 };
@@ -714,9 +714,9 @@ export const queryUnionDistinct = (
   incWhere: string,
   incParams: unknown[],
 ): Promise<QueryResult<DistinctValueRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
-  SELECT DISTINCT ${col} AS value FROM ${ticketSchema}.mv_ticket_it ${incWhere} AND ${col} IS NOT NULL
+  SELECT DISTINCT ${col} AS value FROM ${gostSchema}.mv_ticket_it ${incWhere} AND ${col} IS NOT NULL
   ORDER BY value
   `;
   return getPool().query<DistinctValueRow>(sql, [...incParams]);
@@ -726,9 +726,9 @@ export const queryUnionDistinct = (
 export const incrementAttachmentDownloadCount = (
   attachmentId: string,
 ): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
-    UPDATE ${ticketSchema}.attachment
+    UPDATE ${gostSchema}.attachment
     SET download_count = download_count + 1
     WHERE id = $1
   `;
@@ -742,9 +742,9 @@ export const insertAttachmentViewLog = (
   userName: string,
   userRole: string,
 ): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
-    INSERT INTO ${ticketSchema}.attachment_view_logs (attachment_id, user_id,user_name,user_role,viewed_at)
+    INSERT INTO ${gostSchema}.attachment_view_logs (attachment_id, user_id,user_name,user_role,viewed_at)
     VALUES ($1, $2, $3,$4,NOW())
   `;
   return getPool().query<DetailRow>(sql, [attachmentId, userId, userName, userRole]);
@@ -752,11 +752,11 @@ export const insertAttachmentViewLog = (
 
 /** Fetches the parent incident number for a task. */
 export const queryLinkedIncidentsForTask = (ticketId: string): Promise<QueryResult<DetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
 SELECT i.name as "incidentId"
-FROM ${ticketSchema}.bmcservicedesk__task__c t
-INNER JOIN gold.bmcservicedesk__incident__c i
+FROM ${gostSchema}.bmcservicedesk__task__c t
+INNER JOIN ${gostSchema}.bmcservicedesk__incident__c i
     ON i.id = t.bmcservicedesk__fkincident__c
 WHERE t.id = $1;
   `;
