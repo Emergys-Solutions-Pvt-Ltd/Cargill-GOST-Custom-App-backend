@@ -117,12 +117,12 @@ export interface PaymentTicketRow {
   id: string;
   "Ticket Number": string | null;
   "Team": string | null;
-  "Client Name": string | null;
+  "Client": string | null;
   "Status": string | null;
-  "Created Date Clone": string | null;
+  "Created Date": string | null; // YYYY-MM-DD
   "Payment Priority": string | null;
   "Assigned User": string | null;
-  "Observation": string | null;
+  "BU Observation": string | null;
   "Settlement Observation": string | null;
   "Control Observation": string | null;
   "Payment Observation": string | null;

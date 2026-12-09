@@ -16,9 +16,9 @@ export interface AppConfig {
   readonly rbacSchema: string;
   /** "HR" | "GENERIC" */
   readonly appType: string;
-  /** Schema holding replicated ticket tables. */
+  /** Schema of the old BMC service-desk tables, used only by the /tickets module. */
   readonly ticketSchema: string;
-  /** Schema holding the GOST app tables (tbl_gost_stl_*). GOST_SCHEMA, default "gost". */
+  /** Schema of every GOST app table (tbl_gost_*). GOST_SCHEMA, default "gost". */
   readonly gostSchema: string;
   readonly tenantId: string | undefined;
   readonly clientId: string | undefined;

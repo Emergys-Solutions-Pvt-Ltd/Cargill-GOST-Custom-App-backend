@@ -199,7 +199,7 @@ export const getPaymentTicketDistinctModel = async (
 export const queryPaymentTicketDetails = (
   ticketId: string,
 ): Promise<QueryResult<PaymentTicketRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       pt.col_id                                          AS "id",
@@ -207,7 +207,7 @@ export const queryPaymentTicketDetails = (
       pt.col_bmcrf_team__c                               AS "Team",
       pt.col_bmcrf_client_name__c                        AS "Client",
       pt.col_bmcrf_status__c                             AS "Status",
-      pt.col_bmcrf_createddateclone__c                   AS "Created Date",
+      pt.col_bmcrf_createddateclone__c::text             AS "Created Date",
       pt.col_bmcrf_payment_priority__c                   AS "Payment Priority",
       pt.col_bmcrf_assigned_user__c                      AS "Assigned User",
       pt.col_bmcrf_observation__c                        AS "BU Observation",
@@ -224,7 +224,7 @@ export const queryPaymentTicketDetails = (
       pt.col_bmcrf_last_assigned_control_user__c         AS "Last Control User",
       pt.col_bmcrf_last_assigned_payment_user__c         AS "Last Payment User",
       pt.col_bmcrf_last_assigned_payment_control_user__c AS "Last Payment Control User"
-    FROM ${ticketSchema}.tbl_gost_stl_payment_ticket pt
+    FROM ${gostSchema}.tbl_gost_stl_payment_ticket pt
     WHERE pt.col_id = $1
       AND pt.col_isdeleted IS NOT TRUE
     LIMIT 1
@@ -238,7 +238,7 @@ export const queryPendingPayments = (
   pageSize: number,
   offset: number,
 ): Promise<QueryResult<PendingPaymentRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       pp.col_id                       AS "id",
@@ -257,7 +257,7 @@ export const queryPendingPayments = (
       pp.col_bmcrf_doc_date__c        AS "Doc Date",
       pp.col_bmcrf_maturity_doc__c    AS "Maturity Doc",
       pp.col_bmcrf_days_delay__c      AS "Days Delay"
-    FROM ${ticketSchema}.tbl_gost_stl_pending_payment pp
+    FROM ${gostSchema}.tbl_gost_stl_pending_payment pp
     WHERE pp.col_bmcrf_stl_payment_ticket__c = $1
       AND pp.col_isdeleted IS NOT TRUE
     ORDER BY pp.col_createddate ASC, pp.col_id ASC
@@ -270,7 +270,7 @@ export const queryPendingPayments = (
 export const queryPendingPaymentDetails = (
   pendingPaymentId: string,
 ): Promise<QueryResult<PendingPaymentDetailRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       pp.col_id                        AS "id",
@@ -279,7 +279,7 @@ export const queryPendingPaymentDetails = (
       pp.col_bmcrf_transmitter__c      AS "Transmitter",
       pp.col_bmcrf_detail__c           AS "Detail",
       pp.col_bmcrf_billing_type__c     AS "Billing Type",
-      pp.col_bmcrf_createddateclone__c AS "Created Date",
+      pp.col_bmcrf_createddateclone__c::text AS "Created Date",
       pp.col_bmcrf_aging__c            AS "Aging",
       pp.col_bmcrf_aging_2__c          AS "Aging 2",
       pp.col_bmcrf_bank_account_1__c    AS "Bank Account 1",
@@ -327,7 +327,7 @@ export const queryPendingPaymentDetails = (
       pp.col_bmcrf_payment_detail_13__c AS "Payment Detail 13",
       pp.col_bmcrf_payment_detail_14__c AS "Payment Detail 14",
       pp.col_bmcrf_payment_detail_15__c AS "Payment Detail 15"
-    FROM ${ticketSchema}.tbl_gost_stl_pending_payment pp
+    FROM ${gostSchema}.tbl_gost_stl_pending_payment pp
     WHERE pp.col_id = $1
       AND pp.col_isdeleted IS NOT TRUE
     LIMIT 1
@@ -337,10 +337,10 @@ export const queryPendingPaymentDetails = (
 
 /** Counts the pending-payment lines linked to a payment ticket. */
 export const countPendingPayments = (ticketId: string): Promise<QueryResult<CountRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT COUNT(*) AS "total"
-    FROM ${ticketSchema}.tbl_gost_stl_pending_payment pp
+    FROM ${gostSchema}.tbl_gost_stl_pending_payment pp
     WHERE pp.col_bmcrf_stl_payment_ticket__c = $1
       AND pp.col_isdeleted IS NOT TRUE
   `;
@@ -351,7 +351,7 @@ export const countPendingPayments = (ticketId: string): Promise<QueryResult<Coun
 export const queryPaymentTicketAttachments = (
   ticketId: string,
 ): Promise<QueryResult<PaymentTicketAttachmentRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       a.col_id               AS "attachmentId",
@@ -363,7 +363,7 @@ export const queryPaymentTicketAttachments = (
       a.col_s3relativepath   AS "relativePath",
       a.col_download_count   AS "downloadCount",
       COALESCE(vl.preview_list, '[]'::json) AS "previewList"
-    FROM ${ticketSchema}.tbl_gost_attachment a
+    FROM ${gostSchema}.tbl_gost_attachment a
     LEFT JOIN (
       SELECT
         col_attachment_id,
@@ -371,7 +371,7 @@ export const queryPaymentTicketAttachments = (
           json_build_object('userName', col_user_name, 'viewedAt', col_viewed_at)
           ORDER BY col_viewed_at DESC
         ) AS preview_list
-      FROM ${ticketSchema}.tbl_gost_attachment_view_logs
+      FROM ${gostSchema}.tbl_gost_attachment_view_logs
       GROUP BY col_attachment_id
     ) vl ON vl.col_attachment_id = a.col_id
     WHERE a.col_parentid = $1
@@ -385,13 +385,13 @@ export const queryPaymentTicketAttachments = (
 export const queryPaymentTicketHistory = (
   ticketId: string,
 ): Promise<QueryResult<PaymentTicketHistoryRow>> => {
-  const { ticketSchema } = getConfig();
+  const { gostSchema } = getConfig();
   const sql = `
     SELECT
       h.col_createddate   AS "Created Date",
       h.col_createdbyname AS "Created By",
       h.col_action        AS "Action"
-    FROM ${ticketSchema}.tbl_gost_stl_payment_ticket__history h
+    FROM ${gostSchema}.tbl_gost_stl_payment_ticket__history h
     WHERE h.col_parentid = $1
     ORDER BY h.col_createddate DESC, h.col_seq DESC, h.col_historyid DESC
   `;
