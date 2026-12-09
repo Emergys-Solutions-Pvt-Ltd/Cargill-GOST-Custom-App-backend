@@ -40,8 +40,8 @@ export interface RtTicketDetails {
   commercialDiscount: string | null;
   /** col_bmcrf_traslada_servicios_al_receptor__c (text) */
   transferServicesToReceiver: string | null;
-  /** col_bmcrf_kilos_totals_a_transferir__c (integer) */
-  totalKilogramsToTransfer: number | null;
+  /** col_bmcrf_kilos_totals_a_transferir__c (text in the new DDL; read as text so it is always a string) */
+  totalKilogramsToTransfer: string | null;
   /** col_createddate */
   creationDate: Date | null;
   /** col_bmcrf_bu_name__c */

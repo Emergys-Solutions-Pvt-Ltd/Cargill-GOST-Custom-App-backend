@@ -39,7 +39,7 @@ export const getRtTicketDetailsModel = async (
             col_bmcrf_gastos_de_flete__c                 AS "freightCharges",
             col_bmcrf_descuento_comercial__c             AS "commercialDiscount",
             col_bmcrf_traslada_servicios_al_receptor__c  AS "transferServicesToReceiver",
-            col_bmcrf_kilos_totals_a_transferir__c       AS "totalKilogramsToTransfer",
+            col_bmcrf_kilos_totals_a_transferir__c::text AS "totalKilogramsToTransfer",
             col_createddate                              AS "creationDate",
             col_bmcrf_bu_name__c                         AS "buName",
             col_bmcrf_bu_observation__c                  AS "buObservation",
