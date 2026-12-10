@@ -51,56 +51,6 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Ticket details fetched successfully.",
   },
-  paymentTicketDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Payment ticket details fetched successfully.",
-  },
-  countryDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Country details fetched successfully.",
-  },
-  stockpilingDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Stockpiling details fetched successfully.",
-  },
-  bankAccountDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Bank account details fetched successfully.",
-  },
-  historyFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "History fetched successfully.",
-  },
-  adjustmentNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "Adjustment ticket not found.",
-  },
-  afPaymentNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "AF payment ticket not found.",
-  },
-  rtNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "RT ticket not found.",
-  },
-  historyDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "History details fetched successfully.",
-  },
-  pendingPaymentDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Pending payment details fetched successfully.",
-  },
   billingDetailsFetched: {
     statusFlag: true,
     statusCode: 200,
@@ -110,11 +60,6 @@ export const MESSAGES = {
     statusFlag: true,
     statusCode: 200,
     messageText: "Billing history fetched successfully.",
-  },
-  lsgDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "LSG details fetched successfully.",
   },
   filterOptionsFetched: {
     statusFlag: true,
@@ -341,48 +286,6 @@ export const MESSAGES = {
     statusFlag: true,
     statusCode: 200,
     messageText: "Logged out successfully.",
-  },
-
-  // ─── Daily Action Entries ──────────────────────────────────────────────────
-  dailyActionTicketNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "Daily action ticket not found.",
-  },
-  dailyActionTicketDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Daily action ticket details fetched successfully.",
-  },
-  authorizationSalesOutstandingFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Authorization sales outstanding fetched successfully.",
-  },
-  balanceProducerFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Balance producer fetched successfully.",
-  },
-  servicesPendingBillsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Services pending bills fetched successfully.",
-  },
-  billPendingFreightsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Bill pending freights fetched successfully.",
-  },
-  unsoldStocksFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Unsold stocks fetched successfully.",
-  },
-  dailyActionTicketAttachmentsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Daily action ticket attachments fetched successfully.",
   },
 } as const satisfies Record<string, MessageConfig>;
 
