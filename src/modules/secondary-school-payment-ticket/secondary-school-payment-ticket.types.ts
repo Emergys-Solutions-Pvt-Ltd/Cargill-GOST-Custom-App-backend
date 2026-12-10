@@ -37,10 +37,10 @@ export interface SecTicketFilters {
 /** Filters that have a dropdown in the filter panel. */
 export type SecTicketOptionFilter = "team" | "status" | "beneficiary";
 
-/** POST /secondary-school-payment-ticket/get-filter-options */
+/** POST /secondary-school-payment/get-filter-options */
 export type GetSecTicketFilterOptionsBody = SecTicketFilters;
 
-/** POST /secondary-school-payment-ticket/get-data */
+/** POST /secondary-school-payment/get-data */
 export interface GetSecTicketsBody extends SecTicketFilters {
   page: number;
   pageSize: number;

@@ -15,7 +15,7 @@ const handler = <Body>(...args: Parameters<typeof asyncWrapper<ParamsDictionary,
   asyncWrapper<ParamsDictionary, unknown, Body>(...args);
 
 /**
- * POST /secondary-school-payment-ticket/get-data — landing table.
+ * POST /secondary-school-payment/get-data — landing table.
  * Body: { page?, pageSize?, sort?, team?, status?, beneficiary?, createdDateFrom?, createdDateTo?, globalSearch? }
  * Returns: { tickets: [...], pagination }
  */
@@ -26,7 +26,7 @@ export const getSecTickets = handler<GetSecTicketsBody>(async (req, res) => {
 });
 
 /**
- * POST /secondary-school-payment-ticket/get-filter-options — filter panel dropdowns.
+ * POST /secondary-school-payment/get-filter-options — filter panel dropdowns.
  * Body: same filters as get-data (no paging/sort).
  * Returns: { team: [...], status: [...], beneficiary: [...] }
  */

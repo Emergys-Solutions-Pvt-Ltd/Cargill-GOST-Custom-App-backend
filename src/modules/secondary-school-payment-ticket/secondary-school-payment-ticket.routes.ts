@@ -56,13 +56,13 @@ const router: Router = Router();
 
 /**
  * @swagger
- * /secondary-school-payment-ticket/get-data:
+ * /secondary-school-payment/get-data:
  *   post:
  *     summary: Secondary School Payment Ticket — landing table (paginated, filtered, sorted)
  *     description: >-
  *       tbl_gost_stl_pendiente_secundaria rows (deleted rows excluded). Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
- *     tags: [Secondary School Payment Ticket]
+ *     tags: [Secondary School Payment]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -112,13 +112,13 @@ router.post(
 
 /**
  * @swagger
- * /secondary-school-payment-ticket/get-filter-options:
+ * /secondary-school-payment/get-filter-options:
  *   post:
  *     summary: Secondary School Payment Ticket — filter panel dropdown options
  *     description: >-
  *       Distinct Team, Status and Beneficiary values. Each list is narrowed by the other active
  *       filters and the search box, but not by its own selection (so more values can be added).
- *     tags: [Secondary School Payment Ticket]
+ *     tags: [Secondary School Payment]
  *     security:
  *       - bearerAuth: []
  *     requestBody:

@@ -136,6 +136,16 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Billing history fetched successfully.",
   },
+  elevatorDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Elevator details fetched successfully.",
+  },
+  ticketHistoryFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Ticket history fetched successfully.",
+  },
   filterOptionsFetched: {
     statusFlag: true,
     statusCode: 200,
