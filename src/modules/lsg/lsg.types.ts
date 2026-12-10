@@ -135,8 +135,8 @@ export interface LsgRow {
 }
 
 export interface LsgStockpillingParams {
-  /** col_id of the LSG returned by get-lsg-details. */
-  lsgId: string;
+  /** LSG col_id (the lsgId returned by get-lsg-details). */
+  ticketId: string;
   page: number;
   pageSize: number;
 }
@@ -165,7 +165,8 @@ export interface LsgStockpillingList {
 }
 
 export interface LsgHistoryParams {
-  lsgId: string;
+  /** LSG col_id (the lsgId returned by get-lsg-details). */
+  ticketId: string;
 }
 
 /** One field-change entry from the LSG history table. */

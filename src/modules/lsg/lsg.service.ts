@@ -68,21 +68,21 @@ export const fetchLsgDetail = async ({ ticketId }: LsgDetailParams): Promise<Lsg
 };
 
 /** Returns the history entries for one LSG record (empty array if none). */
-export const fetchLsgHistory = async ({ lsgId }: LsgHistoryParams): Promise<LsgHistoryRow[]> => {
-  const result = await queryLsgHistory(lsgId);
+export const fetchLsgHistory = async ({ ticketId }: LsgHistoryParams): Promise<LsgHistoryRow[]> => {
+  const result = await queryLsgHistory(ticketId);
   return result.rows;
 };
 
 /** Returns one page of stockpilling lines for an LSG, with pagination metadata. */
 export const fetchLsgStockpilling = async ({
-  lsgId,
+  ticketId,
   page,
   pageSize,
 }: LsgStockpillingParams): Promise<LsgStockpillingList> => {
   const offset = (page - 1) * pageSize;
   const [dataResult, countResult] = await Promise.all([
-    queryLsgStockpilling(lsgId, pageSize, offset),
-    countLsgStockpilling(lsgId),
+    queryLsgStockpilling(ticketId, pageSize, offset),
+    countLsgStockpilling(ticketId),
   ]);
 
   const total = parseInt(countResult.rows[0]?.total ?? "0", 10);

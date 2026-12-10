@@ -61,13 +61,13 @@ export const getLsgDetail = asyncWrapper(
 
 /**
  * POST /lsg/get-lsg-history
- * Body: { lsgId } — the col_id of the LSG chosen from get-lsg-details.
+ * Body: { ticketId } — the LSG col_id (lsgId from get-lsg-details).
  * Returns 200 with an empty array when the LSG has no history.
  */
 export const getLsgHistory = asyncWrapper(
   async (req, res) => {
-    const { lsgId } = req.body as LsgHistoryParams;
-    const lsgHistory = await fetchLsgHistory({ lsgId });
+    const { ticketId } = req.body as LsgHistoryParams;
+    const lsgHistory = await fetchLsgHistory({ ticketId });
 
     return res.sendResponse(MESSAGES.lsgHistoryFetched, lsgHistory);
   },
@@ -75,13 +75,13 @@ export const getLsgHistory = asyncWrapper(
 
 /**
  * POST /lsg/get-lsg-stockpilling
- * Body: { lsgId, page, pageSize } — page/pageSize defaulted by Joi.
+ * Body: { ticketId, page, pageSize } — ticketId is the LSG col_id; page/pageSize defaulted by Joi.
  * Returns 200 with an empty list when the LSG has no lines.
  */
 export const getLsgStockpilling = asyncWrapper(
   async (req, res) => {
-    const { lsgId, page, pageSize } = req.body as LsgStockpillingParams;
-    const stockpilling = await fetchLsgStockpilling({ lsgId, page, pageSize });
+    const { ticketId, page, pageSize } = req.body as LsgStockpillingParams;
+    const stockpilling = await fetchLsgStockpilling({ ticketId, page, pageSize });
 
     return res.sendResponse(MESSAGES.lsgStockpillingFetched, stockpilling);
   },

@@ -223,11 +223,11 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [lsgId]
+ *             required: [ticketId]
  *             properties:
- *               lsgId:
+ *               ticketId:
  *                 type: string
- *                 description: col_id of the LSG returned by get-lsg-details
+ *                 description: LSG col_id (the lsgId returned by get-lsg-details)
  *                 example: "DEMOLSG00000000001"
  *     responses:
  *       200:
@@ -271,11 +271,11 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [lsgId]
+ *             required: [ticketId]
  *             properties:
- *               lsgId:
+ *               ticketId:
  *                 type: string
- *                 description: col_id of the LSG returned by get-lsg-details
+ *                 description: LSG col_id (the lsgId returned by get-lsg-details)
  *                 example: "DEMOLSG00000000001"
  *               page:
  *                 type: integer

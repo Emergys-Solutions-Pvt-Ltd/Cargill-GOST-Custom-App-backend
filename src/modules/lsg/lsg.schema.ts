@@ -11,14 +11,14 @@ export const getLsgDetailSchema = Joi.object<LsgDetailParams>({
   ticketId: Joi.string().trim().max(255).required(),
 });
 
-/** lsgId: col_id of an LSG returned by get-lsg-details (e.g. "DEMOLSG00000000004"). */
+/** ticketId: LSG col_id, the lsgId returned by get-lsg-details (e.g. "DEMOLSG00000000004"). */
 export const getLsgHistorySchema = Joi.object<LsgHistoryParams>({
-  lsgId: Joi.string().trim().max(255).required(),
+  ticketId: Joi.string().trim().max(255).required(),
 });
 
-/** lsgId: col_id of an LSG; page/pageSize default to 1/10. */
+/** ticketId: LSG col_id; page/pageSize default to 1/10. */
 export const getLsgStockpillingSchema = Joi.object<LsgStockpillingParams>({
-  lsgId: Joi.string().trim().max(255).required(),
+  ticketId: Joi.string().trim().max(255).required(),
   page: Joi.number().integer().min(1).default(1),
   pageSize: Joi.number().integer().min(1).max(100).default(10),
 });
