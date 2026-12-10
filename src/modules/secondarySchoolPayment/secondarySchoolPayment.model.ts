@@ -86,7 +86,7 @@ s.col_name AS "Name",
 s.col_secpen_bmcrf_elevador__c AS "Elevator",
 s.col_secpen_bmcrf_nro_doc__c AS "NRO Doc",
 s.col_secpen_bmcrf_client__c AS "Client",
-s.col_bmcrf_secpen_cuit__c AS "Cooked",
+s.col_bmcrf_secpen_cuit__c AS "CUIT",
 s.col_secpen_bmcrf_doc_type__c AS "Document Type",
 s.col_secpen_bmcrf_detail__c AS "Detail",
 s.col_bmcrf_secpen_balance_doc__c AS "Balance Doc",
@@ -123,7 +123,7 @@ export const countSspElevatorDetails = (
   return getPool().query<{ total: string }>(sql, [ticketId]);
 };
 
-/** Fetches field-change history for a ticket, in sequence order (oldest first). */
+/** Fetches field-change history for a ticket, newest first (same order as Billing and LSG history). */
 export const querySspTicketHistory = (ticketId: string): Promise<QueryResult<SspDetailRow>> => {
   const sql = `
     SELECT
@@ -134,7 +134,7 @@ export const querySspTicketHistory = (ticketId: string): Promise<QueryResult<Ssp
       h.col_action        AS "Action"
     FROM ${gostSchema()}.tbl_gost_stl_pendiente_secundaria__history h
     WHERE h.col_parentid = $1
-    ORDER BY h.col_seq ASC, h.col_createddate ASC
+    ORDER BY h.col_createddate DESC, h.col_seq DESC
   `;
 
   return getPool().query<SspDetailRow>(sql, [ticketId]);

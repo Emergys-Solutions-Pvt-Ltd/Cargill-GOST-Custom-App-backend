@@ -1,6 +1,6 @@
 /** Request body for history (ticket id only). */
 export interface SspTicketIdBody {
-  spptTicketId: string;
+  ticketId: string;
 }
 
 /** Request body for elevator details (paginated). */

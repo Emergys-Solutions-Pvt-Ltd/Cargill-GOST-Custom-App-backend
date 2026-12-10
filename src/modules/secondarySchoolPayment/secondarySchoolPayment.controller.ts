@@ -14,11 +14,11 @@ const handler = <Body>(...args: Parameters<typeof asyncWrapper<ParamsDictionary,
 
 /**
  * GET /secondary-school-payment/get-secondaryschoolticket-details
- * Body: { spptTicketId } — the record's col_id.
+ * Body: { ticketId } — the record's col_id.
  */
 export const getSecondaryTicketDetails = handler<SspTicketIdBody>(async (req, res) => {
-  const { spptTicketId } = req.body;
-  const result = await fetchSecondaryTicketDetails({ spptTicketId });
+  const { ticketId } = req.body;
+  const result = await fetchSecondaryTicketDetails({ ticketId });
 
   if (!result) return res.sendResponse(MESSAGES.notFound);
 
@@ -27,22 +27,22 @@ export const getSecondaryTicketDetails = handler<SspTicketIdBody>(async (req, re
 
 /**
  * GET /secondary-school-payment/get-secondaryticket-elevator-details
- * Body: { spptTicketId, page?, pageSize? } — defaults page=1, pageSize=10.
+ * Body: { ticketId, page?, pageSize? } — defaults page=1, pageSize=10.
  */
 export const getSecondaryElevatorDetails = handler<SspElevatorDetailsBody>(async (req, res) => {
-  const { spptTicketId, page, pageSize } = req.body;
-  const result = await fetchSecondaryElevatorDetails({ spptTicketId, page, pageSize });
+  const { ticketId, page, pageSize } = req.body;
+  const result = await fetchSecondaryElevatorDetails({ ticketId, page, pageSize });
 
   return res.sendResponse(MESSAGES.elevatorDetailsFetched, result);
 });
 
 /**
  * GET /secondary-school-payment/get-secondaryticket-history
- * Body: { spptTicketId } — the record's col_id.
+ * Body: { ticketId } — the record's col_id.
  */
 export const getSecondaryTicketHistory = handler<SspTicketIdBody>(async (req, res) => {
-  const { spptTicketId } = req.body;
-  const history = await fetchSecondaryTicketHistory({ spptTicketId });
+  const { ticketId } = req.body;
+  const history = await fetchSecondaryTicketHistory({ ticketId });
 
   return res.sendResponse(MESSAGES.ticketHistoryFetched, history);
 });

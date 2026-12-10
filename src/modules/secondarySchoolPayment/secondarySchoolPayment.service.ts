@@ -12,11 +12,11 @@ import type {
 
 /** Ticket record + attachments. Returns null if not found. */
 export const fetchSecondaryTicketDetails = async ({
-  spptTicketId,
+  ticketId,
 }: {
-  spptTicketId: string;
+  ticketId: string;
 }): Promise<SspTicketDetails | null> => {
-  const { rows } = await querySspTicketDetail(spptTicketId);
+  const { rows } = await querySspTicketDetail(ticketId);
 
   const row = rows[0];
   if (!row) return null;
@@ -32,19 +32,19 @@ export const fetchSecondaryTicketDetails = async ({
 
 /** One page of elevator detail rows for a ticket, with pagination metadata. */
 export const fetchSecondaryElevatorDetails = async ({
-  spptTicketId,
+  ticketId,
   page,
   pageSize,
 }: {
-  spptTicketId: string;
+  ticketId: string;
   page: number;
   pageSize: number;
 }): Promise<SspElevatorDetails> => {
   const offset = (page - 1) * pageSize;
 
   const [rowsResult, countResult] = await Promise.all([
-    querySspElevatorDetails(spptTicketId, pageSize, offset),
-    countSspElevatorDetails(spptTicketId),
+    querySspElevatorDetails(ticketId, pageSize, offset),
+    countSspElevatorDetails(ticketId),
   ]);
 
   const total = parseInt(countResult.rows[0]?.total ?? "0", 10);
@@ -65,10 +65,10 @@ export const fetchSecondaryElevatorDetails = async ({
 
 /** Field-change history rows for a ticket (empty array if none). */
 export const fetchSecondaryTicketHistory = async ({
-  spptTicketId,
+  ticketId,
 }: {
-  spptTicketId: string;
+  ticketId: string;
 }): Promise<SspDetailRow[]> => {
-  const { rows } = await querySspTicketHistory(spptTicketId);
+  const { rows } = await querySspTicketHistory(ticketId);
   return rows;
 };

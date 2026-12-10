@@ -29,9 +29,9 @@ const router: Router = Router();
  *         application/json:
  *           schema:
  *             type: object
- *             required: [spptTicketId]
+ *             required: [ticketId]
  *             properties:
- *               spptTicketId:
+ *               ticketId:
  *                 type: string
  *                 description: Record col_id
  *                 example: DEMOPSE00000000001
@@ -69,9 +69,9 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [spptTicketId]
+ *             required: [ticketId]
  *             properties:
- *               spptTicketId:
+ *               ticketId:
  *                 type: string
  *                 description: Record col_id
  *                 example: DEMOPSE00000000001
@@ -116,9 +116,9 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [spptTicketId]
+ *             required: [ticketId]
  *             properties:
- *               spptTicketId:
+ *               ticketId:
  *                 type: string
  *                 description: Record col_id
  *                 example: DEMOPSE00000000001
