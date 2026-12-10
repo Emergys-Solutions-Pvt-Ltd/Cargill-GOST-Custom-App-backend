@@ -41,10 +41,10 @@ export interface DailyActionFilters {
 /** Filters that have a dropdown in the filter panel. */
 export type DailyActionOptionFilter = "team" | "status" | "subsidiary";
 
-/** POST /daily-action-entry/get-filter-options */
+/** POST /daily-action-entries/get-filter-options */
 export type GetDailyActionFilterOptionsBody = DailyActionFilters;
 
-/** POST /daily-action-entry/get-data */
+/** POST /daily-action-entries/get-data */
 export interface GetDailyActionListBody extends DailyActionFilters {
   page: number;
   pageSize: number;

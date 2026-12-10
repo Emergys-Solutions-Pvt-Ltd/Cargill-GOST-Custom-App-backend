@@ -23,11 +23,12 @@ router.use("/rbac", rbacRoutes);
 router.use("/adjustment", adjustmentRoutes);
 router.use("/af-payment", afPaymentRoutes);
 router.use("/billing", billingRoutes);
-router.use("/daily-action-entry", dailyActionEntryRoutes);
 router.use("/lsg", lsgRoutes);
 router.use("/rt", rtRoutes);
 router.use("/secondary-school-payment-ticket", secTicketRoutes);
 router.use("/payment-ticket", paymentTicketRoutes);
+// Daily Action Entries: landing (get-data, get-filter-options) and details share one prefix.
+router.use("/daily-action-entries", dailyActionEntryRoutes);
 router.use("/daily-action-entries", dailyActionEntriesRoutes);
 
 export default router;

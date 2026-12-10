@@ -62,13 +62,13 @@ const router: Router = Router();
 
 /**
  * @swagger
- * /daily-action-entry/get-data:
+ * /daily-action-entries/get-data:
  *   post:
  *     summary: Daily Action Entries — landing table (paginated, filtered, sorted)
  *     description: >-
  *       tbl_gost_stl_daily_action_ticket rows (deleted rows excluded). Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
- *     tags: [Daily Action Entry]
+ *     tags: [Daily Action Entries]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -118,14 +118,14 @@ router.post(
 
 /**
  * @swagger
- * /daily-action-entry/get-filter-options:
+ * /daily-action-entries/get-filter-options:
  *   post:
  *     summary: Daily Action Entries — filter panel dropdown options
  *     description: >-
  *       Distinct Team, Status and Subsidiary values. Each list is narrowed by the other active
  *       filters and the search box, but not by its own selection (so more values can be added).
  *       Farmer Name and Assigned User are text boxes, so they have no option list.
- *     tags: [Daily Action Entry]
+ *     tags: [Daily Action Entries]
  *     security:
  *       - bearerAuth: []
  *     requestBody:

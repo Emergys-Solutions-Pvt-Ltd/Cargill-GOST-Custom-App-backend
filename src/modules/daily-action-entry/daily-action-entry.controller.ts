@@ -15,7 +15,7 @@ const handler = <Body>(...args: Parameters<typeof asyncWrapper<ParamsDictionary,
   asyncWrapper<ParamsDictionary, unknown, Body>(...args);
 
 /**
- * POST /daily-action-entry/get-data — landing table.
+ * POST /daily-action-entries/get-data — landing table.
  * Body: { page?, pageSize?, sort?, team?, status?, subsidiary?, farmerName?, assignedUser?,
  *         createdDateFrom?, createdDateTo?, globalSearch? }
  * Returns: { tickets: [...], pagination }
@@ -27,7 +27,7 @@ export const getDailyActionList = handler<GetDailyActionListBody>(async (req, re
 });
 
 /**
- * POST /daily-action-entry/get-filter-options — filter panel dropdowns.
+ * POST /daily-action-entries/get-filter-options — filter panel dropdowns.
  * Body: same filters as get-data (no paging/sort).
  * Returns: { team: [...], status: [...], subsidiary: [...] }
  */
