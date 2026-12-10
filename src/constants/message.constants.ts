@@ -41,6 +41,31 @@ export const MESSAGES = {
     statusCode: 422,
     messageText: "Validation failed. Please check the errors and try again.",
   },
+  lsgDetailsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "LSG details fetched successfully.",
+  },
+  lsgHistoryFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "LSG history fetched successfully.",
+  },
+  lsgStockpillingFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "LSG stockpilling details fetched successfully.",
+  },
+  lsgNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "LSG not found.",
+  },
+  lsgFarmerBankAccountsFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "LSG farmer bank account details fetched successfully.",
+  },
   ticketsFetched: {
     statusFlag: true,
     statusCode: 200,
@@ -110,11 +135,6 @@ export const MESSAGES = {
     statusFlag: true,
     statusCode: 200,
     messageText: "Billing history fetched successfully.",
-  },
-  lsgDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "LSG details fetched successfully.",
   },
   filterOptionsFetched: {
     statusFlag: true,

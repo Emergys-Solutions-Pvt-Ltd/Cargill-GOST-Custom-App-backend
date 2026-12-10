@@ -1,11 +1,16 @@
+import type { QueryResult } from "pg";
 import { getPool } from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
 import type {
+  LsgFarmerBankAccountsRow,
   LsgFilters,
+  LsgHistoryRow,
   LsgListRow,
   LsgOptionFilter,
+  LsgRow,
   LsgSortCol,
   LsgSortItem,
+  LsgStockpillingRow,
 } from "./lsg.types.js";
 
 const lsgTable = (): string => `${getConfig().gostSchema}.tbl_gost_stl_lsg`;
@@ -177,4 +182,162 @@ export const getLsgDistinctModel = async (
 
   const result = await getPool().query<{ value: string }>(query, params);
   return result.rows.map((r) => r.value);
+};
+
+/**
+ * Fetches LSGs matched by LSG col_id/name (e.g. "DEMOLSG00000000001", "LSG-000001")
+ * or by a daily action ticket col_id/name (e.g. "DEMODAT00000000004") — the ticket's
+ * farmer (col_bmcrf_stl_farmer_detail__c) is matched to the LSG client (col_bmcrf_cliente__c).
+ * Each LSG has its attachments nested as an array.
+ */
+export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> => {
+  const sql = `
+    SELECT
+      json_build_object(
+        'lsgId',                        l.col_id,
+        'Ticket Number',                  l.col_name,
+        'Assigned Equipment',             l.col_ownerid,
+        'Client',                         l.col_bmcrf_cliente__c,
+        'BU Name',                        l.col_bmcrf_bu_name__c,
+        'AB Number',                      l.col_bmcrf_cliente__c,
+        'Creation Date',                  to_char(l.col_bmcrf_createddate_clone__c, 'YYYY-MM-DD'),
+        'Broker Name',                    l.col_bmcrf_corredor__c,
+        'Country Station',                l.col_bmcrf_bu_country_station__c,
+        'Assigned User',                  l.col_bmcrf_assigned_user__c,
+        'Status',                         l.col_bmcrf_estado__c,
+        'BU Observation',                 l.col_bmcrf_bu_observation__c,
+        'Certification Observation',      l.col_bmcrf_certification_observation__c,
+        'Settlement Observation',         l.col_bmcrf_settlement_observation__c,
+        'Payment Observation',            l.col_bmcrf_payment_observation__c,
+        'Settlement Control Observation', l.col_bmcrf_settlement_control_observation__c,
+        'Payment Control Observation',    l.col_bmcrf_payment_control_observation__c
+      ) AS "lsgDetails",
+      COALESCE(
+        json_agg(json_build_object('s3RelativePath', a.col_s3relativepath) ORDER BY a.col_createddate)
+          FILTER (WHERE a.col_id IS NOT NULL),
+        '[]'::json
+      ) AS "attachments"
+    FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg l
+    LEFT JOIN ${getConfig().gostSchema}.tbl_gost_attachment a
+      ON a.col_parentid = l.col_id
+     AND a.col_isdeleted IS NOT TRUE
+    WHERE l.col_id = $1
+    GROUP BY l.col_id;
+  `;
+  return getPool().query<LsgRow>(sql, [ticketId]);
+};
+
+/** Fetches the field-change history of a single LSG record, newest first. */
+export const queryLsgHistory = (lsgId: string): Promise<QueryResult<LsgHistoryRow>> => {
+  const sql = `
+    SELECT
+      h.col_historyid     AS "historyId",
+      h.col_action        AS "action",
+      h.col_createdbyname AS "createdByName",
+      h.col_createddate   AS "createdDate"
+    FROM ${getConfig().gostSchema}.tbl_gost_bmcrf_stl_lsg__history h
+    WHERE h.col_parentid = $1
+    ORDER BY h.col_createddate DESC, h.col_seq DESC;
+  `;
+  return getPool().query<LsgHistoryRow>(sql, [lsgId]);
+};
+
+/**
+ * Fetches one page of stockpilling lines (gost.tbl_gost_stl_lsg_line) for an LSG,
+ * ordered by line name. `attached` is true when the line has at least one attachment.
+ */
+export const queryLsgStockpilling = (
+  lsgId: string,
+  pageSize: number,
+  offset: number,
+): Promise<QueryResult<LsgStockpillingRow>> => {
+  const sql = `
+    SELECT
+      ll.col_id                            AS "lineId",
+      ll.col_name                          AS "lineNumber",
+      ll.col_bmcrf_acopio__c               AS "Stockpiling",
+      ll.col_bmcrf_consignatario__c        AS "Consignee",
+      ll.col_nro_de_documento__c           AS "Document Number",
+      ll.col_bmcrf_tipo_de_carga__c        AS "Load Type",
+      ll.col_accion_de_pago_liquidacion__c AS "Payment/Settlement Action"
+    FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg_line ll
+    WHERE ll.col_bmcrf_stl_lsg__c = $1
+    ORDER BY ll.col_name, ll.col_id
+    LIMIT $2 OFFSET $3;
+  `;
+  return getPool().query<LsgStockpillingRow>(sql, [lsgId, pageSize, offset]);
+};
+
+/** Counts the stockpilling lines of an LSG (for pagination). */
+export const countLsgStockpilling = (lsgId: string): Promise<QueryResult<{ total: string }>> => {
+  const sql = `
+    SELECT COUNT(*) AS total
+    FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg_line ll
+    WHERE ll.col_bmcrf_stl_lsg__c = $1;
+  `;
+  return getPool().query<{ total: string }>(sql, [lsgId]);
+};
+
+/**
+ * Fetches the Farmer Bank Accounts from the LSG of a farmer (LSG client).
+ * col_bmcrf_cliente__c is an FK (not unique) — one farmer can own many LSGs — so the
+ * most recent non-deleted LSG is picked deterministically.
+ */
+export const queryLsgFarmerBankAccounts = (
+  farmerId: string,
+): Promise<QueryResult<LsgFarmerBankAccountsRow>> => {
+  const sql = `
+    SELECT
+      l.col_bmcrf_bank_account_1__c           AS "Bank Account 1",
+      l.col_bmcrf_cantidad_1__c               AS "Quantity 1",
+      l.col_bmcrf_payment_detail_1__c::text   AS "Payment Detail 1",
+      l.col_bmcrf_bank_account_2__c           AS "Bank Account 2",
+      l.col_bmcrf_cantidad_2__c               AS "Quantity 2",
+      l.col_bmcrf_payment_detail_2__c::text   AS "Payment Detail 2",
+      l.col_bmcrf_bank_account_3__c           AS "Bank Account 3",
+      l.col_bmcrf_cantidad_3__c               AS "Quantity 3",
+      l.col_bmcrf_payment_detail_3__c::text   AS "Payment Detail 3",
+      l.col_bmcrf_bank_account_4__c           AS "Bank Account 4",
+      l.col_bmcrf_cantidad_4__c               AS "Quantity 4",
+      l.col_bmcrf_payment_detail_4__c::text   AS "Payment Detail 4",
+      l.col_bmcrf_bank_account_5__c           AS "Bank Account 5",
+      l.col_bmcrf_cantidad_5__c               AS "Quantity 5",
+      l.col_bmcrf_payment_detail_5__c::text   AS "Payment Detail 5",
+      l.col_bmcrf_bank_account_6__c           AS "Bank Account 6",
+      l.col_bmcrf_cantidad_6__c               AS "Quantity 6",
+      l.col_bmcrf_payment_detail_6__c::text   AS "Payment Detail 6",
+      l.col_bmcrf_bank_account_7__c           AS "Bank Account 7",
+      l.col_bmcrf_cantidad_7__c               AS "Quantity 7",
+      l.col_bmcrf_payment_detail_7__c::text   AS "Payment Detail 7",
+      l.col_bmcrf_bank_account_8__c           AS "Bank Account 8",
+      l.col_bmcrf_cantidad_8__c               AS "Quantity 8",
+      l.col_bmcrf_payment_detail_8__c::text   AS "Payment Detail 8",
+      l.col_bmcrf_bank_account_9__c           AS "Bank Account 9",
+      l.col_bmcrf_cantidad_9__c               AS "Quantity 9",
+      l.col_bmcrf_payment_detail_9__c::text   AS "Payment Detail 9",
+      l.col_bmcrf_bank_account_10__c          AS "Bank Account 10",
+      l.col_bmcrf_cantidad_10__c              AS "Quantity 10",
+      l.col_bmcrf_payment_detail_10__c::text  AS "Payment Detail 10",
+      l.col_bmcrf_bank_account_11__c          AS "Bank Account 11",
+      l.col_bmcrf_cantidad_11__c              AS "Quantity 11",
+      l.col_bmcrf_payment_detail_11__c::text  AS "Payment Detail 11",
+      l.col_bmcrf_bank_account_12__c          AS "Bank Account 12",
+      l.col_bmcrf_cantidad_12__c              AS "Quantity 12",
+      l.col_bmcrf_payment_detail_12__c::text  AS "Payment Detail 12",
+      l.col_bmcrf_bank_account_13__c          AS "Bank Account 13",
+      l.col_bmcrf_cantidad_13__c              AS "Quantity 13",
+      l.col_bmcrf_payment_detail_13__c::text  AS "Payment Detail 13",
+      l.col_bmcrf_bank_account_14__c          AS "Bank Account 14",
+      l.col_bmcrf_cantidad_14__c              AS "Quantity 14",
+      l.col_bmcrf_payment_detail_14__c::text  AS "Payment Detail 14",
+      l.col_bmcrf_bank_account_15__c          AS "Bank Account 15",
+      l.col_bmcrf_cantidad_15__c              AS "Quantity 15",
+      l.col_bmcrf_payment_detail_15__c::text  AS "Payment Detail 15"
+    FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg l
+    WHERE l.col_bmcrf_cliente__c = $1
+      AND l.col_isdeleted IS NOT TRUE
+    ORDER BY l.col_createddate DESC NULLS LAST, l.col_id DESC
+    LIMIT 1;
+  `;
+  return getPool().query<LsgFarmerBankAccountsRow>(sql, [farmerId]);
 };
