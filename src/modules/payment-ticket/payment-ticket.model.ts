@@ -268,7 +268,7 @@ export const queryPendingPayments = (
 
 /** Fetches the detail fields of a single pending-payment line. Empty result if not found / deleted. */
 export const queryPendingPaymentDetails = (
-  pendingPaymentId: string,
+  ticketId: string,
 ): Promise<QueryResult<PendingPaymentDetailRow>> => {
   const { gostSchema } = getConfig();
   const sql = `
@@ -332,7 +332,7 @@ export const queryPendingPaymentDetails = (
       AND pp.col_isdeleted IS NOT TRUE
     LIMIT 1
   `;
-  return getPool().query<PendingPaymentDetailRow>(sql, [pendingPaymentId]);
+  return getPool().query<PendingPaymentDetailRow>(sql, [ticketId]);
 };
 
 /** Counts the pending-payment lines linked to a payment ticket. */

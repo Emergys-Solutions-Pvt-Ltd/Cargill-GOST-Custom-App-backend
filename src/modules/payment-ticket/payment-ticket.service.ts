@@ -140,10 +140,10 @@ export const fetchHistoryDetails = async ({
  * Returns null if the line does not exist.
  */
 export const fetchPendingPaymentDetails = async ({
-  pendingPaymentId,
+  ticketId,
 }: {
-  pendingPaymentId: string;
+  ticketId: string;
 }): Promise<PendingPaymentDetailRow | null> => {
-  const { rows } = await queryPendingPaymentDetails(pendingPaymentId);
+  const { rows } = await queryPendingPaymentDetails(ticketId);
   return rows[0] ?? null;
 };

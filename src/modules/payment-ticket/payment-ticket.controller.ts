@@ -89,13 +89,13 @@ export const getHistoryDetails = handler<PaymentTicketIdBody>(async (req, res) =
 
 /**
  * POST /payment-ticket/get-pending-payment-details
- * Body: { pendingPaymentId }
+ * Body: { ticketId } — the pending-payment line id (the "id" of a get-country-details row).
  * Returns the detail fields of one pending-payment line (clicked from country details).
  */
 export const getPendingPaymentDetails = handler<PendingPaymentIdBody>(async (req, res) => {
-  const { pendingPaymentId } = req.body;
+  const { ticketId } = req.body;
 
-  const result = await fetchPendingPaymentDetails({ pendingPaymentId });
+  const result = await fetchPendingPaymentDetails({ ticketId });
   if (!result) return res.sendResponse(MESSAGES.notFound);
 
   return res.sendResponse(MESSAGES.pendingPaymentDetailsFetched, result);

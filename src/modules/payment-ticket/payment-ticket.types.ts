@@ -106,8 +106,8 @@ export interface PaginatedTicketBody extends PaymentTicketIdBody {
 }
 
 export interface PendingPaymentIdBody {
-  /** Pending-payment line id (tbl_gost_stl_pending_payment.col_id). */
-  pendingPaymentId: string;
+  /** Pending-payment line id (tbl_gost_stl_pending_payment.col_id): the "id" of a get-country-details row. */
+  ticketId: string;
 }
 
 // ─── DB rows ───────────────────────────────────────────────────────────────────

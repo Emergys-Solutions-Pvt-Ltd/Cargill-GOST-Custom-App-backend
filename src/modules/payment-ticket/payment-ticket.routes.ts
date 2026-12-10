@@ -285,9 +285,9 @@ router.post(
  *         application/json:
  *           schema:
  *             type: object
- *             required: [pendingPaymentId]
+ *             required: [ticketId]
  *             properties:
- *               pendingPaymentId:
+ *               ticketId:
  *                 type: string
  *                 description: Pending-payment line id (the "id" returned by get-country-details)
  *                 example: "DEMOPPY00000000001"

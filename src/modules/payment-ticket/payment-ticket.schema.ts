@@ -18,5 +18,5 @@ export const getPaginatedTicketSchema = Joi.object<PaginatedTicketBody>({
 
 /** Used by get-pending-payment-details. */
 export const getPendingPaymentDetailsSchema = Joi.object<PendingPaymentIdBody>({
-  pendingPaymentId: Joi.string().trim().max(255).required(),
+  ticketId: Joi.string().trim().max(255).required(),
 });
