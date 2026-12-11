@@ -1,6 +1,6 @@
 import getPool from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
-import type { UserProfileRow } from "./auth.types.js";
+import type { Language, LanguagePreference, UserProfileRow } from "./auth.types.js";
 
 /**
  * Profile columns from the GOST user table. GOST keeps the role on the user row
@@ -14,7 +14,8 @@ const userProfileColumns = (gostSchema: string): string => `
            col_role          AS "roleName",
            NULL::text        AS "departmentId",
            NULL::text        AS "departmentCode",
-           NULL::text        AS "departmentName"
+           NULL::text        AS "departmentName",
+           col_language      AS "language"
     FROM   ${gostSchema}.tbl_gost_app_user`;
 
 /**
@@ -45,5 +46,25 @@ export const addLastLoginModel = async (
    `;
 
   const result = await getPool().query<Record<string, unknown>>(query, [email]);
+  return result.rows[0];
+};
+
+/**
+ * Saves the UI language of the user with this email (case-insensitive).
+ * Returns undefined if no user has that email. Like the last-login stamp this is the user's
+ * own setting, so col_updated_by / col_updated_at (the audit of admin edits) are not touched.
+ */
+export const updateLanguageModel = async (
+  email: string,
+  language: Language,
+): Promise<LanguagePreference | undefined> => {
+  const { gostSchema } = getConfig();
+  const result = await getPool().query<LanguagePreference>(
+    `UPDATE ${gostSchema}.tbl_gost_app_user
+     SET    col_language = $2
+     WHERE  LOWER(col_email) = LOWER($1)
+     RETURNING col_language AS "language"`,
+    [email, language],
+  );
   return result.rows[0];
 };

@@ -196,6 +196,11 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Access verified successfully.",
   },
+  languageUpdated: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Language preference updated successfully.",
+  },
   userStatusUpdated: {
     statusFlag: true,
     statusCode: 200,
