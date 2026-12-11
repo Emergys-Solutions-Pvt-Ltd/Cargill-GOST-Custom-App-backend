@@ -84,8 +84,8 @@ export interface AdjustmentTicketDetails {
   relatedDocument: string | null;
   /** col_stl_instrumento_de_ajuste__c */
   adjustmentInstrument: string | null;
-  /** col_stl_accion_de_liquidacion_pago__c */
-  relatedDocumentNumber: string | null;
+  /** col_stl_numero_de_documento_asociado__c (double precision) */
+  relatedDocumentNumber: number | null;
   /** col_stl_moneda__c */
   currency: string | null;
   /** col_stl_tarifa__c (tarifa = rate) */

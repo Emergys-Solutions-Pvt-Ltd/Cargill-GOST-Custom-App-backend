@@ -33,7 +33,7 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
             col_stl_acopio__c                       AS "collection",
             col_stl_documento_asociado__c           AS "relatedDocument",
             col_stl_instrumento_de_ajuste__c        AS "adjustmentInstrument",
-            col_stl_accion_de_liquidacion_pago__c   AS "relatedDocumentNumber",
+            col_stl_numero_de_documento_asociado__c AS "relatedDocumentNumber",
             col_stl_moneda__c                       AS "currency",
             col_stl_tarifa__c                       AS "rate",
             col_stl_total__c::text                  AS "total",
