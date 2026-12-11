@@ -74,7 +74,7 @@ export interface AdjustmentTicketDetails {
   ticketNumber: string | null;
   /** col_stl_cliente__c */
   client: string | null;
-  /** Not mapped yet */
+  /** col_stl_cliente_name__c */
   abNumber: string | null;
   /** col_stl_corredor__c */
   broker: string | null;
@@ -100,15 +100,15 @@ export interface AdjustmentTicketDetails {
   paymentReviews: string | null;
   /** col_stl_n_de_ajuste__c */
   adjustmentNumber: string | null;
-  /** Not mapped yet */
+  /** col_stl_bu_nombre__c */
   requestedBuUser: string | null;
   /** col_stl_revisi_n_de_pag__c */
   lastPaymentUser: string | null;
-  /** Not mapped yet */
+  /** col_stl_team_field__c */
   assignedEquipment: string | null;
   /** col_stl_usuarion_asignado__c */
   assignedUser: string | null;
-  /** col_created_time__c */
+  /** col_createddate */
   creationDate: Date | null;
   /** col_stl_producto__c */
   product: string | null;
@@ -126,13 +126,13 @@ export interface AdjustmentTicketDetails {
   settlementPaymentAction: string | null;
   /** col_stl_status__c */
   status: string | null;
-  /** Not mapped yet */
+  /** col_stl_certification_feedback__c */
   certificationComment: string | null;
   /** col_stl_payment_control_comments__c */
   paymentControlComments: string | null;
-  /** Not mapped yet */
+  /** col_stl_certificaci_n_modif__c */
   lastCertificationUser: string | null;
-  /** Not mapped yet */
+  /** col_stl_control_de_pagos__c */
   lastPaymentControlUser: string | null;
 }
 

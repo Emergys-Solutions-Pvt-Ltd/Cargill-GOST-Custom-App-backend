@@ -19,7 +19,7 @@ import type {
 /**
  * One adjustment ticket for the "Ticket Details" card.
  * Single table: tbl_gost_stl_request_adjustment_load. Columns follow the data team's mapping,
- * in mapping order. Fields with no column yet return NULL (TODO: map when the data team adds them).
+ * in mapping order.
  */
 export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicketDetailsResult> => {
   const { gostSchema } = getConfig();
@@ -28,7 +28,7 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
     `SELECT col_id                                  AS "ticketId",
             col_name                                AS "ticketNumber",
             col_stl_cliente__c                      AS "client",
-            NULL::text                              AS "abNumber",
+            col_stl_cliente_name__c                 AS "abNumber",
             col_stl_corredor__c                     AS "broker",
             col_stl_acopio__c                       AS "collection",
             col_stl_documento_asociado__c           AS "relatedDocument",
@@ -41,11 +41,11 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
             col_stl_observaciones__c                AS "observations",
             col_stl_payments_reviews__c             AS "paymentReviews",
             col_stl_n_de_ajuste__c                  AS "adjustmentNumber",
-            NULL::text                              AS "requestedBuUser",
+            col_stl_bu_nombre__c                    AS "requestedBuUser",
             col_stl_revisi_n_de_pag__c              AS "lastPaymentUser",
-            NULL::text                              AS "assignedEquipment",
+            col_stl_team_field__c                   AS "assignedEquipment",
             col_stl_usuarion_asignado__c            AS "assignedUser",
-            col_created_time__c                     AS "creationDate",
+            col_createddate                         AS "creationDate",
             col_stl_producto__c                     AS "product",
             col_stl_concepto_de_ajuste__c           AS "adjustmentConcept",
             col_stl_acopiador_productor__c          AS "collectorProducer",
@@ -54,10 +54,10 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
             col_stl_toneladas_ajustadas__c          AS "adjustedTons",
             col_stl_accion_de_liquidacion_pago__c   AS "settlementPaymentAction",
             col_stl_status__c                       AS "status",
-            NULL::text                              AS "certificationComment",
+            col_stl_certification_feedback__c       AS "certificationComment",
             col_stl_payment_control_comments__c     AS "paymentControlComments",
-            NULL::text                              AS "lastCertificationUser",
-            NULL::text                              AS "lastPaymentControlUser"
+            col_stl_certificaci_n_modif__c          AS "lastCertificationUser",
+            col_stl_control_de_pagos__c             AS "lastPaymentControlUser"
      FROM   ${gostSchema}.tbl_gost_stl_request_adjustment_load
      WHERE  col_id = $1`,
     [ticketId],

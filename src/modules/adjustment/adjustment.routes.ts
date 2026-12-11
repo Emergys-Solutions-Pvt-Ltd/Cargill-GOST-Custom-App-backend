@@ -51,8 +51,6 @@ const router: Router = Router();
  *             adjustmentConcept, collectorProducer, harvest, requestingSalesRepresentative,
  *             adjustedTons, settlementPaymentAction, status, certificationComment,
  *             paymentControlComments, lastCertificationUser, lastPaymentControlUser } }.
- *           abNumber, requestedBuUser, assignedEquipment, certificationComment,
- *           lastCertificationUser and lastPaymentControlUser are null until mapped.
  *           Also attachmentDetails: [{ attachmentId, fileName, relativePath, contentType,
  *           size (bytes), createdDate }] from tbl_gost_attachment (col_parentid = ticketId), newest first.
  *         content:
