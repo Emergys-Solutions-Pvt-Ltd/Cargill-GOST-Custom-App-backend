@@ -1,11 +1,11 @@
 import {
-  countLsgStockpilling,
+  countLsgStockpiling,
   getLsgDistinctModel,
   getLsgListModel,
   queryLsgDetail,
   queryLsgFarmerBankAccounts,
   queryLsgHistory,
-  queryLsgStockpilling,
+  queryLsgStockpiling,
 } from "./lsg.model.js";
 import type {
   GetLsgListBody,
@@ -18,8 +18,8 @@ import type {
   LsgHistoryRow,
   LsgList,
   LsgRow,
-  LsgStockpillingList,
-  LsgStockpillingParams,
+  LsgStockpilingList,
+  LsgStockpilingParams,
 } from "./lsg.types.js";
 
 /** Landing table: { tickets, pagination }. */
@@ -59,8 +59,7 @@ export const getLsgFilterOptionsService = async (
 };
 
 /**
- * Returns the LSGs for a daily action ticket (LSGs whose client is the ticket's farmer),
- * or the LSG matching an LSG id/name. Empty array if none.
+ * Returns the LSG whose col_id is ticketId, as a one-item array (empty array if none).
  */
 export const fetchLsgDetail = async ({ ticketId }: LsgDetailParams): Promise<LsgRow[]> => {
   const result = await queryLsgDetail(ticketId);
@@ -73,23 +72,23 @@ export const fetchLsgHistory = async ({ ticketId }: LsgHistoryParams): Promise<L
   return result.rows;
 };
 
-/** Returns one page of stockpilling lines for an LSG, with pagination metadata. */
-export const fetchLsgStockpilling = async ({
+/** Returns one page of stockpiling lines for an LSG, with pagination metadata. */
+export const fetchLsgStockpiling = async ({
   ticketId,
   page,
   pageSize,
-}: LsgStockpillingParams): Promise<LsgStockpillingList> => {
+}: LsgStockpilingParams): Promise<LsgStockpilingList> => {
   const offset = (page - 1) * pageSize;
   const [dataResult, countResult] = await Promise.all([
-    queryLsgStockpilling(ticketId, pageSize, offset),
-    countLsgStockpilling(ticketId),
+    queryLsgStockpiling(ticketId, pageSize, offset),
+    countLsgStockpiling(ticketId),
   ]);
 
   const total = parseInt(countResult.rows[0]?.total ?? "0", 10);
   const totalPages = Math.ceil(total / pageSize);
 
   return {
-    stockpilling: dataResult.rows,
+    stockpiling: dataResult.rows,
     pagination: {
       total,
       page,

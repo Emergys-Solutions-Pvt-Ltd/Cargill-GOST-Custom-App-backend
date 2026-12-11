@@ -83,13 +83,10 @@ export interface LsgList {
 /** Filter panel dropdown values. */
 export type LsgFilterOptions = Record<LsgOptionFilter, string[]>;
 
-// ─── Details, history, stockpilling, farmer bank accounts (POST /lsg/get-lsg-*) ───
+// ─── Details, history, stockpiling, farmer bank accounts (POST /lsg/get-lsg-*) ───
 
 export interface LsgDetailParams {
-  /**
-   * Daily action ticket col_id/name (e.g. "DEMODAT00000000004" / "DAT-000004"),
-   * or an LSG col_id/name (e.g. "DEMOLSG00000000004" / "LSG-000004").
-   */
+  /** LSG col_id (e.g. "DEMOLSG00000000004"); exact match only. */
   ticketId: string;
 }
 
@@ -134,19 +131,19 @@ export interface LsgRow {
   attachments: LsgAttachment[];
 }
 
-export interface LsgStockpillingParams {
+export interface LsgStockpilingParams {
   /** LSG col_id (the lsgId returned by get-lsg-details). */
   ticketId: string;
   page: number;
   pageSize: number;
 }
 
-/** One stockpilling line (gost.tbl_gost_stl_lsg_line). */
-export interface LsgStockpillingRow {
+/** One stockpiling line (gost.tbl_gost_stl_lsg_line). */
+export interface LsgStockpilingRow {
   lineId: string;
   lineNumber: string | null;
   /** BMCRF_Acopio__c */
-  stockpilling: string | null;
+  stockpiling: string | null;
   /** BMCRF_Consignatario__c */
   consignee: boolean | null;
   /** Nro_de_documento__c (L# or H7) */
@@ -159,8 +156,8 @@ export interface LsgStockpillingRow {
   attached: boolean;
 }
 
-export interface LsgStockpillingList {
-  stockpilling: LsgStockpillingRow[];
+export interface LsgStockpilingList {
+  stockpiling: LsgStockpilingRow[];
   pagination: Pagination;
 }
 

@@ -5,7 +5,7 @@ import {
   fetchLsgDetail,
   fetchLsgFarmerBankAccounts,
   fetchLsgHistory,
-  fetchLsgStockpilling,
+  fetchLsgStockpiling,
   getLsgFilterOptionsService,
   getLsgListService,
 } from "./lsg.service.js";
@@ -15,7 +15,7 @@ import type {
   LsgDetailParams,
   LsgFarmerBankAccountsParams,
   LsgHistoryParams,
-  LsgStockpillingParams,
+  LsgStockpilingParams,
 } from "./lsg.types.js";
 
 /** Typed handler for a JSON POST body (already validated by Joi). */
@@ -46,8 +46,7 @@ export const getLsgFilterOptions = handler<GetLsgFilterOptionsBody>(async (req, 
 
 /**
  * POST /lsg/get-lsg-details
- * Body: { ticketId } — daily action ticket id/name (e.g. "DEMODAT00000000004"),
- * or an LSG id/name. Validated by Joi.
+ * Body: { ticketId } — the LSG col_id (e.g. "DEMOLSG00000000001"), exact match. Validated by Joi.
  * Returns 200 with an empty array when no LSG matches.
  */
 export const getLsgDetail = asyncWrapper(
@@ -74,16 +73,16 @@ export const getLsgHistory = asyncWrapper(
 );
 
 /**
- * POST /lsg/get-lsg-stockpilling
+ * POST /lsg/get-lsg-stockpiling
  * Body: { ticketId, page, pageSize } — ticketId is the LSG col_id; page/pageSize defaulted by Joi.
  * Returns 200 with an empty list when the LSG has no lines.
  */
-export const getLsgStockpilling = asyncWrapper(
+export const getLsgStockpiling = asyncWrapper(
   async (req, res) => {
-    const { ticketId, page, pageSize } = req.body as LsgStockpillingParams;
-    const stockpilling = await fetchLsgStockpilling({ ticketId, page, pageSize });
+    const { ticketId, page, pageSize } = req.body as LsgStockpilingParams;
+    const stockpiling = await fetchLsgStockpiling({ ticketId, page, pageSize });
 
-    return res.sendResponse(MESSAGES.lsgStockpillingFetched, stockpilling);
+    return res.sendResponse(MESSAGES.lsgStockpilingFetched, stockpiling);
   },
 );
 

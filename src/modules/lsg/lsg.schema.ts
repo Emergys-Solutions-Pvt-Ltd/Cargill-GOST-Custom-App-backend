@@ -3,10 +3,10 @@ import type {
   LsgDetailParams,
   LsgFarmerBankAccountsParams,
   LsgHistoryParams,
-  LsgStockpillingParams,
+  LsgStockpilingParams,
 } from "./lsg.types.js";
 
-/** ticketId: daily action ticket id/name (e.g. "DEMODAT00000000004") or LSG id/name. */
+/** ticketId: the LSG col_id (e.g. "DEMOLSG00000000004"), exact match. */
 export const getLsgDetailSchema = Joi.object<LsgDetailParams>({
   ticketId: Joi.string().trim().max(255).required(),
 });
@@ -17,7 +17,7 @@ export const getLsgHistorySchema = Joi.object<LsgHistoryParams>({
 });
 
 /** ticketId: LSG col_id; page/pageSize default to 1/10. */
-export const getLsgStockpillingSchema = Joi.object<LsgStockpillingParams>({
+export const getLsgStockpilingSchema = Joi.object<LsgStockpilingParams>({
   ticketId: Joi.string().trim().max(255).required(),
   page: Joi.number().integer().min(1).default(1),
   pageSize: Joi.number().integer().min(1).max(100).default(10),

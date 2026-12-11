@@ -14,7 +14,6 @@ import { swaggerSpec } from "./config/swagger.js";
 
 const app: Express = express();
 
-app.use(express.json());
 // app.use(cors({ origin: [...getConfig().corsOrigins] }));
 app.use(cors());
 app.use(helmet({ contentSecurityPolicy: false }));
@@ -33,13 +32,16 @@ app.use(
     customSuccessMessage: (req, res) => `${req.method} ${req.url} ${res.statusCode}`,
   }),
 );
+// JSON parsing runs after cors/helmet/pino so body errors (400 invalid JSON, 413 too large)
+// still carry the CORS and security headers and are logged.
+app.use(express.json());
 app.use(responseHelper);
 
 app.use(
   "/api-docs",
   swaggerUi.serve,
   swaggerUi.setup(swaggerSpec, {
-    customSiteTitle: "Cargil API Docs",
+    customSiteTitle: "Cargill API Docs",
     swaggerOptions: { persistAuthorization: true },
   }),
 );

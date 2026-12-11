@@ -56,7 +56,8 @@ export const getUsersSchema = Joi.object<GetUsersBody>({
  * roleCode: "sysadmin" or "user" (case-insensitive, stored lowercase); omit to keep the current role.
  */
 export const editUserSchema = Joi.object<EditUserBody>({
-  userGuid: Joi.string().trim().guid().required(),
+  // Standard GUID only (hyphens, no braces); lowercased because Postgres returns it lowercase.
+  userGuid: Joi.string().trim().lowercase().guid({ separator: "-", wrapper: false }).required(),
   roleCode: Joi.string().trim().lowercase().valid("sysadmin", "user").optional(),
   userName: Joi.string().trim().max(100).required(),
   email: Joi.string().trim().lowercase().email().max(320).required(),
@@ -70,7 +71,7 @@ export const editUserSchema = Joi.object<EditUserBody>({
  */
 export const deleteUsersSchema = Joi.object<DeleteUsersBody>({
   userGuids: Joi.array()
-    .items(Joi.string().trim().lowercase().guid())
+    .items(Joi.string().trim().lowercase().guid({ separator: "-", wrapper: false }))
     .min(1)
     .max(100)
     .unique()

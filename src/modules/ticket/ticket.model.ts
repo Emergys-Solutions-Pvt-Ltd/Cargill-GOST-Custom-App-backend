@@ -256,7 +256,7 @@ export const queryTaskFormDetails = (taskId: string): Promise<QueryResult<TaskFo
       "first_call_resolution__c"        AS "firstCallResolution",
       "bmcservicedesk__opendatetime__c"                    AS "openDate",
       "bmcservicedesk__scheduled_start_date__c"                        AS "scheduleStart",
-      "bmcservicedesk__scheduled_end_date__c"         AS "schedulEnd",
+      "bmcservicedesk__scheduled_end_date__c"         AS "scheduleEnd",
       "bmcservicedesk__queue__c" AS "queue",
       "staff_formula__c"          AS "staff",
       "bmcservicedesk__duedatetime__c" AS "dueDate",

@@ -10,7 +10,7 @@ import type {
   LsgRow,
   LsgSortCol,
   LsgSortItem,
-  LsgStockpillingRow,
+  LsgStockpilingRow,
 } from "./lsg.types.js";
 
 const lsgTable = (): string => `${getConfig().gostSchema}.tbl_gost_stl_lsg`;
@@ -56,12 +56,22 @@ const SEARCH_VECTOR = "col_lsg_search_vector";
 const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
+ * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector
+ * stores a row's date as the words "2026 11 10", so such a search must match those words in that
+ * order (phraseto_tsquery); with plainto_tsquery "2026-11-10" would also find 2026-10-11.
+ */
+const DATE_SEARCH = "^[0-9]{4}([-/. ][0-9]{1,2}){1,2}$";
+
+/**
  * Whole-word search, same as the other landing pages. The search text gets the same cleanup as
- * the vector (punctuation → spaces), then plainto_tsquery ANDs the words: any order, any column,
+ * the vector (punctuation → spaces), then plainto_tsquery ANDs the words (dates: see DATE_SEARCH): any order, any column,
  * case-insensitive, and operators in user input are ignored.
  */
-const searchRule = (placeholder: string): string =>
-  `${SEARCH_VECTOR} @@ plainto_tsquery('simple', regexp_replace(${placeholder}, '[^[:alnum:]]+', ' ', 'g'))`;
+const searchRule = (placeholder: string): string => {
+  const words = `regexp_replace(${placeholder}, '[^[:alnum:]]+', ' ', 'g')`;
+  return `${SEARCH_VECTOR} @@ (CASE WHEN ${placeholder} ~ '${DATE_SEARCH}'
+    THEN phraseto_tsquery('simple', ${words}) ELSE plainto_tsquery('simple', ${words}) END)`;
+};
 
 /**
  * Builds the WHERE clause from the filter panel and the search box.
@@ -185,10 +195,8 @@ export const getLsgDistinctModel = async (
 };
 
 /**
- * Fetches LSGs matched by LSG col_id/name (e.g. "DEMOLSG00000000001", "LSG-000001")
- * or by a daily action ticket col_id/name (e.g. "DEMODAT00000000004") — the ticket's
- * farmer (col_bmcrf_stl_farmer_detail__c) is matched to the LSG client (col_bmcrf_cliente__c).
- * Each LSG has its attachments nested as an array.
+ * Fetches the LSG whose col_id equals ticketId (e.g. "DEMOLSG00000000001"); exact match only.
+ * Its attachments are nested as an array.
  */
 export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> => {
   const sql = `
@@ -243,14 +251,14 @@ export const queryLsgHistory = (lsgId: string): Promise<QueryResult<LsgHistoryRo
 };
 
 /**
- * Fetches one page of stockpilling lines (gost.tbl_gost_stl_lsg_line) for an LSG,
+ * Fetches one page of stockpiling lines (gost.tbl_gost_stl_lsg_line) for an LSG,
  * ordered by line name. `attached` is true when the line has at least one attachment.
  */
-export const queryLsgStockpilling = (
+export const queryLsgStockpiling = (
   lsgId: string,
   pageSize: number,
   offset: number,
-): Promise<QueryResult<LsgStockpillingRow>> => {
+): Promise<QueryResult<LsgStockpilingRow>> => {
   const sql = `
     SELECT
       ll.col_id                            AS "lineId",
@@ -265,11 +273,11 @@ export const queryLsgStockpilling = (
     ORDER BY ll.col_name, ll.col_id
     LIMIT $2 OFFSET $3;
   `;
-  return getPool().query<LsgStockpillingRow>(sql, [lsgId, pageSize, offset]);
+  return getPool().query<LsgStockpilingRow>(sql, [lsgId, pageSize, offset]);
 };
 
-/** Counts the stockpilling lines of an LSG (for pagination). */
-export const countLsgStockpilling = (lsgId: string): Promise<QueryResult<{ total: string }>> => {
+/** Counts the stockpiling lines of an LSG (for pagination). */
+export const countLsgStockpiling = (lsgId: string): Promise<QueryResult<{ total: string }>> => {
   const sql = `
     SELECT COUNT(*) AS total
     FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg_line ll

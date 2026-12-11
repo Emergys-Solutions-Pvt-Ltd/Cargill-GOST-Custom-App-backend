@@ -10,7 +10,7 @@ const router: Router = Router();
  *     tags:
  *       - Health
  *     summary: Health check
- *     description: Returns the current health status of the service and DB connection.
+ *     description: Returns status UP and the current timestamp while the API process is running. It does not check the database.
  *     security: []
  *     responses:
  *       200:
@@ -23,15 +23,19 @@ const router: Router = Router();
  *                 success:
  *                   type: boolean
  *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: Server is running.
  *                 data:
  *                   type: object
  *                   properties:
  *                     status:
  *                       type: string
- *                       example: ok
- *                     db:
+ *                       example: UP
+ *                     timestamp:
  *                       type: string
- *                       example: connected
+ *                       format: date-time
+ *                       example: "2026-12-11T06:30:00.000Z"
  */
 router.get("/", getHealth);
 

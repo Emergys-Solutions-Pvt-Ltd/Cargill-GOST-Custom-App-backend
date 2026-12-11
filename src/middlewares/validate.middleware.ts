@@ -27,6 +27,29 @@ const formatErrors = (details: ValidationErrorItem[]): Record<string, string> =>
   }, {});
 
 /**
+ * Paths ("ticketId", "team.0") of every string in a validated body that contains the NUL
+ * character (\u0000). Postgres text cannot store it, so such input would otherwise reach SQL and
+ * fail with a 500. Walks the value with a stack, so deep nesting cannot overflow the call stack.
+ */
+const findNulPaths = (value: unknown): string[] => {
+  const found: string[] = [];
+  const stack: Array<[unknown, string]> = [[value, ""]];
+  for (let next = stack.pop(); next; next = stack.pop()) {
+    const [item, path] = next;
+    if (typeof item === "string") {
+      if (item.includes("\u0000")) found.push(path || "value");
+    } else if (Array.isArray(item)) {
+      item.forEach((child, i) => stack.push([child, path ? `${path}.${i}` : String(i)]));
+    } else if (item !== null && typeof item === "object") {
+      for (const [key, child] of Object.entries(item)) {
+        stack.push([child, path ? `${path}.${key}` : key]);
+      }
+    }
+  }
+  return found.sort();
+};
+
+/**
  * Factory — returns Express middleware that validates `req[target]` against `schema`
  * and replaces it with the stripped + coerced value.
  *
@@ -47,6 +70,18 @@ export const validate = (
         success: MESSAGES.validationError.statusFlag,
         message: MESSAGES.validationError.messageText,
         errors: formatErrors(error.details),
+      });
+      return;
+    }
+
+    const nulPaths = findNulPaths(value);
+    if (nulPaths.length > 0) {
+      res.status(MESSAGES.validationError.statusCode).json({
+        success: MESSAGES.validationError.statusFlag,
+        message: MESSAGES.validationError.messageText,
+        errors: Object.fromEntries(
+          nulPaths.map((path) => [path, `${path} must not contain a NUL character`]),
+        ),
       });
       return;
     }

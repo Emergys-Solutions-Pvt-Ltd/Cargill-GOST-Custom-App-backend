@@ -159,7 +159,7 @@ export const fetchTaskFormDetails = async ({ taskId }: { taskId: string }) => {
       openDate: ticket.openDate,
       dueDate: ticket.dueDate,
       scheduleStart: ticket.scheduleStart,
-      schedulEnd: ticket.schedulEnd,
+      scheduleEnd: ticket.scheduleEnd,
       closeDate: ticket.closeDate,
     },
     assignmentDetails: {

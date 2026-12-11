@@ -68,7 +68,7 @@ const router: Router = Router();
  *     description: >-
  *       tbl_gost_stl_payment_ticket rows (deleted rows excluded). Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
- *     tags: [Payment Ticket]
+ *     tags: [Payment Tickets]
  *     security:
  *       - bearerAuth: []
  *     requestBody:
@@ -124,7 +124,7 @@ router.post(
  *     description: >-
  *       Distinct Team, Status and Client values. Each list is narrowed by the other active
  *       filters and the search box, but not by its own selection (so more values can be added).
- *     tags: [Payment Ticket]
+ *     tags: [Payment Tickets]
  *     security:
  *       - bearerAuth: []
  *     requestBody:

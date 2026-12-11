@@ -13,7 +13,7 @@ const handler = <Body>(...args: Parameters<typeof asyncWrapper<ParamsDictionary,
   asyncWrapper<ParamsDictionary, unknown, Body>(...args);
 
 /**
- * GET /secondary-school-payment/get-secondaryschoolticket-details
+ * POST /secondary-school-payment/get-secondaryschoolticket-details
  * Body: { ticketId } — the record's col_id.
  */
 export const getSecondaryTicketDetails = handler<SspTicketIdBody>(async (req, res) => {
@@ -26,7 +26,7 @@ export const getSecondaryTicketDetails = handler<SspTicketIdBody>(async (req, re
 });
 
 /**
- * GET /secondary-school-payment/get-secondaryticket-elevator-details
+ * POST /secondary-school-payment/get-secondaryticket-elevator-details
  * Body: { ticketId, page?, pageSize? } — defaults page=1, pageSize=10.
  */
 export const getSecondaryElevatorDetails = handler<SspElevatorDetailsBody>(async (req, res) => {
@@ -37,7 +37,7 @@ export const getSecondaryElevatorDetails = handler<SspElevatorDetailsBody>(async
 });
 
 /**
- * GET /secondary-school-payment/get-secondaryticket-history
+ * POST /secondary-school-payment/get-secondaryticket-history
  * Body: { ticketId } — the record's col_id.
  */
 export const getSecondaryTicketHistory = handler<SspTicketIdBody>(async (req, res) => {

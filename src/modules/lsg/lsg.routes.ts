@@ -5,14 +5,14 @@ import {
   getLsgFilterOptions,
   getLsgHistory,
   getLsgList,
-  getLsgStockpilling,
+  getLsgStockpiling,
 } from "./lsg.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import {
   getLsgDetailSchema,
   getLsgFarmerBankAccountsSchema,
   getLsgHistorySchema,
-  getLsgStockpillingSchema,
+  getLsgStockpilingSchema,
 } from "./lsg.schema.js";
 import { getLsgFilterOptionsSchema, getLsgListSchema } from "./lsg.validation.js";
 // TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
@@ -153,7 +153,7 @@ router.post(
   getLsgFilterOptions,
 );
 
-// ─── Details, history, stockpilling, farmer bank accounts ───
+// ─── Details, history, stockpiling, farmer bank accounts ───
 
 // import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 // import { authorize } from "../../middlewares/authorize.middleware.js";
@@ -179,7 +179,7 @@ router.post(
  *             properties:
  *               ticketId:
  *                 type: string
- *                 description: Daily action ticket col_id/name, or an LSG col_id/name. LSGs are linked to a ticket via the ticket's farmer (LSG client).
+ *                 description: LSG col_id, exact match (the ticket number, e.g. LSG-000001, is not accepted).
  *                 example: "DEMOLSG00000000001"
  *     responses:
  *       200:
@@ -259,9 +259,9 @@ router.post(
 
 /**
  * @swagger
- * /lsg/get-lsg-stockpilling:
+ * /lsg/get-lsg-stockpiling:
  *   post:
- *     summary: Get paginated stockpilling details of a selected LSG
+ *     summary: Get paginated stockpiling details of a selected LSG
  *     tags: [LSG]
  *     security:
  *       - bearerAuth: []
@@ -288,7 +288,7 @@ router.post(
  *                 default: 10
  *     responses:
  *       200:
- *         description: Stockpilling lines and pagination returned
+ *         description: Stockpiling lines and pagination returned
  *         content:
  *           application/json:
  *             schema:
@@ -307,11 +307,11 @@ router.post(
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.post(
-  "/get-lsg-stockpilling",
+  "/get-lsg-stockpiling",
   // authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
-  validate(getLsgStockpillingSchema, "body"),
-  getLsgStockpilling,
+  validate(getLsgStockpilingSchema, "body"),
+  getLsgStockpiling,
 );
 
 /**

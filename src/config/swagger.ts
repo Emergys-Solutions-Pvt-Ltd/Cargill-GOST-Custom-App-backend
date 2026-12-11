@@ -61,8 +61,16 @@ const options: swaggerJsdoc.Options = {
           type: "object",
           properties: {
             success: { type: "boolean", example: false },
-            message: { type: "string", example: "Validation error." },
-            data: { description: "Optional error details" },
+            message: {
+              type: "string",
+              example: "Validation failed. Please check the errors and try again.",
+            },
+            errors: {
+              type: "object",
+              additionalProperties: { type: "string" },
+              description: "Field -> message map; only on 422 validation errors",
+              example: { ticketId: "ticketId is required" },
+            },
           },
         },
         // Mirrors `filterFields` in modules/ticket/ticket.schema.ts
@@ -123,7 +131,10 @@ const options: swaggerJsdoc.Options = {
       { name: "Health", description: "Service health check" },
       { name: "Auth", description: "Authentication & user context" },
       { name: "Tickets", description: "Ticket management" },
-      { name: "Payment Tickets", description: "Payment ticket details, country lines, pending payments and history" },
+      {
+        name: "Payment Tickets",
+        description: "Payment tickets — landing page, details, country lines, pending payments and history",
+      },
       {
         name: "RBAC",
         description: "Role-based access control — users, groups, queues, departments",
@@ -131,7 +142,7 @@ const options: swaggerJsdoc.Options = {
       { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
       { name: "AF Payment", description: "AF payment tickets — landing page and details" },
       { name: "Billing", description: "Billing tickets — landing page, details and history" },
-      { name: "LSG", description: "LSG tickets — landing page, details, history, stockpilling and farmer bank accounts" },
+      { name: "LSG", description: "LSG tickets — landing page, details, history, stockpiling and farmer bank accounts" },
       { name: "RT", description: "RT tickets — landing page and details" },
       {
         name: "Secondary School Payment",

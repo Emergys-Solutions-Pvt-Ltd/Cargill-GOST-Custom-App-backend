@@ -4,7 +4,7 @@ export const MESSAGES = {
   healthCheck: {
     statusCode: 200,
     statusFlag: true,
-    messageText: "server running successful !",
+    messageText: "Server is running.",
   },
   internalServerError: {
     statusFlag: false,
@@ -29,12 +29,12 @@ export const MESSAGES = {
   unauthorized: {
     statusFlag: false,
     statusCode: 401,
-    messageText: "Unauthorized Request",
+    messageText: "Unauthorized request.",
   },
   forbidden: {
     statusFlag: false,
     statusCode: 403,
-    messageText: "Forbidden access",
+    messageText: "Access forbidden.",
   },
   validationError: {
     statusFlag: false,
@@ -51,10 +51,10 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "LSG history fetched successfully.",
   },
-  lsgStockpillingFetched: {
+  lsgStockpilingFetched: {
     statusFlag: true,
     statusCode: 200,
-    messageText: "LSG stockpilling details fetched successfully.",
+    messageText: "LSG stockpiling details fetched successfully.",
   },
   lsgNotFound: {
     statusFlag: false,
@@ -174,7 +174,7 @@ export const MESSAGES = {
   userAlreadyExists: {
     statusFlag: false,
     statusCode: 409,
-    messageText: "user already exists.",
+    messageText: "A user with this email already exists.",
   },
   userNameAlreadyExists: {
     statusFlag: false,
@@ -194,7 +194,7 @@ export const MESSAGES = {
   accessVerified: {
     statusFlag: true,
     statusCode: 200,
-    messageText: "Access verified successfully",
+    messageText: "Access verified successfully.",
   },
   userStatusUpdated: {
     statusFlag: true,
@@ -279,7 +279,7 @@ export const MESSAGES = {
   userNotFound: {
     statusFlag: false,
     statusCode: 404,
-    messageText: "User not found or inactive.",
+    messageText: "User not found.",
   },
   invalidGroups: {
     statusFlag: false,

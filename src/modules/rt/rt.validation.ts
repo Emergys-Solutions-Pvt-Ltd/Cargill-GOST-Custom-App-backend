@@ -36,9 +36,11 @@ const dateOnly = () =>
     .pattern(/^\d{4}-\d{2}-\d{2}$/)
     .custom((value: string, helpers) => {
       const d = new Date(`${value}T00:00:00Z`);
-      return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(value)
-        ? value
-        : helpers.error("string.pattern.base");
+      const valid =
+        !value.startsWith("0000") && // JS accepts year 0, Postgres does not (500 otherwise)
+        !Number.isNaN(d.getTime()) &&
+        d.toISOString().startsWith(value);
+      return valid ? value : helpers.error("string.pattern.base");
     })
     .messages({ "string.pattern.base": "{{#label}} must be a date in YYYY-MM-DD format" });
 

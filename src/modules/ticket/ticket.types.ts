@@ -163,7 +163,7 @@ export interface TaskFormRow {
   firstCallResolution: boolean | string | null;
   openDate: Date | null;
   scheduleStart: Date | null;
-  schedulEnd: Date | null;
+  scheduleEnd: Date | null;
   queue: string | null;
   staff: string | null;
   dueDate: Date | null;

@@ -59,12 +59,22 @@ const SEARCH_VECTOR = "col_payment_ticket_search_vector";
 const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
+ * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector
+ * stores a row's date as the words "2026 11 10", so such a search must match those words in that
+ * order (phraseto_tsquery); with plainto_tsquery "2026-11-10" would also find 2026-10-11.
+ */
+const DATE_SEARCH = "^[0-9]{4}([-/. ][0-9]{1,2}){1,2}$";
+
+/**
  * Whole-word search, same as RBAC. The search text gets the same cleanup as the vector
- * (punctuation → spaces), then plainto_tsquery ANDs the words: any order, any column,
+ * (punctuation → spaces), then plainto_tsquery ANDs the words (dates: see DATE_SEARCH): any order, any column,
  * case-insensitive, and operators in user input are ignored.
  */
-const searchRule = (placeholder: string): string =>
-  `${SEARCH_VECTOR} @@ plainto_tsquery('simple', regexp_replace(${placeholder}, '[^[:alnum:]]+', ' ', 'g'))`;
+const searchRule = (placeholder: string): string => {
+  const words = `regexp_replace(${placeholder}, '[^[:alnum:]]+', ' ', 'g')`;
+  return `${SEARCH_VECTOR} @@ (CASE WHEN ${placeholder} ~ '${DATE_SEARCH}'
+    THEN phraseto_tsquery('simple', ${words}) ELSE plainto_tsquery('simple', ${words}) END)`;
+};
 
 // ─── WHERE ──────────────────────────────────────────────────────────────────────
 
