@@ -4,7 +4,7 @@ import type { TicketIdBody, TicketListBody } from "./dailyActionEntries.types.js
 // Daily Action ticket's Salesforce id (tbl_gost_stl_daily_action_ticket.col_id)
 const ticketId = () => Joi.string().trim().max(255).required();
 
-/** get-ticket-details, get-attachments: { ticketId } */
+/** get-ticket-details, get-attachments, get-history: { ticketId } */
 export const getTicketDetailsSchema = Joi.object<TicketIdBody>({
   ticketId: ticketId(),
 });

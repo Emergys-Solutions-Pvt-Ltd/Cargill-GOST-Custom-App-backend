@@ -6,6 +6,7 @@ import {
   fetchAuthorizationSalesOutstanding,
   fetchBalanceProducer,
   fetchBillPendingFreights,
+  fetchHistory,
   fetchServicesPendingBills,
   fetchTicketDetails,
   fetchUnsoldStocks,
@@ -92,4 +93,16 @@ export const getAttachments = handler<TicketIdBody>(async (req, res) => {
   const result = await fetchAttachments({ ticketId });
   if (!result) return res.sendResponse(MESSAGES.dailyActionTicketNotFound);
   return res.sendResponse(MESSAGES.dailyActionTicketAttachmentsFetched, result);
+});
+
+/**
+ * POST /daily-action-entries/get-history
+ * Body: { ticketId }
+ * Returns: { history } — newest first
+ */
+export const getHistory = handler<TicketIdBody>(async (req, res) => {
+  const { ticketId } = req.body;
+  const result = await fetchHistory({ ticketId });
+  if (!result) return res.sendResponse(MESSAGES.dailyActionTicketNotFound);
+  return res.sendResponse(MESSAGES.dailyActionTicketHistoryFetched, result);
 });

@@ -7,6 +7,7 @@ import type {
   BalanceProducerRow,
   BillPendingFreightRow,
   CountRow,
+  HistoryRow,
   ServicesPendingBillRow,
   TicketDetailsRow,
   UnsoldStockRow,
@@ -86,6 +87,24 @@ export const queryAttachments = (ticketId: string): Promise<QueryResult<Attachme
     ORDER BY COALESCE(a.col_createddate, a.col_created_at) DESC NULLS LAST, a.col_id
   `;
   return getPool().query<AttachmentRow>(sql, [ticketId]);
+};
+
+/**
+ * "View History" of the ticket (tbl_gost_stl_daily_action_ticket__history.col_parentid = ticket id),
+ * newest first; col_seq breaks ties. The history table has no col_isdeleted column.
+ */
+export const queryHistory = (ticketId: string): Promise<QueryResult<HistoryRow>> => {
+  const { gostSchema } = getConfig();
+  const sql = `
+    SELECT
+      h.col_createddate   AS "createdDate",
+      h.col_createdbyname AS "createdByName",
+      h.col_action        AS "action"
+    FROM ${gostSchema}.tbl_gost_stl_daily_action_ticket__history h
+    WHERE h.col_parentid = $1
+    ORDER BY h.col_createddate DESC NULLS LAST, h.col_seq DESC NULLS LAST
+  `;
+  return getPool().query<HistoryRow>(sql, [ticketId]);
 };
 
 // ---------------------------------------------------------------------------

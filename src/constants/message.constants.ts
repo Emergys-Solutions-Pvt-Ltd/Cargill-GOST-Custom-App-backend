@@ -419,6 +419,11 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Daily action ticket attachments fetched successfully.",
   },
+  dailyActionTicketHistoryFetched: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Daily action ticket history fetched successfully.",
+  },
 } as const satisfies Record<string, MessageConfig>;
 
 export type MessageKey = keyof typeof MESSAGES;

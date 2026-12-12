@@ -7,6 +7,7 @@ import {
   getBillPendingFreights,
   getUnsoldStocks,
   getAttachments,
+  getHistory,
 } from "./dailyActionEntries.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import { getTicketDetailsSchema, getTicketListSchema } from "./dailyActionEntries.schema.js";
@@ -594,6 +595,74 @@ router.post(
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketDetailsSchema),
   getAttachments,
+);
+
+/**
+ * @swagger
+ * /daily-action-entries/get-history:
+ *   post:
+ *     summary: Daily Action Entries — ticket history ("View History")
+ *     description: >-
+ *       Rows of tbl_gost_stl_daily_action_ticket__history whose col_parentid is the ticket id,
+ *       newest first (col_seq breaks ties). Not paginated. Same shape as the other modules' history APIs.
+ *     tags: [Daily Action Entries]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [ticketId]
+ *             properties:
+ *               ticketId:
+ *                 type: string
+ *                 example: "DEMODAT00000000001"
+ *     responses:
+ *       200:
+ *         description: History of the ticket (empty array when none)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success: { type: boolean, example: true }
+ *                 message: { type: string, example: "Daily action ticket history fetched successfully." }
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     history:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           createdDate:
+ *                             type: string
+ *                             format: date-time
+ *                             nullable: true
+ *                             example: "2026-10-03T10:00:00.000Z"
+ *                           createdByName:
+ *                             type: string
+ *                             nullable: true
+ *                             example: "Diego Fernandez"
+ *                           action:
+ *                             type: string
+ *                             nullable: true
+ *                             example: "Changed Status from Pendiente to En Proceso"
+ *       401:
+ *         $ref: '#/components/responses/DaeUnauthorized'
+ *       403:
+ *         $ref: '#/components/responses/DaeForbidden'
+ *       404:
+ *         $ref: '#/components/responses/DaeTicketNotFound'
+ *       422:
+ *         $ref: '#/components/responses/DaeValidationError'
+ */
+router.post(
+  "/get-history",
+  // authenticateJwt,
+  // authorize(...ROLES.NON_ADMIN),
+  validate(getTicketDetailsSchema),
+  getHistory,
 );
 
 export default router;

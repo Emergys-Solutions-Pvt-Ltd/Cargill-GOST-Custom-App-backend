@@ -59,6 +59,16 @@ export interface AttachmentRow {
   createdBy: string | null;
 }
 
+/** One "View History" entry — tbl_gost_stl_daily_action_ticket__history. */
+export interface HistoryRow {
+  /** col_createddate */
+  createdDate: Date | null;
+  /** col_createdbyname */
+  createdByName: string | null;
+  /** col_action */
+  action: string | null;
+}
+
 /** tbl_gost_stl_authorization_sales_outstanding */
 export interface AuthorizationSalesOutstandingRow {
   id: string;
@@ -150,6 +160,11 @@ export interface TicketDetails {
 
 export interface TicketAttachments {
   attachments: AttachmentRow[];
+}
+
+/** Same shape as the other modules' history APIs: the UI uses one shared History modal. */
+export interface TicketHistory {
+  history: HistoryRow[];
 }
 
 export interface AuthorizationSalesOutstandingList {

@@ -9,6 +9,7 @@ import {
   queryAuthorizationSalesOutstanding,
   queryBalanceProducer,
   queryBillPendingFreights,
+  queryHistory,
   queryServicesPendingBills,
   queryTicketDetails,
   queryTicketExists,
@@ -23,6 +24,7 @@ import type {
   ServicesPendingBillsList,
   TicketAttachments,
   TicketDetails,
+  TicketHistory,
   TicketListBody,
   UnsoldStocksList,
 } from "./dailyActionEntries.types.js";
@@ -78,6 +80,21 @@ export const fetchAttachments = async ({
   if (!exists) return null;
 
   return { attachments: attachmentsResult.rows };
+};
+
+/** Fetches the ticket's history, newest first. Returns null if the ticket is not found. */
+export const fetchHistory = async ({
+  ticketId,
+}: {
+  ticketId: string;
+}): Promise<TicketHistory | null> => {
+  const [exists, historyResult] = await Promise.all([
+    ticketExists(ticketId),
+    queryHistory(ticketId),
+  ]);
+  if (!exists) return null;
+
+  return { history: historyResult.rows };
 };
 
 // ---------------------------------------------------------------------------
