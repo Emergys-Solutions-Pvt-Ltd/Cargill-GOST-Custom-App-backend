@@ -39,10 +39,10 @@ export const getPool = (): pg.Pool => {
       password: config.db.password,
       database: config.db.database,
       ssl: config.db.ssl ? { rejectUnauthorized: false } : false,
-      // Close idle connections before the server/pooler does, so a dead one is never handed out.
-      idleTimeoutMillis: 10_000,
-      // Fail fast instead of hanging when no connection can be made.
-      connectionTimeoutMillis: 10_000,
+      // Keep idle connections open for a while: opening a new one to the remote DB takes seconds.
+      idleTimeoutMillis: config.db.idleTimeoutMs,
+      // Fail instead of hanging forever when no connection can be made.
+      connectionTimeoutMillis: config.db.connectTimeoutMs,
       // TCP keep-alive stops idle-connection killers (NAT, load balancers) from dropping sockets silently.
       keepAlive: true,
       keepAliveInitialDelayMillis: 10_000,

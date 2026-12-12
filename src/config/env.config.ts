@@ -1,3 +1,5 @@
+import logger from "../utils/logger.js";
+
 export interface DbConfig {
   readonly host: string;
   readonly port: string;
@@ -6,6 +8,10 @@ export interface DbConfig {
   readonly database: string;
   /** TLS to Postgres; on unless DB_SSL=false (local Postgres usually has SSL off). */
   readonly ssl: boolean;
+  /** How long an unused pool connection stays open (DB_IDLE_TIMEOUT_MS, default 60 s). */
+  readonly idleTimeoutMs: number;
+  /** How long to wait for a new DB connection before failing (DB_CONNECT_TIMEOUT_MS, default 15 s). */
+  readonly connectTimeoutMs: number;
 }
 
 export interface AppConfig {
@@ -36,6 +42,24 @@ type RequiredEnvKey = (typeof REQUIRED_ENV)[number];
 
 const DEFAULT_CORS_ORIGINS = ["https://hr.dev.cglcloud.in"];
 
+// Reconnecting to the remote DB costs seconds (TCP + TLS + login), so keep idle connections for a
+// minute. Dead connections are still handled by TCP keep-alive and the read retry in db.ts.
+const DEFAULT_DB_IDLE_TIMEOUT_MS = 60_000;
+// A new connection to the Supabase pooler has taken up to ~7 s; leave headroom.
+const DEFAULT_DB_CONNECT_TIMEOUT_MS = 15_000;
+
+/** Positive whole number from an env var; missing → fallback, invalid → fallback with a warning. */
+const parsePositiveInt = (name: string, fallback: number): number => {
+  const raw = process.env[name]?.trim();
+  if (!raw) return fallback;
+
+  const value = Number(raw);
+  if (Number.isInteger(value) && value > 0) return value;
+
+  logger.warn(`${name}="${raw}" is not a positive whole number; using the default ${fallback}`);
+  return fallback;
+};
+
 const parseList = (value: string | undefined): string[] | undefined => {
   const list = value
     ?.split(",")
@@ -65,6 +89,8 @@ const validateEnv = (): AppConfig => {
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
     ssl: (env.DB_SSL ?? "true").trim().toLowerCase() !== "false",
+    idleTimeoutMs: parsePositiveInt("DB_IDLE_TIMEOUT_MS", DEFAULT_DB_IDLE_TIMEOUT_MS),
+    connectTimeoutMs: parsePositiveInt("DB_CONNECT_TIMEOUT_MS", DEFAULT_DB_CONNECT_TIMEOUT_MS),
   });
 
   return Object.freeze({
