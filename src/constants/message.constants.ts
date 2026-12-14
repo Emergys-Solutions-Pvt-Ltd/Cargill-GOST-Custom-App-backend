@@ -66,11 +66,6 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "LSG farmer bank account details fetched successfully.",
   },
-  ticketsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Tickets fetched successfully.",
-  },
   ticketDetailsFetched: {
     statusFlag: true,
     statusCode: 200,
@@ -86,11 +81,6 @@ export const MESSAGES = {
     statusCode: 200,
     messageText: "Country details fetched successfully.",
   },
-  stockpilingDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Stockpiling details fetched successfully.",
-  },
   bankAccountDetailsFetched: {
     statusFlag: true,
     statusCode: 200,
@@ -105,16 +95,6 @@ export const MESSAGES = {
     statusFlag: false,
     statusCode: 404,
     messageText: "Adjustment ticket not found.",
-  },
-  afPaymentNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "AF payment ticket not found.",
-  },
-  rtNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "RT ticket not found.",
   },
   historyDetailsFetched: {
     statusFlag: true,
@@ -145,11 +125,6 @@ export const MESSAGES = {
     statusFlag: true,
     statusCode: 200,
     messageText: "Ticket history fetched successfully.",
-  },
-  filterOptionsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Filter options fetched successfully.",
   },
   userDetailsFetched: {
     statusFlag: true,
@@ -372,62 +347,10 @@ export const MESSAGES = {
     statusCode: 422,
     messageText: "One or more queues are invalid or not accessible via the user's group.",
   },
-  s3SignedUrl: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Pre-signed URL generated successfully.",
-  },
   logoutSuccess: {
     statusFlag: true,
     statusCode: 200,
     messageText: "Logged out successfully.",
-  },
-
-  // ─── Daily Action Entries ──────────────────────────────────────────────────
-  dailyActionTicketNotFound: {
-    statusFlag: false,
-    statusCode: 404,
-    messageText: "Daily action ticket not found.",
-  },
-  dailyActionTicketDetailsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Daily action ticket details fetched successfully.",
-  },
-  authorizationSalesOutstandingFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Authorization sales outstanding fetched successfully.",
-  },
-  balanceProducerFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Balance producer fetched successfully.",
-  },
-  servicesPendingBillsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Services pending bills fetched successfully.",
-  },
-  billPendingFreightsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Bill pending freights fetched successfully.",
-  },
-  unsoldStocksFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Unsold stocks fetched successfully.",
-  },
-  dailyActionTicketAttachmentsFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Daily action ticket attachments fetched successfully.",
-  },
-  dailyActionTicketHistoryFetched: {
-    statusFlag: true,
-    statusCode: 200,
-    messageText: "Daily action ticket history fetched successfully.",
   },
 } as const satisfies Record<string, MessageConfig>;
 
