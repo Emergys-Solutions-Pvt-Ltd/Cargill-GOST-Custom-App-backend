@@ -53,7 +53,7 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
             col_stl_comercial_solicitante__c        AS "requestingSalesRepresentative",
             col_stl_toneladas_ajustadas__c          AS "adjustedTons",
             col_stl_accion_de_liquidacion_pago__c   AS "settlementPaymentAction",
-            col_stl_status__c                       AS "status",
+            col_stl_status__c                        AS "status",
             col_stl_certification_feedback__c       AS "certificationComment",
             col_stl_payment_control_comments__c     AS "paymentControlComments",
             col_stl_certificaci_n_modif__c          AS "lastCertificationUser",
@@ -170,7 +170,8 @@ export const getHistoryModel = async (ticketId: string): Promise<HistoryEntry[]>
 
 // ─── Landing page ───────────────────────────────────────────────────────────────
 
-const adjustmentTable = (): string => `${getConfig().gostSchema}.tbl_gost_stl_request_adjustment_load`;
+const adjustmentTable = (): string =>
+  `${getConfig().gostSchema}.tbl_gost_stl_request_adjustment_load`;
 
 /**
  * API name → DB column (data team mapping).
@@ -220,7 +221,8 @@ const SELECT_COLUMNS = `
 const SEARCH_VECTOR = "col_request_adjustment_load_search_vector";
 
 /** True when the search text has at least one letter or digit (otherwise: no search filter). */
-const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
+const hasSearchText = (text: string | undefined): text is string =>
+  !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
  * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector

@@ -56,7 +56,8 @@ const SELECT_COLUMNS = `
 const SEARCH_VECTOR = "col_payment_ticket_search_vector";
 
 /** True when the search text has at least one letter or digit (otherwise: no search filter). */
-const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
+const hasSearchText = (text: string | undefined): text is string =>
+  !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
  * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector
@@ -252,7 +253,7 @@ export const queryPendingPayments = (
   const sql = `
     SELECT
       pp.col_id                       AS "id",
-      pp.col_bmcrf_country_station__c AS "Country Station",
+      pp.col_bmcrf_elevador__c AS "Country Station",
       pp.col_bmcrf_nro_doc__c         AS "Nro Doc",
       pp.col_bmcrf_client__c          AS "Client",
       pp.col_bmcrf_cuit__c::text      AS "CUIT",
