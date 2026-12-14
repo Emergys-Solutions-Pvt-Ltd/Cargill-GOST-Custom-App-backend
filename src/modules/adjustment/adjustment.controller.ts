@@ -58,7 +58,7 @@ export const getCountryDetails = handler<GetCountryDetailsBody>(async (req, res)
 /**
  * POST /adjustment/get-bank-account-details — "View Account Details".
  * Body: { ticketId }
- * Returns: { bankAccountDetails: { bankAccount, amount, paymentDetail } }
+ * Returns: { bankAccountDetails: { "Bank Account 1", "Amount 1", "Payment Detail 1", … "Payment Detail 15" } }
  */
 export const getBankAccountDetails = handler<GetBankAccountDetailsBody>(async (req, res) => {
   const result = await getBankAccountDetailsService(req.body.ticketId);

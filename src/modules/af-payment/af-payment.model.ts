@@ -110,16 +110,58 @@ export const getAfPaymentStockpilingDetailsModel = async ({
   return { rows: rowsResult.rows, totalItems: Number(countResult.rows[0]!.total) };
 };
 
-/** Bank account of one AF payment. NOT_FOUND if the ticket doesn't exist. */
+/** Bank accounts 1..15 of one AF payment. NOT_FOUND if the ticket doesn't exist. */
 export const getAfPaymentBankAccountDetailsModel = async (
   ticketId: string,
 ): Promise<GetAfPaymentBankAccountDetailsResult> => {
   const { gostSchema } = getConfig();
 
   const result = await getPool().query<AfPaymentBankAccountDetail>(
-    `SELECT col_bmcrf_bank_account_1__c   AS "bankAccount",
-            col_bmcrf_cantidad_1__c       AS "quantity",
-            col_bmcrf_payment_detail_1__c AS "paymentDetail"
+    `SELECT col_bmcrf_bank_account_1__c    AS "Bank Account 1",
+            col_bmcrf_cantidad_1__c        AS "Amount 1",
+            col_bmcrf_payment_detail_1__c  AS "Payment Detail 1",
+            col_bmcrf_bank_account_2__c    AS "Bank Account 2",
+            col_bmcrf_cantidad_2__c        AS "Amount 2",
+            col_bmcrf_payment_detail_2__c  AS "Payment Detail 2",
+            col_bmcrf_bank_account_3__c    AS "Bank Account 3",
+            col_bmcrf_cantidad_3__c        AS "Amount 3",
+            col_bmcrf_payment_detail_3__c  AS "Payment Detail 3",
+            col_bmcrf_bank_account_4__c    AS "Bank Account 4",
+            col_bmcrf_cantidad_4__c        AS "Amount 4",
+            col_bmcrf_payment_detail_4__c  AS "Payment Detail 4",
+            col_bmcrf_bank_account_5__c    AS "Bank Account 5",
+            col_bmcrf_cantidad_5__c        AS "Amount 5",
+            col_bmcrf_payment_detail_5__c  AS "Payment Detail 5",
+            col_bmcrf_bank_account_6__c    AS "Bank Account 6",
+            col_bmcrf_cantidad_6__c        AS "Amount 6",
+            col_bmcrf_payment_detail_6__c  AS "Payment Detail 6",
+            col_bmcrf_bank_account_7__c    AS "Bank Account 7",
+            col_bmcrf_cantidad_7__c        AS "Amount 7",
+            col_bmcrf_payment_detail_7__c  AS "Payment Detail 7",
+            col_bmcrf_bank_account_8__c    AS "Bank Account 8",
+            col_bmcrf_cantidad_8__c        AS "Amount 8",
+            col_bmcrf_payment_detail_8__c  AS "Payment Detail 8",
+            col_bmcrf_bank_account_9__c    AS "Bank Account 9",
+            col_bmcrf_cantidad_9__c        AS "Amount 9",
+            col_bmcrf_payment_detail_9__c  AS "Payment Detail 9",
+            col_bmcrf_bank_account_10__c   AS "Bank Account 10",
+            col_bmcrf_cantidad_10__c       AS "Amount 10",
+            col_bmcrf_payment_detail_10__c AS "Payment Detail 10",
+            col_bmcrf_bank_account_11__c   AS "Bank Account 11",
+            col_bmcrf_cantidad_11__c       AS "Amount 11",
+            col_bmcrf_payment_detail_11__c AS "Payment Detail 11",
+            col_bmcrf_bank_account_12__c   AS "Bank Account 12",
+            col_bmcrf_cantidad_12__c       AS "Amount 12",
+            col_bmcrf_payment_detail_12__c AS "Payment Detail 12",
+            col_bmcrf_bank_account_13__c   AS "Bank Account 13",
+            col_bmcrf_cantidad_13__c       AS "Amount 13",
+            col_bmcrf_payment_detail_13__c AS "Payment Detail 13",
+            col_bmcrf_bank_account_14__c   AS "Bank Account 14",
+            col_bmcrf_cantidad_14__c       AS "Amount 14",
+            col_bmcrf_payment_detail_14__c AS "Payment Detail 14",
+            col_bmcrf_bank_account_15__c   AS "Bank Account 15",
+            col_bmcrf_cantidad_15__c       AS "Amount 15",
+            col_bmcrf_payment_detail_15__c AS "Payment Detail 15"
      FROM   ${gostSchema}.tbl_gost_stl_pago_af
      WHERE  col_id = $1`,
     [ticketId],
