@@ -25,7 +25,7 @@ export interface AppConfig {
   readonly corsOrigins: readonly string[];
 }
 
-const REQUIRED_ENV = ["DB_HOST", "DB_PORT", "DB_PASSWORD", "DB_NAME"] as const;
+const REQUIRED_ENV = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"] as const;
 
 type RequiredEnvKey = (typeof REQUIRED_ENV)[number];
 
@@ -60,10 +60,6 @@ const parseList = (value: string | undefined): string[] | undefined => {
 const validateEnv = (): AppConfig => {
   const missing: string[] = REQUIRED_ENV.filter((field) => !process.env[field]);
 
-  // Accept DB_USERNAME (.env) or DB_USER (docker-compose).
-  const dbUser = process.env.DB_USERNAME || process.env.DB_USER;
-  if (!dbUser) missing.push("DB_USERNAME (or DB_USER)");
-
   if (missing.length > 0) {
     throw new Error(`Missing required environment variables: ${missing.join(", ")}`);
   }
@@ -74,7 +70,7 @@ const validateEnv = (): AppConfig => {
   const db: DbConfig = Object.freeze({
     host: env.DB_HOST,
     port: env.DB_PORT,
-    user: dbUser as string, // checked above
+    user: env.DB_USER,
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
     ssl: (env.DB_SSL ?? "true").trim().toLowerCase() !== "false",
