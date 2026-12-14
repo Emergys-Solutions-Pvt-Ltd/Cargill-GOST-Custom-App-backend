@@ -18,25 +18,14 @@ export interface AppConfig {
   readonly port: number;
   readonly env: string | undefined;
   readonly db: DbConfig;
-  /** "HR" | "GENERIC" */
-  readonly appType: string;
-  /** The only DB schema the app uses: every table (users, GOST tickets, /tickets). GOST_SCHEMA, default "gost". */
+  /** The only DB schema the app uses: every table (users and GOST tickets). GOST_SCHEMA, default "gost". */
   readonly gostSchema: string;
   readonly tenantId: string | undefined;
   readonly clientId: string | undefined;
-  readonly awsRegion: string | undefined;
-  readonly mlopsawsRoleArn: string | undefined;
-  readonly awsBucketName: string | undefined;
   readonly corsOrigins: readonly string[];
 }
 
-const REQUIRED_ENV = [
-  "DB_HOST",
-  "DB_PORT",
-  "DB_PASSWORD",
-  "DB_NAME",
-  "APP_TYPE",
-] as const;
+const REQUIRED_ENV = ["DB_HOST", "DB_PORT", "DB_PASSWORD", "DB_NAME"] as const;
 
 type RequiredEnvKey = (typeof REQUIRED_ENV)[number];
 
@@ -97,13 +86,9 @@ const validateEnv = (): AppConfig => {
     port: Number(env.PORT) || 3000,
     env: env.NODE_ENV,
     db,
-    appType: env.APP_TYPE,
     gostSchema: env.GOST_SCHEMA?.trim() || "gost",
     tenantId: env.AZURE_AD_TENANT_ID,
     clientId: env.AZURE_AD_CLIENT_ID,
-    awsRegion: env.STORAGE_S3_BUCKET_REGION,
-    mlopsawsRoleArn: env.STORAGE_S3_BUCKET_ARN,
-    awsBucketName: env.STORAGE_S3_BUCKET_NAME,
     corsOrigins: Object.freeze(parseList(env.CORS_ORIGINS) ?? DEFAULT_CORS_ORIGINS),
   });
 };

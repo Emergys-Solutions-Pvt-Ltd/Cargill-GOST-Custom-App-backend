@@ -4,17 +4,13 @@ import type { Language, LanguagePreference, UserProfileRow } from "./auth.types.
 
 /**
  * Profile columns from the GOST user table. GOST keeps the role on the user row
- * ('sysadmin' | 'user') and has no role or department tables, so roleName repeats
- * the role code and the department fields are always null.
+ * ('sysadmin' | 'user') and has no role table, so roleName repeats the role code.
  */
 const userProfileColumns = (gostSchema: string): string => `
     SELECT col_user_id::text AS "userId",
            col_user_name     AS "userName",
            col_role          AS "roleCode",
            col_role          AS "roleName",
-           NULL::text        AS "departmentId",
-           NULL::text        AS "departmentCode",
-           NULL::text        AS "departmentName",
            col_language      AS "language"
     FROM   ${gostSchema}.tbl_gost_app_user`;
 

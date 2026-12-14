@@ -15,6 +15,16 @@ export interface MessageConfig {
   messageText: string;
 }
 
+/** Pagination block of landing-page responses. */
+export interface Pagination {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
 /** Discriminated "soft error" returned by models/services instead of throwing. */
 export interface ErrorResult<E extends string = string> {
   error: E;

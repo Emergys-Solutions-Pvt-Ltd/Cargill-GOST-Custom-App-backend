@@ -17,8 +17,8 @@ const router: Router = Router();
  *     summary: Verify SSO token and load user context
  *     description: >-
  *       Returns the profile of the user in the token: { userId, userName, roleCode, roleName,
- *       departmentId, departmentCode, departmentName, language, appType }. language is the
- *       saved EN/ES choice ("en" | "es"), so the UI can open in it. Also stamps the last login.
+ *       language }. language is the saved EN/ES choice ("en" | "es"), so the UI can open in it.
+ *       Also stamps the last login.
  *     tags: [Auth]
  *     security:
  *       - bearerAuth: []
