@@ -61,6 +61,11 @@ export interface EditUserInput {
   phoneNo?: string | null | undefined;
   /** Email of the signed-in user (req.user.email). */
   updatedBy: string;
+  /**
+   * Caller's email from the token (no fallback); used to block changing your own email.
+   * undefined while auth is disabled → check skipped.
+   */
+  requestedBy?: string | undefined;
 }
 
 /** One row of the users table. */
@@ -104,5 +109,9 @@ export type DeleteUsersResult =
   | ErrorResult<DeleteUsersError>;
 
 export type EditUserError =
-  "USER_NOT_FOUND" | "EMAIL_EXISTS" | "USER_NAME_EXISTS" | "LAST_SYSADMIN";
+  | "USER_NOT_FOUND"
+  | "EMAIL_EXISTS"
+  | "USER_NAME_EXISTS"
+  | "LAST_SYSADMIN"
+  | "CANNOT_EDIT_OWN_EMAIL";
 export type EditUserResult = { userGuid: string } | ErrorResult<EditUserError>;

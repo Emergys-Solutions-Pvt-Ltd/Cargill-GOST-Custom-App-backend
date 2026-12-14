@@ -327,6 +327,11 @@ export const MESSAGES = {
     statusCode: 409,
     messageText: "At least one sysadmin must remain. The role was not changed.",
   },
+  cannotEditOwnEmail: {
+    statusFlag: false,
+    statusCode: 403,
+    messageText: "You cannot change your own email address.",
+  },
   userUpdated: {
     statusFlag: true,
     statusCode: 200,

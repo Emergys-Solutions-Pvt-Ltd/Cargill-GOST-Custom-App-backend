@@ -35,6 +35,7 @@ const EDIT_USER_ERRORS: Record<EditUserError, MessageConfig> = {
   EMAIL_EXISTS: MESSAGES.userAlreadyExists,
   USER_NAME_EXISTS: MESSAGES.userNameAlreadyExists,
   LAST_SYSADMIN: MESSAGES.lastSysadminRoleChange,
+  CANNOT_EDIT_OWN_EMAIL: MESSAGES.cannotEditOwnEmail,
 };
 
 const DELETE_USERS_ERRORS: Record<DeleteUsersError, MessageConfig> = {
@@ -95,6 +96,8 @@ export const editUser = handler<EditUserBody>(async (req, res) => {
     email,
     phoneNo,
     updatedBy,
+    // Token email only (not the test fallback); undefined while auth is disabled → check skipped.
+    requestedBy: req.user?.email,
   });
 
   if (isErrorResult<EditUserError>(result)) return res.sendResponse(EDIT_USER_ERRORS[result.error]);

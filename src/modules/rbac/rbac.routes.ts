@@ -188,6 +188,9 @@ router.post(
  *               email:
  *                 type: string
  *                 format: email
+ *                 description: >-
+ *                   When editing your own account, send your current email unchanged
+ *                   (case is ignored); a different value returns 403.
  *                 example: "john.smith@cargill.com"
  *               phoneNo:
  *                 type: string
@@ -205,6 +208,14 @@ router.post(
  *               $ref: '#/components/schemas/SuccessResponse'
  *       401:
  *         description: Unauthorized
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ *       403:
+ *         description: >-
+ *           The caller is editing their own account and sent a different email (you cannot
+ *           change your own email; name, mobile and role can still be edited). Nothing was saved.
  *         content:
  *           application/json:
  *             schema:
