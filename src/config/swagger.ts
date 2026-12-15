@@ -10,17 +10,6 @@ const routeGlob = (moduleName: string): string =>
     .join(currentDir, "..", "modules", moduleName, `${moduleName}.routes.{ts,js}`)
     .replace(/\\/g, "/");
 
-type SchemaProp = { type: string; nullable: true };
-
-// Builds "<label> 1".."<label> 15" nullable properties; `numberIdx` marks which indexes are numeric.
-const numberedFields = (label: string, numberIdx: number[] = []): Record<string, SchemaProp> =>
-  Object.fromEntries(
-    Array.from({ length: 15 }, (_, i) => [
-      `${label} ${i + 1}`,
-      { type: numberIdx.includes(i + 1) ? "number" : "string", nullable: true as const },
-    ]),
-  );
-
 const options: swaggerJsdoc.Options = {
   definition: {
     openapi: "3.0.0",
@@ -73,24 +62,6 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
-        // Mirrors `PendingPaymentDetailRow` in modules/payment-ticket/payment-ticket.types.ts
-        PendingPaymentDetail: {
-          type: "object",
-          properties: {
-            id: { type: "string", example: "DEMOPPY00000000001" },
-            "Days Delay": { type: "number", nullable: true },
-            Harvest: { type: "string", nullable: true },
-            Transmitter: { type: "number", nullable: true },
-            Detail: { type: "string", nullable: true },
-            "Billing Type": { type: "string", nullable: true },
-            "Created Date": { type: "string", nullable: true },
-            Aging: { type: "number", nullable: true },
-            "Aging 2": { type: "string", nullable: true },
-            ...numberedFields("Bank Account"),
-            ...numberedFields("Quantity"),
-            ...numberedFields("Payment Detail", [4, 5, 6, 7, 8, 9, 10, 11, 12, 13]),
-          },
-        },
       },
     },
     security: [{ bearerAuth: [] }],
@@ -98,45 +69,14 @@ const options: swaggerJsdoc.Options = {
       { name: "Health", description: "Service health check" },
       { name: "Auth", description: "Authentication & user context" },
       {
-        name: "Payment Tickets",
-        description: "Payment tickets — landing page, details, country lines, pending payments and history",
-      },
-      {
         name: "RBAC",
         description: "Role-based access control — GOST app users",
-      },
-      { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
-      { name: "AF Payment", description: "AF payment tickets — landing page and details" },
-      { name: "Billing", description: "Billing tickets — landing page, details and history" },
-      { name: "LSG", description: "LSG tickets — landing page, details, history, stockpiling and farmer bank accounts" },
-      { name: "RT", description: "RT tickets — landing page and details" },
-      {
-        name: "Secondary School Payment",
-        description: "Secondary school payment tickets — landing page, details, elevator details and history",
-      },
-      {
-        name: "Daily Action Entries",
-        description: "Daily Action Entries — landing page, ticket details, drill-downs and attachments",
       },
     ],
   },
   // Scan all route files for @swagger JSDoc comments
   // New modules must be added here to show up in /api-docs.
-  apis: [
-    "health",
-    "auth",
-    "rbac",
-    "payment-ticket",
-    "adjustment",
-    "af-payment",
-    "billing",
-    "daily-action-entry",
-    "lsg",
-    "rt",
-    "secondary-school-payment-ticket",
-    "secondarySchoolPayment",
-    "dailyActionEntries",
-  ].map(routeGlob),
+  apis: ["health", "auth", "rbac"].map(routeGlob),
 };
 
 export const swaggerSpec = swaggerJsdoc(options);
