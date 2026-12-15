@@ -42,6 +42,7 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
       t.col_bmcrf_country_station__c             AS "Subsidiary",
       t.col_bmcrf_farmer_name__c                 AS "Farmer Name",
       t.col_bmcrf_status__c                      AS "Status",
+      t.col_bmcrf_stl_farmer_cuit__c             AS "AB Client"
       t.col_createdateclone__c::text             AS "Date",
       t.col_bmcrf_team__c                        AS "Team",
       t.col_bmcrf_assigned_user__c               AS "Assigned User",
