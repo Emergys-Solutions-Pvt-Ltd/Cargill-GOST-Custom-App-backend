@@ -53,7 +53,8 @@ const SELECT_COLUMNS = `
 const SEARCH_VECTOR = "col_lsg_search_vector";
 
 /** True when the search text has at least one letter or digit (otherwise: no search filter). */
-const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
+const hasSearchText = (text: string | undefined): text is string =>
+  !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
  * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector
@@ -205,9 +206,9 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> =
         'lsgId',                        l.col_id,
         'Ticket Number',                  l.col_name,
         'Assigned Equipment',             l.col_ownerid,
-        'Client',                         l.col_bmcrf_cliente__c,
+        'Client',                         l.col_bmcrf_cliente_farmer_name,
         'BU Name',                        l.col_bmcrf_bu_name__c,
-        'AB Number',                      l.col_bmcrf_cliente__c,
+        'AB Number',                      l.col_bmcrf_cliente_name,
         'Creation Date',                  to_char(l.col_bmcrf_createddate_clone__c, 'YYYY-MM-DD'),
         'Broker Name',                    l.col_bmcrf_corredor__c,
         'Country Station',                l.col_bmcrf_bu_country_station__c,

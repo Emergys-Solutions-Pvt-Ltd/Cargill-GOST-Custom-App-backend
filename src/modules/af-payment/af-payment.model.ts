@@ -30,9 +30,9 @@ export const getAfPaymentTicketDetailsModel = async (
     `SELECT col_id                                AS "ticketId",
             col_name                              AS "ticketNumber",
             col_ownerid                           AS "assignedEquipment",
-            col_bmcrf_cliente__c                  AS "client",
+            col_bmcrf_cliente_farmer_name         AS "client",
             col_bmcrf_bu_name__c                  AS "buName",
-            col_bmcrf_cliente__c                  AS "abNumber",
+            col_bmcrf_cliente_name                  AS "abNumber",
             col_bmcrf_createddate_clone__c::text  AS "creationDate",
             col_bmcrf_bu_country_station__c       AS "countryStation",
             NULL::text                            AS "customerBankAccounts",
@@ -235,7 +235,8 @@ const SELECT_COLUMNS = `
 const SEARCH_VECTOR = "col_pago_af_search_vector";
 
 /** True when the search text has at least one letter or digit (otherwise: no search filter). */
-const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
+const hasSearchText = (text: string | undefined): text is string =>
+  !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
  * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector
