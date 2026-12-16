@@ -1,7 +1,6 @@
 import Joi from "joi";
 import { SEC_TICKET_SORTABLE_COLS } from "./secondary-school-payment.types.js";
 import type {
-  GetSecTicketFilterOptionsBody,
   GetSecTicketsBody,
   SecTicketSortItem,
   SspElevatorDetailsBody,
@@ -29,7 +28,7 @@ const dateOnly = () =>
     })
     .messages({ "string.pattern.base": "{{#label}} must be a date in YYYY-MM-DD format" });
 
-/** Filter panel + search box — shared by get-data and get-filter-options. */
+/** Filter panel + search box (get-data). */
 const filterFields = {
   team: multiSelect(),
   status: multiSelect(),
@@ -52,10 +51,6 @@ export const getSecTicketsSchema = Joi.object<GetSecTicketsBody>({
   page: Joi.number().integer().min(1).default(1),
   pageSize: Joi.number().integer().min(1).max(100).default(10),
   sort: Joi.array().items(sortItemSchema).max(5).default([]),
-  ...filterFields,
-});
-
-export const getSecTicketFilterOptionsSchema = Joi.object<GetSecTicketFilterOptionsBody>({
   ...filterFields,
 });
 

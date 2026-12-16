@@ -18,7 +18,7 @@ export interface SecTicketSortItem {
   dir: "asc" | "desc";
 }
 
-/** Filter panel + search box. Shared by get-data and get-filter-options; Joi fills the defaults. */
+/** Filter panel + search box. Used by get-data; Joi fills the defaults. */
 export interface SecTicketFilters {
   /** "Assigned Team" — col_bmcrf_sec_equipo__c, any of */
   team: string[];
@@ -36,9 +36,6 @@ export interface SecTicketFilters {
 
 /** Filters that have a dropdown in the filter panel. */
 export type SecTicketOptionFilter = "team" | "status" | "beneficiary";
-
-/** POST /secondary-school-payment/get-filter-options */
-export type GetSecTicketFilterOptionsBody = SecTicketFilters;
 
 /** POST /secondary-school-payment/get-data */
 export interface GetSecTicketsBody extends SecTicketFilters {
@@ -71,9 +68,6 @@ export interface SecTicketList {
   tickets: SecTicketRow[];
   pagination: SspPagination;
 }
-
-/** Filter panel dropdown values. */
-export type SecTicketFilterOptions = Record<SecTicketOptionFilter, string[]>;
 
 // ─── Ticket details ──────────────────────────────────────────────────────────
 

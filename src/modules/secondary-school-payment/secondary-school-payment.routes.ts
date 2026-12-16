@@ -3,13 +3,11 @@ import {
   getSecondaryElevatorDetails,
   getSecondaryTicketDetails,
   getSecondaryTicketHistory,
-  getSecTicketFilterOptions,
   getSecTickets,
 } from "./secondary-school-payment.controller.js";
 import { validate } from "../../middlewares/validate.middleware.js";
 import {
   getElevatorDetailsSchema,
-  getSecTicketFilterOptionsSchema,
   getSecTicketsSchema,
   sspTicketIdSchema,
 } from "./secondary-school-payment.validation.js";
@@ -120,43 +118,6 @@ router.post(
   // authenticateJwt,
   validate(getSecTicketsSchema),
   getSecTickets,
-);
-
-/**
- * @swagger
- * /secondary-school-payment/get-filter-options:
- *   post:
- *     summary: Secondary School Payment Ticket — filter panel dropdown options
- *     description: >-
- *       Distinct Team, Status and Beneficiary values. Each list is narrowed by the other active
- *       filters and the search box, but not by its own selection (so more values can be added).
- *     tags: [Secondary School Payment]
- *     security:
- *       - bearerAuth: []
- *     requestBody:
- *       content:
- *         application/json:
- *           schema:
- *             $ref: '#/components/schemas/SecTicketFilters'
- *     responses:
- *       200:
- *         description: "{ team: [...], status: [...], beneficiary: [...] }"
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/SuccessResponse'
- *       422:
- *         description: Validation error
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/ErrorResponse'
- */
-router.post(
-  "/get-filter-options",
-  // authenticateJwt,
-  validate(getSecTicketFilterOptionsSchema),
-  getSecTicketFilterOptions,
 );
 
 // ─── Ticket details ──────────────────────────────────────────────────────────

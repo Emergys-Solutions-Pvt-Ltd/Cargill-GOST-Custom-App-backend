@@ -78,8 +78,7 @@ const searchRule = (placeholder: string): string => {
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
  * Every rule is joined with AND. Deleted tickets are always excluded.
  *
- * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
- * so e.g. the Team dropdown still lists every team after the user picks one.
+ * ignoreFilter: optional — leaves that one dropdown's own selection out. get-data never passes it.
  */
 export const buildSecTicketWhere = (
   filters: SecTicketFilters,
@@ -175,27 +174,6 @@ export const getSecTicketsModel = async (
   ]);
 
   return { rows: rowsResult.rows, total: Number(countResult.rows[0]!.total) };
-};
-
-/**
- * get-filter-options: the distinct non-empty values of one dropdown (A–Z), narrowed by every
- * other active filter and the search box, but not by the dropdown's own selection.
- */
-export const getSecTicketDistinctModel = async (
-  dropdown: SecTicketOptionFilter,
-  filters: SecTicketFilters,
-): Promise<string[]> => {
-  const column = COLUMN[dropdown];
-  const { where, params } = buildSecTicketWhere(filters, dropdown);
-
-  const query = `
-    SELECT DISTINCT ${column} AS value
-    FROM   ${secTicketTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
-    ORDER  BY value`;
-
-  const result = await getPool().query<{ value: string }>(query, params);
-  return result.rows.map((r) => r.value);
 };
 
 // ─── Ticket details ──────────────────────────────────────────────────────────

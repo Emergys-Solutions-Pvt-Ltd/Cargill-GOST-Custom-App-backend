@@ -1,6 +1,5 @@
 import {
   countSspElevatorDetails,
-  getSecTicketDistinctModel,
   getSecTicketsModel,
   querySspElevatorDetails,
   querySspTicketDetail,
@@ -8,8 +7,6 @@ import {
 } from "./secondary-school-payment.model.js";
 import type {
   GetSecTicketsBody,
-  SecTicketFilterOptions,
-  SecTicketFilters,
   SecTicketList,
   SspDetailRow,
   SspElevatorDetails,
@@ -39,19 +36,6 @@ export const getSecTicketsService = async ({
       hasPrevPage: page > 1,
     },
   };
-};
-
-/** Filter panel dropdowns: { team, status, beneficiary }, each narrowed by the other active filters. */
-export const getSecTicketFilterOptionsService = async (
-  filters: SecTicketFilters,
-): Promise<SecTicketFilterOptions> => {
-  const [team, status, beneficiary] = await Promise.all([
-    getSecTicketDistinctModel("team", filters),
-    getSecTicketDistinctModel("status", filters),
-    getSecTicketDistinctModel("beneficiary", filters),
-  ]);
-
-  return { team, status, beneficiary };
 };
 
 // ─── Ticket details ──────────────────────────────────────────────────────────

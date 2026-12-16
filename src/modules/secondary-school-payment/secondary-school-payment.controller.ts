@@ -5,11 +5,9 @@ import {
   fetchSecondaryElevatorDetails,
   fetchSecondaryTicketDetails,
   fetchSecondaryTicketHistory,
-  getSecTicketFilterOptionsService,
   getSecTicketsService,
 } from "./secondary-school-payment.service.js";
 import type {
-  GetSecTicketFilterOptionsBody,
   GetSecTicketsBody,
   SspElevatorDetailsBody,
   SspTicketIdBody,
@@ -31,19 +29,6 @@ export const getSecTickets = handler<GetSecTicketsBody>(async (req, res) => {
 
   return res.sendResponse(MESSAGES.ticketsFetched, result);
 });
-
-/**
- * POST /secondary-school-payment/get-filter-options — filter panel dropdowns.
- * Body: same filters as get-data (no paging/sort).
- * Returns: { team: [...], status: [...], beneficiary: [...] }
- */
-export const getSecTicketFilterOptions = handler<GetSecTicketFilterOptionsBody>(
-  async (req, res) => {
-    const result = await getSecTicketFilterOptionsService(req.body);
-
-    return res.sendResponse(MESSAGES.filterOptionsFetched, result);
-  },
-);
 
 // ─── Ticket details ──────────────────────────────────────────────────────────
 
