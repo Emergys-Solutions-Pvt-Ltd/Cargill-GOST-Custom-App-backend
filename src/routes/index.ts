@@ -6,13 +6,11 @@ import rbacRoutes from "../modules/rbac/rbac.routes.js";
 import adjustmentRoutes from "../modules/adjustment/adjustment.routes.js";
 import afPaymentRoutes from "../modules/af-payment/af-payment.routes.js";
 import billingRoutes from "../modules/billing/billing.routes.js";
-import dailyActionEntryRoutes from "../modules/daily-action-entry/daily-action-entry.routes.js";
+import dailyActionEntriesRoutes from "../modules/daily-action-entries/daily-action-entries.routes.js";
 import lsgRoutes from "../modules/lsg/lsg.routes.js";
 import rtRoutes from "../modules/rt/rt.routes.js";
-import secTicketRoutes from "../modules/secondary-school-payment-ticket/secondary-school-payment-ticket.routes.js";
+import secondarySchoolPaymentRoutes from "../modules/secondary-school-payment/secondary-school-payment.routes.js";
 import paymentTicketRoutes from "../modules/payment-ticket/payment-ticket.routes.js";
-import dailyActionEntriesRoutes from "../modules/dailyActionEntries/dailyActionEntries.routes.js";
-import secondarySchoolPaymentRoutes from "../modules/secondarySchoolPayment/secondarySchoolPayment.routes.js";
 
 const router: Router = Router();
 
@@ -25,11 +23,7 @@ router.use("/billing", billingRoutes);
 router.use("/lsg", lsgRoutes);
 router.use("/rt", rtRoutes);
 router.use("/payment-ticket", paymentTicketRoutes);
-// Daily Action Entries: landing (get-data, get-filter-options) and details share one prefix.
-router.use("/daily-action-entries", dailyActionEntryRoutes);
 router.use("/daily-action-entries", dailyActionEntriesRoutes);
-// Secondary School Payment: landing (get-data, get-filter-options) and details share one prefix.
-router.use("/secondary-school-payment", secTicketRoutes);
 router.use("/secondary-school-payment", secondarySchoolPaymentRoutes);
 
 export default router;

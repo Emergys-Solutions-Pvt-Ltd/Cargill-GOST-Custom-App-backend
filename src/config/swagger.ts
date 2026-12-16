@@ -130,12 +130,10 @@ const options: swaggerJsdoc.Options = {
     "adjustment",
     "af-payment",
     "billing",
-    "daily-action-entry",
+    "daily-action-entries",
     "lsg",
     "rt",
-    "secondary-school-payment-ticket",
-    "secondarySchoolPayment",
-    "dailyActionEntries",
+    "secondary-school-payment",
   ].map(routeGlob),
 };
 

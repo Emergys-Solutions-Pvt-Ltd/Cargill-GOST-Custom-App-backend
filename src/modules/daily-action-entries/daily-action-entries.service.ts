@@ -5,6 +5,8 @@ import {
   countBillPendingFreights,
   countServicesPendingBills,
   countUnsoldStocks,
+  getDailyActionDistinctModel,
+  getDailyActionListModel,
   queryAttachments,
   queryAuthorizationSalesOutstanding,
   queryBalanceProducer,
@@ -14,12 +16,16 @@ import {
   queryTicketDetails,
   queryTicketExists,
   queryUnsoldStocks,
-} from "./dailyActionEntries.model.js";
+} from "./daily-action-entries.model.js";
 import type {
   AuthorizationSalesOutstandingList,
   BalanceProducerList,
   BillPendingFreightsList,
   CountRow,
+  DailyActionFilterOptions,
+  DailyActionFilters,
+  DailyActionList,
+  GetDailyActionListBody,
   Pagination,
   ServicesPendingBillsList,
   TicketAttachments,
@@ -27,9 +33,49 @@ import type {
   TicketHistory,
   TicketListBody,
   UnsoldStocksList,
-} from "./dailyActionEntries.types.js";
+} from "./daily-action-entries.types.js";
 
-/** Builds the pagination block (same shape as POST /tickets/get-data). */
+// ─── Landing page ────────────────────────────────────────────────────────────
+
+/** Landing table: { tickets, pagination }. */
+export const getDailyActionListService = async ({
+  page,
+  pageSize,
+  sort,
+  ...filters
+}: GetDailyActionListBody): Promise<DailyActionList> => {
+  const { rows, total } = await getDailyActionListModel(filters, sort, page, pageSize);
+  const totalPages = Math.ceil(total / pageSize);
+
+  return {
+    tickets: rows,
+    pagination: {
+      total,
+      page,
+      pageSize,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
+  };
+};
+
+/** Filter panel dropdowns: { team, status, subsidiary }, each narrowed by the other active filters. */
+export const getDailyActionFilterOptionsService = async (
+  filters: DailyActionFilters,
+): Promise<DailyActionFilterOptions> => {
+  const [team, status, subsidiary] = await Promise.all([
+    getDailyActionDistinctModel("team", filters),
+    getDailyActionDistinctModel("status", filters),
+    getDailyActionDistinctModel("subsidiary", filters),
+  ]);
+
+  return { team, status, subsidiary };
+};
+
+// ─── Ticket details ──────────────────────────────────────────────────────────
+
+/** Builds the pagination block. */
 const buildPagination = (
   countResult: QueryResult<CountRow>,
   page: number,

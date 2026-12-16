@@ -1,10 +1,14 @@
 import Joi from "joi";
-import { SEC_TICKET_SORTABLE_COLS } from "./secondary-school-payment-ticket.types.js";
+import { SEC_TICKET_SORTABLE_COLS } from "./secondary-school-payment.types.js";
 import type {
   GetSecTicketFilterOptionsBody,
   GetSecTicketsBody,
   SecTicketSortItem,
-} from "./secondary-school-payment-ticket.types.js";
+  SspElevatorDetailsBody,
+  SspTicketIdBody,
+} from "./secondary-school-payment.types.js";
+
+// ─── Landing page ────────────────────────────────────────────────────────────
 
 /** Multi-select: a string or an array of strings (each trimmed, max 255 chars), up to 100 values. */
 const multiSelect = () =>
@@ -53,4 +57,18 @@ export const getSecTicketsSchema = Joi.object<GetSecTicketsBody>({
 
 export const getSecTicketFilterOptionsSchema = Joi.object<GetSecTicketFilterOptionsBody>({
   ...filterFields,
+});
+
+// ─── Ticket details ──────────────────────────────────────────────────────────
+
+/** Ticket id only (details, history). */
+export const sspTicketIdSchema = Joi.object<SspTicketIdBody>({
+  ticketId: Joi.string().trim().max(255).required(),
+});
+
+/** Elevator details for a ticket, paginated. */
+export const getElevatorDetailsSchema = Joi.object<SspElevatorDetailsBody>({
+  ticketId: Joi.string().trim().max(255).required(),
+  page: Joi.number().integer().min(1).default(1),
+  pageSize: Joi.number().integer().min(1).max(100).default(10),
 });
