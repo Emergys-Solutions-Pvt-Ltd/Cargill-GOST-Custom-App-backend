@@ -227,6 +227,7 @@ export const queryPaymentTicketDetails = (
       pt.col_bmcrf_payment_observation__c                AS "Payment Observation",
       pt.col_bmcrf_payment_control_observation__c        AS "Payment Control Observation",
       pt.col_bmcrf_approval_type__c                      AS "Approval Type",
+      pt.col_approver_comments                           AS "Approver's Comments",
       pt.col_bmcrf_approver_s_comments__c                AS "Approver's Comments",
       pt.col_bmcrf_approval_submitted_on__c              AS "Approval Submitted On",
       pt.col_bmcrf_remedyforce_ticket_number__c          AS "Remedyforce Ticket Number",
