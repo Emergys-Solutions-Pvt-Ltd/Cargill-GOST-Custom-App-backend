@@ -60,7 +60,9 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
       t.col_bmcrf_last_control_user__c           AS "Last Control User",
       t.col_bmcrf_last_payment_user__c           AS "Last Payment User",
       t.col_bmcrf_last_payment_control_user__c   AS "Last Payment Control User",
-      t.col_bmcrf_approval_submitted_on__c       AS "Approval Submitted On"
+      t.col_bmcrf_approval_submitted_on__c       AS "Approval Submitted On",
+      t.col_approver_comments                    AS "Approver Comments"
+
     FROM ${gostSchema}.tbl_gost_stl_daily_action_ticket t
     WHERE t.col_id = $1
       AND t.col_isdeleted IS NOT TRUE
