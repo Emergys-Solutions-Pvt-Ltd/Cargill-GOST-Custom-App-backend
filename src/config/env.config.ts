@@ -25,7 +25,7 @@ export interface AppConfig {
   readonly corsOrigins: readonly string[];
 }
 
-const REQUIRED_ENV = ["DB_HOST", "DB_PORT", "DB_USER", "DB_PASSWORD", "DB_NAME"] as const;
+const REQUIRED_ENV = ["DB_HOST", "DB_PORT", "DB_USERNAME", "DB_PASSWORD", "DB_NAME"] as const;
 
 type RequiredEnvKey = (typeof REQUIRED_ENV)[number];
 
@@ -70,7 +70,7 @@ const validateEnv = (): AppConfig => {
   const db: DbConfig = Object.freeze({
     host: env.DB_HOST,
     port: env.DB_PORT,
-    user: env.DB_USER,
+    user: env.DB_USERNAME,
     password: env.DB_PASSWORD,
     database: env.DB_NAME,
     ssl: (env.DB_SSL ?? "true").trim().toLowerCase() !== "false",
