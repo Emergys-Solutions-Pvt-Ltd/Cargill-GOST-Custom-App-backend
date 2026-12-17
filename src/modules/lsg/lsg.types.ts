@@ -178,7 +178,7 @@ export interface LsgHistoryRow {
 }
 
 export interface LsgFarmerBankAccountsParams {
-  /** Farmer col_id (LSG client, col_bmcrf_cliente__c). */
+  /** Despite the name, the LSG col_id (the lsgId returned by get-lsg-details). */
   FarmerId: string;
 }
 

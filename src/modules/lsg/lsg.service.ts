@@ -100,7 +100,7 @@ export const fetchLsgStockpiling = async ({
   };
 };
 
-/** Returns the bank account details from the LSG of a farmer (LSG client), or null if none exists. */
+/** Returns the farmer bank account details of an LSG, or null if the LSG does not exist. */
 export const fetchLsgFarmerBankAccounts = async ({
   FarmerId,
 }: LsgFarmerBankAccountsParams): Promise<LsgFarmerBankAccountsRow | null> => {

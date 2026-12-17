@@ -288,12 +288,11 @@ export const countLsgStockpiling = (lsgId: string): Promise<QueryResult<{ total:
 };
 
 /**
- * Fetches the Farmer Bank Accounts from the LSG of a farmer (LSG client).
- * col_bmcrf_cliente__c is an FK (not unique) — one farmer can own many LSGs — so the
- * most recent non-deleted LSG is picked deterministically.
+ * Fetches the Farmer Bank Accounts of the LSG whose col_id equals ticketId
+ * (the lsgId returned by get-lsg-details). Deleted LSGs are excluded.
  */
 export const queryLsgFarmerBankAccounts = (
-  farmerId: string,
+  ticketId: string,
 ): Promise<QueryResult<LsgFarmerBankAccountsRow>> => {
   const sql = `
     SELECT
@@ -343,10 +342,8 @@ export const queryLsgFarmerBankAccounts = (
       l.col_bmcrf_cantidad_15__c              AS "Quantity 15",
       l.col_bmcrf_payment_detail_15__c::text  AS "Payment Detail 15"
     FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg l
-    WHERE l.col_bmcrf_cliente__c = $1
-      AND l.col_isdeleted IS NOT TRUE
-    ORDER BY l.col_createddate DESC NULLS LAST, l.col_id DESC
-    LIMIT 1;
+    WHERE l.col_id = $1
+      AND l.col_isdeleted IS NOT TRUE;
   `;
-  return getPool().query<LsgFarmerBankAccountsRow>(sql, [farmerId]);
+  return getPool().query<LsgFarmerBankAccountsRow>(sql, [ticketId]);
 };
