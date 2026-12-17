@@ -73,39 +73,6 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
-        // Mirrors `filterFields` in modules/ticket/ticket.schema.ts
-        TicketFilters: {
-          type: "object",
-          properties: {
-            userId: { type: "integer" },
-            roleCode: { type: "string" },
-            ticketType: {
-              type: "string",
-              enum: ["ALL", "SERVICE_REQUEST", "INCIDENT", "TASK"],
-              default: "ALL",
-            },
-            queue: { type: "array", items: { type: "string" } },
-            priority: { type: "array", items: { type: "integer" } },
-            status: { type: "array", items: { type: "string" } },
-            employee: { type: "array", items: { type: "string" }, description: "Incident only" },
-            requestor: { type: "array", items: { type: "string" }, description: "Incident only" },
-            categoryLevel1: { type: "array", items: { type: "string" }, description: "Incident only" },
-            categoryLevel2: { type: "array", items: { type: "string" }, description: "Incident only" },
-            categoryLevel3: { type: "array", items: { type: "string" }, description: "Incident only" },
-            shortDescription: { type: "string", maxLength: 200 },
-            description: { type: "string", maxLength: 200 },
-            resolution: { type: "string", maxLength: 200 },
-            openDateFrom: { type: "string", format: "date-time" },
-            openDateTo: { type: "string", format: "date-time" },
-            dueDateFrom: { type: "string", format: "date-time" },
-            dueDateTo: { type: "string", format: "date-time" },
-            resolveDateFrom: { type: "string", format: "date-time", description: "Incident only" },
-            resolveDateTo: { type: "string", format: "date-time", description: "Incident only" },
-            closedDateFrom: { type: "string", format: "date-time" },
-            closedDateTo: { type: "string", format: "date-time" },
-            globalSearch: { type: "string", maxLength: 500 },
-          },
-        },
         // Mirrors `PendingPaymentDetailRow` in modules/payment-ticket/payment-ticket.types.ts
         PendingPaymentDetail: {
           type: "object",
@@ -130,14 +97,13 @@ const options: swaggerJsdoc.Options = {
     tags: [
       { name: "Health", description: "Service health check" },
       { name: "Auth", description: "Authentication & user context" },
-      { name: "Tickets", description: "Ticket management" },
       {
         name: "Payment Tickets",
         description: "Payment tickets — landing page, details, country lines, pending payments and history",
       },
       {
         name: "RBAC",
-        description: "Role-based access control — users, groups, queues, departments",
+        description: "Role-based access control — GOST app users",
       },
       { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
       { name: "AF Payment", description: "AF payment tickets — landing page and details" },
@@ -159,18 +125,15 @@ const options: swaggerJsdoc.Options = {
   apis: [
     "health",
     "auth",
-    "ticket",
     "rbac",
     "payment-ticket",
     "adjustment",
     "af-payment",
     "billing",
-    "daily-action-entry",
+    "daily-action-entries",
     "lsg",
     "rt",
-    "secondary-school-payment-ticket",
-    "secondarySchoolPayment",
-    "dailyActionEntries",
+    "secondary-school-payment",
   ].map(routeGlob),
 };
 

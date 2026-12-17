@@ -150,7 +150,8 @@ export const getUsersModel = async ({
 /**
  * Updates role (optional), name, email and (optionally) phone of the user identified by col_user_guid.
  * role / phoneNo: undefined → unchanged; phoneNo null → cleared.
- * Returns USER_NOT_FOUND, LAST_SYSADMIN when the change would demote the only sysadmin, or
+ * Returns USER_NOT_FOUND, CANNOT_EDIT_OWN_EMAIL when the caller (requestedBy) changes their own
+ * email, LAST_SYSADMIN when the change would demote the only sysadmin, or
  * EMAIL_EXISTS / USER_NAME_EXISTS when the new value belongs to another user
  * (case-insensitive unique indexes). One transaction; sysadmin rows are locked first, so two
  * concurrent requests cannot each demote "the other" last sysadmin.
@@ -162,6 +163,7 @@ export const editUserModel = async ({
   email,
   phoneNo,
   updatedBy,
+  requestedBy,
 }: EditUserInput): Promise<EditUserResult> => {
   const { gostSchema } = getConfig();
   const T = `${gostSchema}.tbl_gost_app_user`;
@@ -169,8 +171,8 @@ export const editUserModel = async ({
   try {
     return await withTransaction<EditUserResult>(async (client) => {
       // Lock every sysadmin row plus the target (lock order: by id, avoids deadlocks).
-      const locked = await client.query<{ guid: string; role: string }>(
-        `SELECT col_user_guid::text AS guid, col_role AS role
+      const locked = await client.query<{ guid: string; email: string; role: string }>(
+        `SELECT col_user_guid::text AS guid, col_email AS email, col_role AS role
          FROM   ${T}
          WHERE  col_role = 'sysadmin' OR col_user_guid = $1
          ORDER  BY col_user_id
@@ -179,6 +181,13 @@ export const editUserModel = async ({
       );
       const target = locked.rows.find((r) => r.guid === userGuid);
       if (!target) return { error: "USER_NOT_FOUND" };
+
+      // The signed-in user may edit their own record, but not their own email (case-insensitive).
+      const currentEmail = target.email.toLowerCase();
+      const editingSelf = !!requestedBy && currentEmail === requestedBy.toLowerCase();
+      if (editingSelf && email.toLowerCase() !== currentEmail) {
+        return { error: "CANNOT_EDIT_OWN_EMAIL" };
+      }
 
       const demotingSysadmin =
         target.role === "sysadmin" && role !== undefined && role !== "sysadmin";

@@ -1,4 +1,4 @@
-import type { Pagination } from "../ticket/ticket.types.js";
+import type { Pagination } from "../../types/common.js";
 
 // Payment Ticket Pending app — table gost.tbl_gost_stl_payment_ticket (data team mapping).
 

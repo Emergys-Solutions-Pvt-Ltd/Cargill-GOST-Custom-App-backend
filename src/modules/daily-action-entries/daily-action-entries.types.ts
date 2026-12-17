@@ -1,4 +1,85 @@
-// ─── Request bodies (shapes guaranteed by dailyActionEntries.schema.ts) ────────
+// Daily Action Entries app — table gost.tbl_gost_stl_daily_action_ticket (data team mapping).
+
+/** Landing-table columns the UI may sort by (API names). */
+export const DAILY_ACTION_SORTABLE_COLS = [
+  "ticketNumber",
+  "subsidiary",
+  "farmerName",
+  "createdDate",
+  "status",
+  "team",
+  "assignedUser",
+] as const;
+
+export type DailyActionSortCol = (typeof DAILY_ACTION_SORTABLE_COLS)[number];
+
+export interface DailyActionSortItem {
+  col: DailyActionSortCol;
+  dir: "asc" | "desc";
+}
+
+/** Filter panel + search box. Shared by get-data and get-filter-options; Joi fills the defaults. */
+export interface DailyActionFilters {
+  /** col_bmcrf_team__c — any of (dropdown) */
+  team: string[];
+  /** col_bmcrf_status__c — any of (dropdown) */
+  status: string[];
+  /** col_bmcrf_country_station__c — any of (dropdown) */
+  subsidiary: string[];
+  /** col_bmcrf_farmer_name__c contains this text (text box, case-insensitive) */
+  farmerName?: string;
+  /** col_bmcrf_assigned_user__c contains this text (text box, case-insensitive) */
+  assignedUser?: string;
+  /** col_createdateclone__c >= this date (YYYY-MM-DD) */
+  createdDateFrom?: string;
+  /** col_createdateclone__c <= this date (YYYY-MM-DD) */
+  createdDateTo?: string;
+  /** Search box: whole words; each must be a word of some landing-table column (col_daily_action_ticket_search_vector) */
+  globalSearch?: string;
+}
+
+/** Filters that have a dropdown in the filter panel. */
+export type DailyActionOptionFilter = "team" | "status" | "subsidiary";
+
+/** POST /daily-action-entries/get-filter-options */
+export type GetDailyActionFilterOptionsBody = DailyActionFilters;
+
+/** POST /daily-action-entries/get-data */
+export interface GetDailyActionListBody extends DailyActionFilters {
+  page: number;
+  pageSize: number;
+  sort: DailyActionSortItem[];
+}
+
+/** One row of the landing table. Comment = mapped DB column. */
+export interface DailyActionRow {
+  /** col_id — record id, used to open the ticket */
+  id: string;
+  /** col_name */
+  ticketNumber: string | null;
+  /** col_bmcrf_country_station__c */
+  subsidiary: string | null;
+  /** col_bmcrf_farmer_name__c */
+  farmerName: string | null;
+  /** col_createdateclone__c — a date, returned as "YYYY-MM-DD" */
+  createdDate: string | null;
+  /** col_bmcrf_status__c */
+  status: string | null;
+  /** col_bmcrf_team__c */
+  team: string | null;
+  /** col_bmcrf_assigned_user__c */
+  assignedUser: string | null;
+}
+
+export interface DailyActionList {
+  tickets: DailyActionRow[];
+  pagination: Pagination;
+}
+
+/** Filter panel dropdown values. */
+export type DailyActionFilterOptions = Record<DailyActionOptionFilter, string[]>;
+
+// ─── Request bodies (shapes guaranteed by daily-action-entries.validation.ts) ────────
 
 /** Daily Action ticket's Salesforce id (tbl_gost_stl_daily_action_ticket.col_id). */
 export interface TicketIdBody {
@@ -48,7 +129,7 @@ export interface TicketDetailsRow {
   "Approval Submitted On": string | null;
 }
 
-/** One attachment of the ticket. relativePath is what POST /tickets/download expects. */
+/** One attachment of the ticket. relativePath is the S3 key (col_s3relativepath). */
 export interface AttachmentRow {
   attachmentId: string;
   fileName: string | null;
@@ -57,6 +138,16 @@ export interface AttachmentRow {
   relativePath: string | null;
   createdDate: Date | null;
   createdBy: string | null;
+}
+
+/** One "View History" entry — tbl_gost_stl_daily_action_ticket__history. */
+export interface HistoryRow {
+  /** col_createddate */
+  createdDate: Date | null;
+  /** col_createdbyname */
+  createdByName: string | null;
+  /** col_action */
+  action: string | null;
 }
 
 /** tbl_gost_stl_authorization_sales_outstanding */
@@ -133,7 +224,7 @@ export interface UnsoldStockRow {
 
 // ─── Service DTOs ──────────────────────────────────────────────────────────────
 
-/** Same pagination block as POST /tickets/get-data. */
+/** Pagination block of the landing table and every drill-down section. */
 export interface Pagination {
   total: number;
   page: number;
@@ -150,6 +241,11 @@ export interface TicketDetails {
 
 export interface TicketAttachments {
   attachments: AttachmentRow[];
+}
+
+/** Same shape as the other modules' history APIs: the UI uses one shared History modal. */
+export interface TicketHistory {
+  history: HistoryRow[];
 }
 
 export interface AuthorizationSalesOutstandingList {

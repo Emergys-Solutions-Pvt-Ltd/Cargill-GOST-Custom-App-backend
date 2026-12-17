@@ -1,4 +1,4 @@
-import type { Pagination } from "../ticket/ticket.types.js";
+import type { Pagination } from "../../types/common.js";
 
 // LSG app — table gost.tbl_gost_stl_lsg (data team mapping).
 

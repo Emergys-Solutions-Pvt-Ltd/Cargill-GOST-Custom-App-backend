@@ -6,6 +6,7 @@ import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import swaggerUi from "swagger-ui-express";
 import apiRouter from "./routes/index.js";
+import healthRoutes from "./modules/health/health.routes.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import { responseHelper } from "./middlewares/responseHelper.js";
 import logger from "./utils/logger.js";
@@ -51,6 +52,8 @@ app.use((_req, res, next) => {
   res.setHeader("Pragma", "no-cache");
   next();
 });
+// Kubernetes probes call GET /health at the root, outside the /api prefix. Also available at /api/health.
+app.use("/health", healthRoutes);
 // Every API route is under /api (keep in sync with the Swagger server URL in config/swagger.ts).
 app.use("/api", apiRouter);
 

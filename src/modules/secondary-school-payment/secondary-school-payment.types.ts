@@ -67,7 +67,31 @@ export interface SecTicketRow {
   assignedUser: string | null;
 }
 
-export interface SecTicketPagination {
+export interface SecTicketList {
+  tickets: SecTicketRow[];
+  pagination: SspPagination;
+}
+
+/** Filter panel dropdown values. */
+export type SecTicketFilterOptions = Record<SecTicketOptionFilter, string[]>;
+
+// ─── Ticket details ──────────────────────────────────────────────────────────
+
+/** Request body for history (ticket id only). */
+export interface SspTicketIdBody {
+  ticketId: string;
+}
+
+/** Request body for elevator details (paginated). */
+export interface SspElevatorDetailsBody extends SspTicketIdBody {
+  page: number;
+  pageSize: number;
+}
+
+/** Generic DB row for detail sections. */
+export type SspDetailRow = Record<string, unknown>;
+
+export interface SspPagination {
   total: number;
   page: number;
   pageSize: number;
@@ -76,10 +100,12 @@ export interface SecTicketPagination {
   hasPrevPage: boolean;
 }
 
-export interface SecTicketList {
-  tickets: SecTicketRow[];
-  pagination: SecTicketPagination;
+export interface SspElevatorDetails {
+  rows: SspDetailRow[];
+  pagination: SspPagination;
 }
 
-/** Filter panel dropdown values. */
-export type SecTicketFilterOptions = Record<SecTicketOptionFilter, string[]>;
+export interface SspTicketDetails {
+  ticket: SspDetailRow;
+  attachments: SspDetailRow[];
+}

@@ -1,11 +1,13 @@
-# Ticketing System Backend (TypeScript)
+# Cargill GOST Ticketing API (TypeScript)
 
-Express 5 + PostgreSQL REST API, written in TypeScript (strict mode, native ES modules).
+Express 5 + PostgreSQL REST API, written in TypeScript (strict mode, native ES modules). Backend for
+the GOST (Grain Origination Settlement Tool) app: landing and detail pages per GOST app, plus RBAC
+user management.
 
 ## Requirements
 
 - Node.js >= 20.11
-- PostgreSQL (RBAC schema + ticket replica schema)
+- PostgreSQL (one schema, `GOST_SCHEMA`, default `gost`)
 
 ## Getting started
 
@@ -39,7 +41,7 @@ src/
   middlewares/           auth (Azure AD JWT), authorize (role), validate (Joi), response, errors
   modules/<name>/        routes → controller → service → model, plus *.types.ts and Joi schemas
   types/                 shared types + Express Request/Response augmentation
-  utils/                 logger (pino), asyncWrapper, AppError, S3 presigner, withTransaction
+  utils/                 logger (pino), asyncWrapper, AppError, withTransaction
 ```
 
 ## Conventions
@@ -50,7 +52,7 @@ src/
 - **Soft errors** from models/services are returned as `{ error: "CODE" }` (`ErrorResult`) and mapped to
   responses through exhaustive `Record<ErrorCode, MessageConfig>` maps in controllers.
 - **Transactions** go through `withTransaction()` — a returned `{ error }` rolls back, anything else commits.
-- **SQL**: schema names come from env config; every user value is a bound parameter (`$n`).
+- **SQL**: the schema name comes from env config (`GOST_SCHEMA`); every user value is a bound parameter (`$n`).
 
 ## Docker
 
@@ -59,5 +61,3 @@ docker compose up --build
 ```
 
 The image is multi-stage: compile TypeScript, install prod-only deps, run `node dist/server.js` as `node`.
-
-See [CONVERSION_NOTES.md](CONVERSION_NOTES.md) for differences from the JavaScript codebase.

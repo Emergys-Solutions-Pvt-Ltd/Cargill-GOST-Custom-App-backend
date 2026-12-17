@@ -1,14 +1,60 @@
 import {
   countSspElevatorDetails,
+  getSecTicketDistinctModel,
+  getSecTicketsModel,
   querySspElevatorDetails,
   querySspTicketDetail,
   querySspTicketHistory,
-} from "./secondarySchoolPayment.model.js";
+} from "./secondary-school-payment.model.js";
 import type {
+  GetSecTicketsBody,
+  SecTicketFilterOptions,
+  SecTicketFilters,
+  SecTicketList,
   SspDetailRow,
   SspElevatorDetails,
   SspTicketDetails,
-} from "./secondarySchoolPayment.types.js";
+} from "./secondary-school-payment.types.js";
+
+// ─── Landing page ────────────────────────────────────────────────────────────
+
+/** Landing table: { tickets, pagination }. */
+export const getSecTicketsService = async ({
+  page,
+  pageSize,
+  sort,
+  ...filters
+}: GetSecTicketsBody): Promise<SecTicketList> => {
+  const { rows, total } = await getSecTicketsModel(filters, sort, page, pageSize);
+  const totalPages = Math.ceil(total / pageSize);
+
+  return {
+    tickets: rows,
+    pagination: {
+      total,
+      page,
+      pageSize,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPrevPage: page > 1,
+    },
+  };
+};
+
+/** Filter panel dropdowns: { team, status, beneficiary }, each narrowed by the other active filters. */
+export const getSecTicketFilterOptionsService = async (
+  filters: SecTicketFilters,
+): Promise<SecTicketFilterOptions> => {
+  const [team, status, beneficiary] = await Promise.all([
+    getSecTicketDistinctModel("team", filters),
+    getSecTicketDistinctModel("status", filters),
+    getSecTicketDistinctModel("beneficiary", filters),
+  ]);
+
+  return { team, status, beneficiary };
+};
+
+// ─── Ticket details ──────────────────────────────────────────────────────────
 
 /** Ticket record + attachments. Returns null if not found. */
 export const fetchSecondaryTicketDetails = async ({

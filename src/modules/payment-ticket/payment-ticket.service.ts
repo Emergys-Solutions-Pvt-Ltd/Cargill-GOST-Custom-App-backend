@@ -8,7 +8,7 @@ import {
   queryPendingPaymentDetails,
   queryPendingPayments,
 } from "./payment-ticket.model.js";
-import type { Pagination } from "../ticket/ticket.types.js";
+import type { Pagination } from "../../types/common.js";
 import type {
   CountryDetailsList,
   GetPaymentTicketsBody,
