@@ -1,5 +1,6 @@
 import {
   countLsgStockpiling,
+  getAttachmentsModel,
   getLsgDistinctModel,
   getLsgListModel,
   queryLsgDetail,
@@ -59,11 +60,16 @@ export const getLsgFilterOptionsService = async (
 };
 
 /**
- * Returns the LSG whose col_id is ticketId, as a one-item array (empty array if none).
+ * Returns the LSG whose col_id is ticketId with its attachments, as a one-item array
+ * (empty array if none). Both queries run in parallel.
  */
 export const fetchLsgDetail = async ({ ticketId }: LsgDetailParams): Promise<LsgRow[]> => {
-  const result = await queryLsgDetail(ticketId);
-  return result.rows;
+  const [lsgResult, attachments] = await Promise.all([
+    queryLsgDetail(ticketId),
+    getAttachmentsModel(ticketId),
+  ]);
+
+  return lsgResult.rows.map((row) => ({ ...row, attachments }));
 };
 
 /** Returns the history entries for one LSG record (empty array if none). */

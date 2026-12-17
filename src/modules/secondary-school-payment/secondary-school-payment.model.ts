@@ -2,6 +2,8 @@ import type { QueryResult } from "pg";
 import { getPool } from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
 import type {
+  AttachmentRow,
+  AttachmentViewLogRow,
   SecTicketFilters,
   SecTicketOptionFilter,
   SecTicketRow,
@@ -229,49 +231,65 @@ t.col_bmcrf_sec_observacio_n_de_cdp__c AS "CDP Observation",
 t.col_observacion_de_control__c AS "Control Observations",
 t.col_approver_comments AS "Approve Comment",
 t.col_bmcrf_secpp_last_assigned_control_user__c AS "Last Control User",
-t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User",
-      att.attachments                          AS "attachments"
+t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User"
 
     FROM ${gostSchema()}.tbl_gost_stl_pendiente_secundaria t
-    LEFT JOIN LATERAL (
-      SELECT COALESCE(
-        json_agg(
-          json_build_object(
-            'attachmentId',     a.col_id,
-            'title',            a.col_name,
-            'contentType',      a.col_contenttype,
-            -- same ISO-UTC format the pg timestamp parser produces for top-level columns
-            'lastModifiedDate', to_char(a.col_lastmodifieddate, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-            'createdBy',        a.col_created_by_user,
-            'filePath',         a.col_s3absolutepath,
-            'relativePath',     a.col_s3relativepath,
-            'downloadCount',    a.col_download_count,
-            'previewList',      COALESCE(vl.preview_list, '[]'::json)
-          )
-          ORDER BY a.col_lastmodifieddate DESC
-        ),
-        '[]'::json
-      ) AS attachments
-      FROM ${gostSchema()}.tbl_gost_attachment a
-      LEFT JOIN (
-        SELECT
-          col_attachment_id,
-          json_agg(
-            json_build_object('userName', col_user_name, 'viewedAt', col_viewed_at)
-            ORDER BY col_viewed_at DESC
-          ) AS preview_list
-        FROM ${gostSchema()}.tbl_gost_attachment_view_logs
-        GROUP BY col_attachment_id
-      ) vl ON vl.col_attachment_id = a.col_id
-      WHERE a.col_parentid = t.col_id
-        AND COALESCE(a.col_isdeleted, false) = false
-    ) att ON true
     WHERE t.col_id = $1
       AND COALESCE(t.col_isdeleted, false) = false
     LIMIT 1
   `;
 
   return getPool().query<SspDetailRow>(sql, [ticketId]);
+};
+
+/**
+ * Non-deleted attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), last
+ * modified first. Their view logs come from getAttachmentViewLogsModel.
+ */
+export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
+  const { gostSchema } = getConfig();
+
+  const result = await getPool().query<AttachmentRow>(
+    `SELECT col_id               AS "attachmentId",
+            col_name             AS "title",
+            col_contenttype      AS "contentType",
+            col_lastmodifieddate AS "lastModifiedDate",
+            col_created_by_user  AS "createdBy",
+            col_s3absolutepath   AS "filePath",
+            col_s3relativepath   AS "relativePath",
+            col_download_count   AS "downloadCount"
+     FROM   ${gostSchema}.tbl_gost_attachment
+     WHERE  col_parentid = $1
+       AND  col_isdeleted IS NOT TRUE
+     ORDER  BY col_lastmodifieddate DESC`,
+    [ticketId],
+  );
+
+  return result.rows;
+};
+
+/**
+ * View logs of all attachments of one ticket, newest first. to_json keeps "viewedAt" as the
+ * timestamp text the API has always returned (a plain column would be parsed to a Date).
+ */
+export const getAttachmentViewLogsModel = async (
+  ticketId: string,
+): Promise<AttachmentViewLogRow[]> => {
+  const { gostSchema } = getConfig();
+
+  const result = await getPool().query<AttachmentViewLogRow>(
+    `SELECT col_attachment_id      AS "attachmentId",
+            col_user_name          AS "userName",
+            to_json(col_viewed_at) AS "viewedAt"
+     FROM   ${gostSchema}.tbl_gost_attachment_view_logs
+     WHERE  col_attachment_id IN (
+              SELECT col_id FROM ${gostSchema}.tbl_gost_attachment WHERE col_parentid = $1
+            )
+     ORDER  BY col_viewed_at DESC`,
+    [ticketId],
+  );
+
+  return result.rows;
 };
 
 /** Fetches one page of elevator detail rows (payment_secundaria_ticket) linked to a ticket. */

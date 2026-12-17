@@ -2,12 +2,13 @@ import type { QueryResult } from "pg";
 import { getPool } from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
 import type {
+  LsgAttachment,
+  LsgDetailRow,
   LsgFarmerBankAccountsRow,
   LsgFilters,
   LsgHistoryRow,
   LsgListRow,
   LsgOptionFilter,
-  LsgRow,
   LsgSortCol,
   LsgSortItem,
   LsgStockpilingRow,
@@ -197,9 +198,9 @@ export const getLsgDistinctModel = async (
 
 /**
  * Fetches the LSG whose col_id equals ticketId (e.g. "DEMOLSG00000000001"); exact match only.
- * Its attachments are nested as an array.
+ * Attachments come from getAttachmentsModel.
  */
-export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> => {
+export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgDetailRow>> => {
   const sql = `
     SELECT
       json_build_object(
@@ -220,20 +221,27 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgRow>> =
         'Payment Observation',            l.col_bmcrf_payment_observation__c,
         'Settlement Control Observation', l.col_bmcrf_settlement_control_observation__c,
         'Payment Control Observation',    l.col_bmcrf_payment_control_observation__c
-      ) AS "lsgDetails",
-      COALESCE(
-        json_agg(json_build_object('s3RelativePath', a.col_s3relativepath) ORDER BY a.col_createddate)
-          FILTER (WHERE a.col_id IS NOT NULL),
-        '[]'::json
-      ) AS "attachments"
+      ) AS "lsgDetails"
     FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg l
-    LEFT JOIN ${getConfig().gostSchema}.tbl_gost_attachment a
-      ON a.col_parentid = l.col_id
-     AND a.col_isdeleted IS NOT TRUE
-    WHERE l.col_id = $1
-    GROUP BY l.col_id;
+    WHERE l.col_id = $1;
   `;
-  return getPool().query<LsgRow>(sql, [ticketId]);
+  return getPool().query<LsgDetailRow>(sql, [ticketId]);
+};
+
+/** Non-deleted attachments of one LSG (tbl_gost_attachment.col_parentid = LSG col_id), oldest first. */
+export const getAttachmentsModel = async (ticketId: string): Promise<LsgAttachment[]> => {
+  const { gostSchema } = getConfig();
+
+  const result = await getPool().query<LsgAttachment>(
+    `SELECT col_s3relativepath AS "s3RelativePath"
+     FROM   ${gostSchema}.tbl_gost_attachment
+     WHERE  col_parentid = $1
+       AND  col_isdeleted IS NOT TRUE
+     ORDER  BY col_createddate`,
+    [ticketId],
+  );
+
+  return result.rows;
 };
 
 /** Fetches the field-change history of a single LSG record, newest first. */

@@ -281,7 +281,7 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
 };
 
 /** Non-deleted attachments of the ticket (tbl_gost_attachment.col_parentid = ticket id), newest first. */
-export const queryAttachments = (ticketId: string): Promise<QueryResult<AttachmentRow>> => {
+export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
   const { gostSchema } = getConfig();
   const sql = `
     SELECT
@@ -297,7 +297,8 @@ export const queryAttachments = (ticketId: string): Promise<QueryResult<Attachme
       AND a.col_isdeleted IS NOT TRUE
     ORDER BY COALESCE(a.col_createddate, a.col_created_at) DESC NULLS LAST, a.col_id
   `;
-  return getPool().query<AttachmentRow>(sql, [ticketId]);
+  const result = await getPool().query<AttachmentRow>(sql, [ticketId]);
+  return result.rows;
 };
 
 /**

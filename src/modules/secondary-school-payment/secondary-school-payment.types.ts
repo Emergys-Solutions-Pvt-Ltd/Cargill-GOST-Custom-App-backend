@@ -105,7 +105,35 @@ export interface SspElevatorDetails {
   pagination: SspPagination;
 }
 
+/** One view of an attachment. */
+export interface AttachmentPreview {
+  userName: string;
+  viewedAt: string;
+}
+
+/** One row of tbl_gost_attachment_view_logs. */
+export interface AttachmentViewLogRow extends AttachmentPreview {
+  attachmentId: string;
+}
+
+/** Attachment row from tbl_gost_attachment. */
+export interface AttachmentRow {
+  attachmentId: string;
+  title: string | null;
+  contentType: string | null;
+  lastModifiedDate: Date | null;
+  createdBy: string | null;
+  filePath: string | null;
+  relativePath: string | null;
+  downloadCount: number;
+}
+
+/** Attachment with its view logs, as returned by the API. */
+export interface SspAttachment extends AttachmentRow {
+  previewList: AttachmentPreview[];
+}
+
 export interface SspTicketDetails {
   ticket: SspDetailRow;
-  attachments: SspDetailRow[];
+  attachments: SspAttachment[];
 }

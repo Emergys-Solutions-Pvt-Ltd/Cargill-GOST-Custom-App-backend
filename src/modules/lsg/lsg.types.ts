@@ -125,9 +125,13 @@ export interface LsgAttachment {
   s3RelativePath: string | null;
 }
 
-/** One LSG with its attachments nested. */
-export interface LsgRow {
+/** Row of the LSG details query. */
+export interface LsgDetailRow {
   lsgDetails: LsgDetails;
+}
+
+/** One LSG with its attachments nested. */
+export interface LsgRow extends LsgDetailRow {
   attachments: LsgAttachment[];
 }
 

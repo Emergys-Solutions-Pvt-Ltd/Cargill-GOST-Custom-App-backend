@@ -1,8 +1,9 @@
 import {
   countPendingPayments,
+  getAttachmentsModel,
+  getAttachmentViewLogsModel,
   getPaymentTicketDistinctModel,
   getPaymentTicketsModel,
-  queryPaymentTicketAttachments,
   queryPaymentTicketDetails,
   queryPaymentTicketHistory,
   queryPendingPaymentDetails,
@@ -10,9 +11,12 @@ import {
 } from "./payment-ticket.model.js";
 import type { Pagination } from "../../types/common.js";
 import type {
+  AttachmentRow,
+  AttachmentViewLogRow,
   CountryDetailsList,
   GetPaymentTicketsBody,
   PaginatedTicketBody,
+  PaymentTicketAttachment,
   PaymentTicketDetails,
   PaymentTicketFilterOptions,
   PaymentTicketFilters,
@@ -77,8 +81,20 @@ const buildPagination = (
   };
 };
 
+/** Adds each attachment's view logs as its previewList (empty array if never viewed). */
+const addPreviewLists = (
+  attachments: AttachmentRow[],
+  viewLogs: AttachmentViewLogRow[],
+): PaymentTicketAttachment[] =>
+  attachments.map((attachment) => ({
+    ...attachment,
+    previewList: viewLogs
+      .filter((log) => log.attachmentId === attachment.attachmentId)
+      .map(({ userName, viewedAt }) => ({ userName, viewedAt })),
+  }));
+
 /**
- * Fetches the payment ticket header and its attachments in parallel.
+ * Fetches the payment ticket header, its attachments and their view logs in parallel.
  * Returns null if the ticket does not exist.
  */
 export const fetchPaymentTicketDetails = async ({
@@ -86,9 +102,10 @@ export const fetchPaymentTicketDetails = async ({
 }: {
   ticketId: string;
 }): Promise<PaymentTicketDetails | null> => {
-  const [ticketResult, attachmentsResult] = await Promise.all([
+  const [ticketResult, attachments, viewLogs] = await Promise.all([
     queryPaymentTicketDetails(ticketId),
-    queryPaymentTicketAttachments(ticketId),
+    getAttachmentsModel(ticketId),
+    getAttachmentViewLogsModel(ticketId),
   ]);
 
   const ticketDetails = ticketResult.rows[0];
@@ -96,7 +113,7 @@ export const fetchPaymentTicketDetails = async ({
 
   return {
     ticketDetails,
-    attachments: attachmentsResult.rows,
+    attachments: addPreviewLists(attachments, viewLogs),
   };
 };
 
