@@ -121,8 +121,18 @@ export interface LsgDetails {
 
 /** One non-deleted attachment (gost.tbl_gost_attachment) on the LSG. */
 export interface LsgAttachment {
-  /** col_s3relativepath */
-  s3RelativePath: string | null;
+  /** col_id */
+  attachmentId: string;
+  /** col_name */
+  fileName: string | null;
+  /** col_s3relativepath — used to view/download */
+  relativePath: string | null;
+  /** col_contenttype, e.g. application/pdf */
+  contentType: string | null;
+  /** col_bodylength, in bytes */
+  size: number | null;
+  /** col_createddate */
+  createdDate: Date | null;
 }
 
 /** Row of the LSG details query. */

@@ -288,7 +288,7 @@ export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentR
       a.col_id                                          AS "attachmentId",
       a.col_name                                        AS "fileName",
       a.col_contenttype                                 AS "contentType",
-      a.col_bodylength::float8                          AS "fileSize",
+      a.col_bodylength::float8                          AS "size",
       a.col_s3relativepath                              AS "relativePath",
       COALESCE(a.col_createddate, a.col_created_at)     AS "createdDate",
       COALESCE(a.col_created_by_user, a.col_created_by) AS "createdBy"

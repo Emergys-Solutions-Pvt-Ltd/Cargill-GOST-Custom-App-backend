@@ -240,12 +240,15 @@ export interface AttachmentViewLogRow extends AttachmentPreview {
 /** Attachment row from tbl_gost_attachment. */
 export interface AttachmentRow {
   attachmentId: string;
-  title: string | null;
+  fileName: string | null;
+  relativePath: string | null;
   contentType: string | null;
-  lastModifiedDate: string | null;
+  /** col_bodylength, in bytes */
+  size: number | null;
+  createdDate: Date | null;
+  lastModifiedDate: Date | null;
   createdBy: string | null;
   filePath: string | null;
-  relativePath: string | null;
   downloadCount: number;
 }
 

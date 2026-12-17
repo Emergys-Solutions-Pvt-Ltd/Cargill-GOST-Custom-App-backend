@@ -228,16 +228,21 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgDetailR
   return getPool().query<LsgDetailRow>(sql, [ticketId]);
 };
 
-/** Non-deleted attachments of one LSG (tbl_gost_attachment.col_parentid = LSG col_id), oldest first. */
+/** Non-deleted attachments of one LSG (tbl_gost_attachment.col_parentid = LSG col_id), newest first. */
 export const getAttachmentsModel = async (ticketId: string): Promise<LsgAttachment[]> => {
   const { gostSchema } = getConfig();
 
   const result = await getPool().query<LsgAttachment>(
-    `SELECT col_s3relativepath AS "s3RelativePath"
+    `SELECT col_id                           AS "attachmentId",
+            col_name                         AS "fileName",
+            col_s3relativepath               AS "relativePath",
+            col_contenttype                  AS "contentType",
+            col_bodylength::double precision AS "size",
+            col_createddate                  AS "createdDate"
      FROM   ${gostSchema}.tbl_gost_attachment
      WHERE  col_parentid = $1
        AND  col_isdeleted IS NOT TRUE
-     ORDER  BY col_createddate`,
+     ORDER  BY col_createddate DESC NULLS LAST, col_id`,
     [ticketId],
   );
 

@@ -360,25 +360,26 @@ export const countPendingPayments = (ticketId: string): Promise<QueryResult<Coun
 };
 
 /**
- * Non-deleted attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), last
- * modified first. Their view logs come from getAttachmentViewLogsModel.
+ * Non-deleted attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), newest
+ * first. Their view logs come from getAttachmentViewLogsModel.
  */
 export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
   const { gostSchema } = getConfig();
 
   const result = await getPool().query<AttachmentRow>(
-    `SELECT col_id               AS "attachmentId",
-            col_name             AS "title",
-            col_contenttype      AS "contentType",
-            col_lastmodifieddate AS "lastModifiedDate",
-            col_created_by_user  AS "createdBy",
-            col_s3absolutepath   AS "filePath",
-            col_s3relativepath   AS "relativePath",
-            col_download_count   AS "downloadCount"
+    `SELECT col_id                           AS "attachmentId",
+            col_name                         AS "fileName",
+            col_s3relativepath               AS "relativePath",
+            col_contenttype                  AS "contentType",
+            col_bodylength::double precision AS "size",
+            col_createddate                  AS "createdDate",
+            col_lastmodifieddate             AS "lastModifiedDate",
+            col_created_by_user              AS "createdBy",
+            col_download_count               AS "downloadCount"
      FROM   ${gostSchema}.tbl_gost_attachment
      WHERE  col_parentid = $1
        AND  col_isdeleted IS NOT TRUE
-     ORDER  BY col_lastmodifieddate DESC`,
+     ORDER  BY col_createddate DESC NULLS LAST, col_id`,
     [ticketId],
   );
 
