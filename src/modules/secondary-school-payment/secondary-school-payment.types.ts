@@ -57,7 +57,7 @@ export interface SecTicketRow {
   broker: string | null;
   /** col_bmcrf_secpp_beneficiario__c */
   beneficiary: string | null;
-  /** col_createddate — timestamp (UTC), returned as an ISO string */
+  /** col_bmcrf_secpp_createddate_clone__c — a date, returned as "YYYY-MM-DD" */
   createdDate: string | null;
   /** col_bmcrf_sec_estado__c */
   status: string | null;

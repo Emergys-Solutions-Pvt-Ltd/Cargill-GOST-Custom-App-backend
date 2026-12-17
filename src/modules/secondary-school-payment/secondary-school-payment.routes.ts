@@ -101,7 +101,7 @@ const router: Router = Router();
  *     responses:
  *       200:
  *         description: >-
- *           { tickets: [{ id, ticketNumber, broker, beneficiary, createdDate (ISO timestamp),
+ *           { tickets: [{ id, ticketNumber, broker, beneficiary, createdDate (YYYY-MM-DD),
  *             status, team, assignedUser }],
  *             pagination: { total, page, pageSize, totalPages, hasNextPage, hasPrevPage } }
  *         content:

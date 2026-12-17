@@ -22,11 +22,14 @@ const COLUMN: Record<SecTicketSortCol, string> = {
   ticketNumber: "col_name",
   broker: "col_bmcrf_secpp_corredor__c",
   beneficiary: "col_bmcrf_secpp_beneficiario__c",
-  createdDate: "col_createddate",
+  createdDate: "col_bmcrf_secpp_createddate_clone__c",
   status: "col_bmcrf_sec_estado__c",
   team: "col_bmcrf_sec_equipo__c",
   assignedUser: "col_bmcrf_secpp_usuario_asignado__c",
 };
+
+/** "Date of Creation" filter column; the table shows the clone date instead (data team mapping). */
+const CREATED_DATE_FILTER_COLUMN = "col_createddate";
 
 /** Columns returned for each row of the landing table. */
 const SELECT_COLUMNS = `
@@ -34,7 +37,7 @@ const SELECT_COLUMNS = `
   col_name                              AS "ticketNumber",
   col_bmcrf_secpp_corredor__c           AS "broker",
   col_bmcrf_secpp_beneficiario__c       AS "beneficiary",
-  col_createddate                       AS "createdDate",
+  col_bmcrf_secpp_createddate_clone__c::text AS "createdDate",
   col_bmcrf_sec_estado__c               AS "status",
   col_bmcrf_sec_equipo__c               AS "team",
   col_bmcrf_secpp_usuario_asignado__c   AS "assignedUser"`;
@@ -108,10 +111,10 @@ export const buildSecTicketWhere = (
   // Date of Creation range. col_createddate has a time, so "to" includes that whole day
   // (anything before the start of the next day).
   if (filters.createdDateFrom) {
-    rules.push(`${COLUMN.createdDate} >= ${addParam(filters.createdDateFrom)}::date`);
+    rules.push(`${CREATED_DATE_FILTER_COLUMN} >= ${addParam(filters.createdDateFrom)}::date`);
   }
   if (filters.createdDateTo) {
-    rules.push(`${COLUMN.createdDate} < ${addParam(filters.createdDateTo)}::date + 1`);
+    rules.push(`${CREATED_DATE_FILTER_COLUMN} < ${addParam(filters.createdDateTo)}::date + 1`);
   }
 
   // Search box: every word must be a whole word of some column (case-insensitive).
@@ -224,6 +227,7 @@ t.col_bmcrf_number_of_the_payment_in_jde__c AS "Paid IDs",
 t.col_id_liquidacion__c AS "Settlement ID",
 t.col_bmcrf_sec_observacio_n_de_cdp__c AS "CDP Observation",
 t.col_observacion_de_control__c AS "Control Observations",
+t.col_approver_comments AS "Approve Comment",
 t.col_bmcrf_secpp_last_assigned_control_user__c AS "Last Control User",
 t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User",
       att.attachments                          AS "attachments"

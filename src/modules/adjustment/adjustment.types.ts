@@ -72,9 +72,9 @@ export interface AdjustmentTicketDetails {
   ticketId: string;
   /** col_name */
   ticketNumber: string | null;
-  /** col_stl_cliente__c */
-  client: string | null;
   /** col_stl_cliente_name__c */
+  client: string | null;
+  /** col_stl_cliente__c */
   abNumber: string | null;
   /** col_stl_corredor__c */
   broker: string | null;
@@ -308,13 +308,13 @@ export interface AdjustmentListRow {
   id: string;
   /** col_name */
   ticketNumber: string | null;
-  /** col_stl_cliente__c */
+  /** col_stl_cliente_name__c */
   customer: string | null;
   /** col_stl_acopio__c (Collection / Stockpiling) */
   stockpiling: string | null;
   /** col_stl_accion_de_liquidacion_pago__c */
   action: string | null;
-  /** col_stl_instrumento_de_ajuste__c */
+  /** col_stl_concepto_de_ajuste__c */
   adjustmentConcept: string | null;
   /** col_stl_team_field__c (Assigned Team) */
   team: string | null;

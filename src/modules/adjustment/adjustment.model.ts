@@ -27,8 +27,8 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
   const result = await getPool().query<AdjustmentTicketDetails>(
     `SELECT col_id                                  AS "ticketId",
             col_name                                AS "ticketNumber",
-            col_stl_cliente__c                      AS "client",
-            col_stl_cliente_name__c                 AS "abNumber",
+            col_stl_cliente_name__c                 AS "client",
+            col_stl_cliente__c                      AS "abNumber",
             col_stl_corredor__c                     AS "broker",
             col_stl_acopio__c                       AS "collection",
             col_stl_documento_asociado__c           AS "relatedDocument",
@@ -224,22 +224,22 @@ const adjustmentTable = (): string =>
  */
 const COLUMN: Record<AdjustmentSortCol, string> = {
   ticketNumber: "col_name",
-  customer: "col_stl_cliente__c",
+  customer: "col_stl_cliente_name__c",
   stockpiling: "col_stl_acopio__c",
   action: "col_stl_accion_de_liquidacion_pago__c",
-  adjustmentConcept: "col_stl_instrumento_de_ajuste__c",
+  adjustmentConcept: "col_stl_concepto_de_ajuste__c",
   team: "col_stl_team_field__c",
   assignedUser: "col_stl_usuarion_asignado__c",
   status: "col_stl_status__c",
   createdDate: "col_createddate",
 };
 
-/** Dropdown filter → DB column. */
+/** Dropdown filter → DB column. Client and Adjustment Concept use different columns than the table (data team filter mapping). */
 const FILTER_COLUMN: Record<AdjustmentOptionFilter, string> = {
   team: COLUMN.team,
   status: COLUMN.status,
-  client: COLUMN.customer,
-  adjustmentConcept: COLUMN.adjustmentConcept,
+  client: "col_stl_cliente__c",
+  adjustmentConcept: "col_stl_instrumento_de_ajuste__c",
 };
 
 /** Dropdowns in filter-panel order. */
@@ -249,10 +249,10 @@ const DROPDOWNS: AdjustmentOptionFilter[] = ["team", "status", "client", "adjust
 const SELECT_COLUMNS = `
   col_id                                  AS "id",
   col_name                                AS "ticketNumber",
-  col_stl_cliente__c                      AS "customer",
+  col_stl_cliente_name__c                 AS "customer",
   col_stl_acopio__c                       AS "stockpiling",
   col_stl_accion_de_liquidacion_pago__c   AS "action",
-  col_stl_instrumento_de_ajuste__c        AS "adjustmentConcept",
+  col_stl_concepto_de_ajuste__c           AS "adjustmentConcept",
   col_stl_team_field__c                   AS "team",
   col_stl_usuarion_asignado__c            AS "assignedUser",
   col_stl_status__c                       AS "status",
