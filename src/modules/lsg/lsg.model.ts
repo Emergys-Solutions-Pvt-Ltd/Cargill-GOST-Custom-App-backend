@@ -79,7 +79,7 @@ const searchRule = (placeholder: string): string => {
  * Builds the WHERE clause from the filter panel and the search box.
  *
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
- * Every rule is joined with AND. Deleted tickets are always excluded.
+ * Every rule is joined with AND. No rules → empty string (no WHERE clause).
  *
  * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
  * so e.g. the Status dropdown still lists every status after the user picks one.
@@ -88,7 +88,7 @@ export const buildLsgWhere = (
   filters: LsgFilters,
   ignoreFilter?: LsgOptionFilter,
 ): { where: string; params: unknown[] } => {
-  const rules: string[] = ["col_isdeleted IS NOT TRUE"];
+  const rules: string[] = [];
   const params: unknown[] = [];
 
   /** Stores a value and returns its placeholder: first call "$1", second "$2", ... */
@@ -121,7 +121,7 @@ export const buildLsgWhere = (
     rules.push(searchRule(addParam(filters.globalSearch)));
   }
 
-  return { where: `WHERE ${rules.join(" AND ")}`, params };
+  return { where: rules.length ? `WHERE ${rules.join(" AND ")}` : "", params };
 };
 
 const DEFAULT_SORT: LsgSortItem[] = [{ col: "createdDate", dir: "desc" }];
@@ -189,7 +189,7 @@ export const getLsgDistinctModel = async (
   const query = `
     SELECT DISTINCT ${column} AS value
     FROM   ${lsgTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
+    ${where ? `${where} AND` : "WHERE"} NULLIF(TRIM(${column}), '') IS NOT NULL
     ORDER  BY value`;
 
   const result = await getPool().query<{ value: string }>(query, params);
@@ -228,7 +228,7 @@ export const queryLsgDetail = (ticketId: string): Promise<QueryResult<LsgDetailR
   return getPool().query<LsgDetailRow>(sql, [ticketId]);
 };
 
-/** Non-deleted attachments of one LSG (tbl_gost_attachment.col_parentid = LSG col_id), newest first. */
+/** Attachments of one LSG (tbl_gost_attachment.col_parentid = LSG col_id), newest first. */
 export const getAttachmentsModel = async (ticketId: string): Promise<LsgAttachment[]> => {
   const { gostSchema } = getConfig();
 
@@ -241,7 +241,6 @@ export const getAttachmentsModel = async (ticketId: string): Promise<LsgAttachme
             col_createddate                  AS "createdDate"
      FROM   ${gostSchema}.tbl_gost_attachment
      WHERE  col_parentid = $1
-       AND  col_isdeleted IS NOT TRUE
      ORDER  BY col_createddate DESC NULLS LAST, col_id`,
     [ticketId],
   );
@@ -302,7 +301,7 @@ export const countLsgStockpiling = (lsgId: string): Promise<QueryResult<{ total:
 
 /**
  * Fetches the Farmer Bank Accounts of the LSG whose col_id equals ticketId
- * (the lsgId returned by get-lsg-details). Deleted LSGs are excluded.
+ * (the lsgId returned by get-lsg-details).
  */
 export const queryLsgFarmerBankAccounts = (
   ticketId: string,
@@ -355,8 +354,7 @@ export const queryLsgFarmerBankAccounts = (
       l.col_bmcrf_cantidad_15__c              AS "Quantity 15",
       l.col_bmcrf_payment_detail_15__c::text  AS "Payment Detail 15"
     FROM ${getConfig().gostSchema}.tbl_gost_stl_lsg l
-    WHERE l.col_id = $1
-      AND l.col_isdeleted IS NOT TRUE;
+    WHERE l.col_id = $1;
   `;
   return getPool().query<LsgFarmerBankAccountsRow>(sql, [ticketId]);
 };

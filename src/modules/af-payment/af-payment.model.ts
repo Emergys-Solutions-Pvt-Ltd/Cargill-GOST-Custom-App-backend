@@ -51,7 +51,7 @@ export const getAfPaymentTicketDetailsModel = async (
 
 /**
  * "Attachment" section of one AF payment: tbl_gost_attachment rows whose col_parentid is the
- * ticket, newest first. Deleted files are skipped.
+ * ticket, newest first.
  */
 export const getAfPaymentAttachmentsModel = async (
   ticketId: string,
@@ -67,7 +67,6 @@ export const getAfPaymentAttachmentsModel = async (
             col_createddate                  AS "createdDate"
      FROM   ${gostSchema}.tbl_gost_attachment
      WHERE  col_parentid = $1
-       AND  col_isdeleted IS NOT TRUE
      ORDER  BY col_createddate DESC NULLS LAST, col_id`,
     [ticketId],
   );
@@ -260,7 +259,7 @@ const searchRule = (placeholder: string): string => {
  * Builds the WHERE clause from the filter panel and the search box.
  *
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
- * Every rule is joined with AND. Deleted tickets are always excluded.
+ * Every rule is joined with AND. No rules → empty string (no WHERE clause).
  *
  * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
  * so e.g. the Status dropdown still lists every status after the user picks one.
@@ -269,7 +268,7 @@ export const buildAfPaymentWhere = (
   filters: AfPaymentFilters,
   ignoreFilter?: AfPaymentOptionFilter,
 ): { where: string; params: unknown[] } => {
-  const rules: string[] = ["col_isdeleted IS NOT TRUE"];
+  const rules: string[] = [];
   const params: unknown[] = [];
 
   /** Stores a value and returns its placeholder: first call "$1", second "$2", ... */
@@ -302,7 +301,7 @@ export const buildAfPaymentWhere = (
     rules.push(searchRule(addParam(filters.globalSearch)));
   }
 
-  return { where: `WHERE ${rules.join(" AND ")}`, params };
+  return { where: rules.length ? `WHERE ${rules.join(" AND ")}` : "", params };
 };
 
 const DEFAULT_SORT: AfPaymentSortItem[] = [{ col: "createdDate", dir: "desc" }];
@@ -370,7 +369,7 @@ export const getAfPaymentDistinctModel = async (
   const query = `
     SELECT DISTINCT ${column} AS value
     FROM   ${afPaymentTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
+    ${where ? `${where} AND` : "WHERE"} NULLIF(TRIM(${column}), '') IS NOT NULL
     ORDER  BY value`;
 
   const result = await getPool().query<{ value: string }>(query, params);

@@ -62,7 +62,7 @@ export const getRtTicketDetailsModel = async (
 
 /**
  * "Attachment" section of one RT ticket: tbl_gost_attachment rows whose col_parentid is the
- * ticket, newest first. Deleted files are skipped.
+ * ticket, newest first.
  */
 export const getRtAttachmentsModel = async (ticketId: string): Promise<RtAttachmentDetail[]> => {
   const { gostSchema } = getConfig();
@@ -76,7 +76,6 @@ export const getRtAttachmentsModel = async (ticketId: string): Promise<RtAttachm
             col_createddate                  AS "createdDate"
      FROM   ${gostSchema}.tbl_gost_attachment
      WHERE  col_parentid = $1
-       AND  col_isdeleted IS NOT TRUE
      ORDER  BY col_createddate DESC NULLS LAST, col_id`,
     [ticketId],
   );
@@ -168,7 +167,7 @@ const searchRule = (placeholder: string): string => {
  * Builds the WHERE clause from the filter panel and the search box.
  *
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
- * Every rule is joined with AND. Deleted tickets are always excluded.
+ * Every rule is joined with AND. No rules → empty string (no WHERE clause).
  *
  * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
  * so e.g. the Team dropdown still lists every team after the user picks one.
@@ -177,7 +176,7 @@ export const buildRtWhere = (
   filters: RtFilters,
   ignoreFilter?: RtOptionFilter,
 ): { where: string; params: unknown[] } => {
-  const rules: string[] = ["col_isdeleted IS NOT TRUE"];
+  const rules: string[] = [];
   const params: unknown[] = [];
 
   /** Stores a value and returns its placeholder: first call "$1", second "$2", ... */
@@ -211,7 +210,7 @@ export const buildRtWhere = (
     rules.push(searchRule(addParam(filters.globalSearch)));
   }
 
-  return { where: `WHERE ${rules.join(" AND ")}`, params };
+  return { where: rules.length ? `WHERE ${rules.join(" AND ")}` : "", params };
 };
 
 const DEFAULT_SORT: RtSortItem[] = [{ col: "createdDate", dir: "desc" }];
@@ -279,7 +278,7 @@ export const getRtDistinctModel = async (
   const query = `
     SELECT DISTINCT ${column} AS value
     FROM   ${rtTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
+    ${where ? `${where} AND` : "WHERE"} NULLIF(TRIM(${column}), '') IS NOT NULL
     ORDER  BY value`;
 
   const result = await getPool().query<{ value: string }>(query, params);

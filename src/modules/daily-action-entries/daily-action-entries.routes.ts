@@ -84,7 +84,7 @@ const router: Router = Router();
  *   post:
  *     summary: Daily Action Entries — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_daily_action_ticket rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_daily_action_ticket rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [Daily Action Entries]
  *     security:
@@ -293,7 +293,7 @@ router.post(
  *         createdBy: { type: string, nullable: true }
  *   responses:
  *     DaeTicketNotFound:
- *       description: No (non-deleted) Daily Action ticket with this ticketId
+ *       description: No Daily Action ticket with this ticketId
  *       content:
  *         application/json:
  *           schema:
@@ -702,7 +702,7 @@ router.post(
  *   post:
  *     summary: Daily Action Entries — ticket attachments
  *     description: >-
- *       Non-deleted rows of tbl_gost_attachment whose col_parentid is the ticket id, newest first.
+ *       Rows of tbl_gost_attachment whose col_parentid is the ticket id, newest first.
  *     tags: [Daily Action Entries]
  *     requestBody:
  *       required: true

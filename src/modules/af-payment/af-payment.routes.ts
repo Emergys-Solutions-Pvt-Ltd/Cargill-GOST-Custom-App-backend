@@ -271,7 +271,7 @@ router.post(
  *   post:
  *     summary: AF Payment — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_pago_af rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_pago_af rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [AF Payment]
  *     security:

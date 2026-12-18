@@ -157,7 +157,7 @@ router.post(
  *   post:
  *     summary: RT — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_rt rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_rt rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [RT]
  *     security:

@@ -82,7 +82,7 @@ const searchRule = (placeholder: string): string => {
  * Builds the WHERE clause from the filter panel and the search box.
  *
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
- * Every rule is joined with AND. Deleted tickets are always excluded.
+ * Every rule is joined with AND. No rules → empty string (no WHERE clause).
  *
  * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
  * so e.g. the Status dropdown still lists every status after the user picks one.
@@ -91,7 +91,7 @@ export const buildBillingWhere = (
   filters: BillingFilters,
   ignoreFilter?: BillingOptionFilter,
 ): { where: string; params: unknown[] } => {
-  const rules: string[] = ["col_isdeleted IS NOT TRUE"];
+  const rules: string[] = [];
   const params: unknown[] = [];
 
   /** Stores a value and returns its placeholder: first call "$1", second "$2", ... */
@@ -120,7 +120,7 @@ export const buildBillingWhere = (
     rules.push(searchRule(addParam(filters.globalSearch)));
   }
 
-  return { where: `WHERE ${rules.join(" AND ")}`, params };
+  return { where: rules.length ? `WHERE ${rules.join(" AND ")}` : "", params };
 };
 
 const DEFAULT_SORT: BillingSortItem[] = [{ col: "createdDate", dir: "desc" }];
@@ -188,7 +188,7 @@ export const getBillingDistinctModel = async (
   const query = `
     SELECT DISTINCT ${column} AS value
     FROM   ${billingTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
+    ${where ? `${where} AND` : "WHERE"} NULLIF(TRIM(${column}), '') IS NOT NULL
     ORDER  BY value`;
 
   const result = await getPool().query<{ value: string }>(query, params);

@@ -279,7 +279,7 @@ router.post(
  *   post:
  *     summary: Adjustments — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_request_adjustment_load rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_request_adjustment_load rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [Adjustment]
  *     security:

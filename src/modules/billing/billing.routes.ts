@@ -58,7 +58,7 @@ const router: Router = Router();
  *   post:
  *     summary: Billing — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_facturacion rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_facturacion rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [Billing]
  *     security:

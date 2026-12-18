@@ -72,7 +72,7 @@ const router: Router = Router();
  *   post:
  *     summary: Secondary School Payment Ticket — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_pendiente_secundaria rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_pendiente_secundaria rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [Secondary School Payment]
  *     security:

@@ -119,7 +119,7 @@ export interface LsgDetails {
   paymentControlObservation: string | null;
 }
 
-/** One non-deleted attachment (gost.tbl_gost_attachment) on the LSG. */
+/** One attachment (gost.tbl_gost_attachment) on the LSG. */
 export interface LsgAttachment {
   /** col_id */
   attachmentId: string;

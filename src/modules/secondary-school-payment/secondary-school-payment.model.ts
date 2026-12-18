@@ -81,7 +81,7 @@ const searchRule = (placeholder: string): string => {
  * Builds the WHERE clause from the filter panel and the search box.
  *
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
- * Every rule is joined with AND. Deleted tickets are always excluded.
+ * Every rule is joined with AND. No rules → empty string (no WHERE clause).
  *
  * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
  * so e.g. the Team dropdown still lists every team after the user picks one.
@@ -90,7 +90,7 @@ export const buildSecTicketWhere = (
   filters: SecTicketFilters,
   ignoreFilter?: SecTicketOptionFilter,
 ): { where: string; params: unknown[] } => {
-  const rules: string[] = ["col_isdeleted IS NOT TRUE"];
+  const rules: string[] = [];
   const params: unknown[] = [];
 
   /** Stores a value and returns its placeholder: first call "$1", second "$2", ... */
@@ -124,7 +124,7 @@ export const buildSecTicketWhere = (
     rules.push(searchRule(addParam(filters.globalSearch)));
   }
 
-  return { where: `WHERE ${rules.join(" AND ")}`, params };
+  return { where: rules.length ? `WHERE ${rules.join(" AND ")}` : "", params };
 };
 
 // ─── ORDER BY ───────────────────────────────────────────────────────────────────
@@ -196,7 +196,7 @@ export const getSecTicketDistinctModel = async (
   const query = `
     SELECT DISTINCT ${column} AS value
     FROM   ${secTicketTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
+    ${where ? `${where} AND` : "WHERE"} NULLIF(TRIM(${column}), '') IS NOT NULL
     ORDER  BY value`;
 
   const result = await getPool().query<{ value: string }>(query, params);
@@ -235,7 +235,6 @@ t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User"
 
     FROM ${gostSchema()}.tbl_gost_stl_pendiente_secundaria t
     WHERE t.col_id = $1
-      AND COALESCE(t.col_isdeleted, false) = false
     LIMIT 1
   `;
 
@@ -243,7 +242,7 @@ t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User"
 };
 
 /**
- * Non-deleted attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), newest
+ * Attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), newest
  * first. Their view logs come from getAttachmentViewLogsModel.
  */
 export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
@@ -261,7 +260,6 @@ export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentR
             col_download_count               AS "downloadCount"
      FROM   ${gostSchema}.tbl_gost_attachment
      WHERE  col_parentid = $1
-       AND  col_isdeleted IS NOT TRUE
      ORDER  BY col_createddate DESC NULLS LAST, col_id`,
     [ticketId],
   );
@@ -321,7 +319,6 @@ s.col_secpen_vendedor__c AS "Seller"
 
     FROM ${gostSchema()}.tbl_gost_stl_payment_secundaria_ticket s
     WHERE s.col_secpen_bmcrf_stl_payment_sec__c  = $1
-      AND COALESCE(s.col_isdeleted, false) = false
     ORDER BY s.col_createddate DESC, s.col_id
     LIMIT $2 OFFSET $3
   `;
@@ -337,7 +334,6 @@ export const countSspElevatorDetails = (
     SELECT COUNT(*) AS total
     FROM ${gostSchema()}.tbl_gost_stl_payment_secundaria_ticket s
     WHERE s.col_secpen_bmcrf_stl_payment_sec__c = $1
-      AND COALESCE(s.col_isdeleted, false) = false
   `;
 
   return getPool().query<{ total: string }>(sql, [ticketId]);

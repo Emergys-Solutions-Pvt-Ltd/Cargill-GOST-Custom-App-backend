@@ -66,7 +66,7 @@ const router: Router = Router();
  *   post:
  *     summary: LSG — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_lsg rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_lsg rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [LSG]
  *     security:

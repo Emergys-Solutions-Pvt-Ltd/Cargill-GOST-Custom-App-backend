@@ -66,7 +66,7 @@ const router: Router = Router();
  *   post:
  *     summary: Payment Ticket Pending — landing table (paginated, filtered, sorted)
  *     description: >-
- *       tbl_gost_stl_payment_ticket rows (deleted rows excluded). Default sort: createdDate desc.
+ *       tbl_gost_stl_payment_ticket rows. Default sort: createdDate desc.
  *       Filters combine with AND; values within one multi-select combine with OR.
  *     tags: [Payment Tickets]
  *     security:

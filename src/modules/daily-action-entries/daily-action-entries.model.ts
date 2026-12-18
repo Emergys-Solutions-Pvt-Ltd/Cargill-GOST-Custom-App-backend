@@ -90,7 +90,7 @@ const containsRule = (column: string, placeholder: string): string =>
  * Builds the WHERE clause from the filter panel and the search box.
  *
  * Returns the SQL text (with $1, $2, ... placeholders) and the values for those placeholders.
- * Every rule is joined with AND. Deleted tickets are always excluded.
+ * Every rule is joined with AND. No rules → empty string (no WHERE clause).
  *
  * ignoreFilter: used only by get-filter-options — leaves that one dropdown's own selection out,
  * so e.g. the Team dropdown still lists every team after the user picks one.
@@ -99,7 +99,7 @@ export const buildDailyActionWhere = (
   filters: DailyActionFilters,
   ignoreFilter?: DailyActionOptionFilter,
 ): { where: string; params: unknown[] } => {
-  const rules: string[] = ["col_isdeleted IS NOT TRUE"];
+  const rules: string[] = [];
   const params: unknown[] = [];
 
   /** Stores a value and returns its placeholder: first call "$1", second "$2", ... */
@@ -140,7 +140,7 @@ export const buildDailyActionWhere = (
     rules.push(searchRule(addParam(filters.globalSearch)));
   }
 
-  return { where: `WHERE ${rules.join(" AND ")}`, params };
+  return { where: rules.length ? `WHERE ${rules.join(" AND ")}` : "", params };
 };
 
 // ─── ORDER BY ───────────────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ export const getDailyActionDistinctModel = async (
   const query = `
     SELECT DISTINCT ${column} AS value
     FROM   ${dailyActionTable()}
-    ${where} AND NULLIF(TRIM(${column}), '') IS NOT NULL
+    ${where ? `${where} AND` : "WHERE"} NULLIF(TRIM(${column}), '') IS NOT NULL
     ORDER  BY value`;
 
   const result = await getPool().query<{ value: string }>(query, params);
@@ -222,26 +222,23 @@ export const getDailyActionDistinctModel = async (
 // ─── Ticket details ──────────────────────────────────────────────────────────
 
 // Every drill-down table links to the ticket through col_bmcrf_stl_daily_action_ticket__c.
-// col_isdeleted is BOOLEAN on every table here; on tbl_gost_stl_unsold_stocks the DDL script says
-// VARCHAR, so that table compares it as text to work with either type.
 
 // ---------------------------------------------------------------------------
 // Ticket
 // ---------------------------------------------------------------------------
 
-/** Returns one row when the Daily Action ticket exists and is not soft-deleted. */
+/** Returns one row when the Daily Action ticket exists. */
 export const queryTicketExists = (ticketId: string): Promise<QueryResult> => {
   const { gostSchema } = getConfig();
   const sql = `
     SELECT 1
     FROM ${gostSchema}.tbl_gost_stl_daily_action_ticket t
     WHERE t.col_id = $1
-      AND t.col_isdeleted IS NOT TRUE
   `;
   return getPool().query(sql, [ticketId]);
 };
 
-/** Ticket details page header. Empty result if not found / deleted. */
+/** Ticket details page header. Empty result if not found. */
 export const queryTicketDetails = (ticketId: string): Promise<QueryResult<TicketDetailsRow>> => {
   const { gostSchema } = getConfig();
   const sql = `
@@ -274,13 +271,12 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
 
     FROM ${gostSchema}.tbl_gost_stl_daily_action_ticket t
     WHERE t.col_id = $1
-      AND t.col_isdeleted IS NOT TRUE
     LIMIT 1
   `;
   return getPool().query<TicketDetailsRow>(sql, [ticketId]);
 };
 
-/** Non-deleted attachments of the ticket (tbl_gost_attachment.col_parentid = ticket id), newest first. */
+/** Attachments of the ticket (tbl_gost_attachment.col_parentid = ticket id), newest first. */
 export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
   const { gostSchema } = getConfig();
   const sql = `
@@ -294,7 +290,6 @@ export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentR
       COALESCE(a.col_created_by_user, a.col_created_by) AS "createdBy"
     FROM ${gostSchema}.tbl_gost_attachment a
     WHERE a.col_parentid = $1
-      AND a.col_isdeleted IS NOT TRUE
     ORDER BY COALESCE(a.col_createddate, a.col_created_at) DESC NULLS LAST, a.col_id
   `;
   const result = await getPool().query<AttachmentRow>(sql, [ticketId]);
@@ -303,7 +298,7 @@ export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentR
 
 /**
  * "View History" of the ticket (tbl_gost_stl_daily_action_ticket__history.col_parentid = ticket id),
- * newest first; col_seq breaks ties. The history table has no col_isdeleted column.
+ * newest first; col_seq breaks ties.
  */
 export const queryHistory = (ticketId: string): Promise<QueryResult<HistoryRow>> => {
   const { gostSchema } = getConfig();
@@ -347,7 +342,6 @@ export const queryAuthorizationSalesOutstanding = (
       aso.col_bmcrf_priority_payment1__c      AS "Priority Payment"
     FROM ${gostSchema}.tbl_gost_stl_authorization_sales_outstanding aso
     WHERE aso.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND aso.col_isdeleted IS NOT TRUE
     ORDER BY aso.col_createddate DESC NULLS LAST, aso.col_id
     LIMIT $2 OFFSET $3
   `;
@@ -363,7 +357,6 @@ export const countAuthorizationSalesOutstanding = (
     SELECT COUNT(*) AS "total"
     FROM ${gostSchema}.tbl_gost_stl_authorization_sales_outstanding aso
     WHERE aso.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND aso.col_isdeleted IS NOT TRUE
   `;
   return getPool().query<CountRow>(sql, [ticketId]);
 };
@@ -398,7 +391,6 @@ export const queryBalanceProducer = (
       bp.col_bmcrf_isreadjustment__c            AS "Readjust"
     FROM ${gostSchema}.tbl_gost_stl_balance_producer bp
     WHERE bp.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND bp.col_isdeleted IS NOT TRUE
     ORDER BY bp.col_createddate DESC NULLS LAST, bp.col_id
     LIMIT $2 OFFSET $3
   `;
@@ -412,7 +404,6 @@ export const countBalanceProducer = (ticketId: string): Promise<QueryResult<Coun
     SELECT COUNT(*) AS "total"
     FROM ${gostSchema}.tbl_gost_stl_balance_producer bp
     WHERE bp.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND bp.col_isdeleted IS NOT TRUE
   `;
   return getPool().query<CountRow>(sql, [ticketId]);
 };
@@ -441,7 +432,6 @@ export const queryServicesPendingBills = (
       spb.col_bmcrf_exchange__c        AS "Exchange"
     FROM ${gostSchema}.tbl_gost_stl_services_pending_bill spb
     WHERE spb.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND spb.col_isdeleted IS NOT TRUE
     ORDER BY spb.col_createddate DESC NULLS LAST, spb.col_id
     LIMIT $2 OFFSET $3
   `;
@@ -455,7 +445,6 @@ export const countServicesPendingBills = (ticketId: string): Promise<QueryResult
     SELECT COUNT(*) AS "total"
     FROM ${gostSchema}.tbl_gost_stl_services_pending_bill spb
     WHERE spb.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND spb.col_isdeleted IS NOT TRUE
   `;
   return getPool().query<CountRow>(sql, [ticketId]);
 };
@@ -484,7 +473,6 @@ export const queryBillPendingFreights = (
       bpf.col_bmcrf_exchange__c   AS "Exchange"
     FROM ${gostSchema}.tbl_gost_stl_bill_pending_freights bpf
     WHERE bpf.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND bpf.col_isdeleted IS NOT TRUE
     ORDER BY bpf.col_createddate DESC NULLS LAST, bpf.col_id
     LIMIT $2 OFFSET $3
   `;
@@ -498,7 +486,6 @@ export const countBillPendingFreights = (ticketId: string): Promise<QueryResult<
     SELECT COUNT(*) AS "total"
     FROM ${gostSchema}.tbl_gost_stl_bill_pending_freights bpf
     WHERE bpf.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND bpf.col_isdeleted IS NOT TRUE
   `;
   return getPool().query<CountRow>(sql, [ticketId]);
 };
@@ -524,7 +511,6 @@ export const queryUnsoldStocks = (
       us.col_bmcrf_kilos_cert__c AS "Kilos Cert"
     FROM ${gostSchema}.tbl_gost_stl_unsold_stocks us
     WHERE us.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND LOWER(COALESCE(us.col_isdeleted::text, 'false')) NOT IN ('true', '1')
     ORDER BY us.col_createddate DESC NULLS LAST, us.col_id
     LIMIT $2 OFFSET $3
   `;
@@ -538,7 +524,6 @@ export const countUnsoldStocks = (ticketId: string): Promise<QueryResult<CountRo
     SELECT COUNT(*) AS "total"
     FROM ${gostSchema}.tbl_gost_stl_unsold_stocks us
     WHERE us.col_bmcrf_stl_daily_action_ticket__c = $1
-      AND LOWER(COALESCE(us.col_isdeleted::text, 'false')) NOT IN ('true', '1')
   `;
   return getPool().query<CountRow>(sql, [ticketId]);
 };
