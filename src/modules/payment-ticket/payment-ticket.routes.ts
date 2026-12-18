@@ -275,7 +275,7 @@ router.post(
  * @swagger
  * /payment-ticket/get-pending-payment-details:
  *   post:
- *     summary: Get details of a single pending-payment line (opened from country details)
+ *     summary: Get pending-payment details for a payment ticket
  *     tags: [Payment Tickets]
  *     security:
  *       - bearerAuth: []
@@ -289,8 +289,8 @@ router.post(
  *             properties:
  *               ticketId:
  *                 type: string
- *                 description: Pending-payment line id (the "id" returned by get-country-details)
- *                 example: "DEMOPPY00000000001"
+ *                 description: Payment ticket record id (col_id); matched against pending payment col_bmcrf_stl_payment_ticket__c
+ *                 example: "DEMOPTK00000000001"
  *     responses:
  *       200:
  *         description: Pending payment details returned
@@ -312,7 +312,7 @@ router.post(
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  *       404:
- *         description: Pending payment line not found
+ *         description: No pending payment found for this payment ticket
  *         content:
  *           application/json:
  *             schema:

@@ -320,7 +320,7 @@ s.col_secpen_ab_vendedor__c AS "AB Seller",
 s.col_secpen_vendedor__c AS "Seller"
 
     FROM ${gostSchema()}.tbl_gost_stl_payment_secundaria_ticket s
-    WHERE s.col_stl_pendiente_secundaria__c = $1
+    WHERE s.col_secpen_bmcrf_stl_payment_sec__c  = $1
       AND COALESCE(s.col_isdeleted, false) = false
     ORDER BY s.col_createddate DESC, s.col_id
     LIMIT $2 OFFSET $3

@@ -340,7 +340,7 @@ export const queryPendingPaymentDetails = (
       pp.col_bmcrf_payment_detail_14__c AS "Payment Detail 14",
       pp.col_bmcrf_payment_detail_15__c AS "Payment Detail 15"
     FROM ${gostSchema}.tbl_gost_stl_pending_payment pp
-    WHERE pp.col_id = $1
+    WHERE pp.col_bmcrf_stl_payment_ticket__c = $1
       AND pp.col_isdeleted IS NOT TRUE
     LIMIT 1
   `;
