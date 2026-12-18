@@ -232,16 +232,28 @@ export interface AttachmentPreview {
   viewedAt: string;
 }
 
-/** Attachment row from tbl_gost_attachment (+ aggregated view logs). */
-export interface PaymentTicketAttachmentRow {
+/** One row of tbl_gost_attachment_view_logs. */
+export interface AttachmentViewLogRow extends AttachmentPreview {
   attachmentId: string;
-  title: string | null;
+}
+
+/** Attachment row from tbl_gost_attachment. */
+export interface AttachmentRow {
+  attachmentId: string;
+  fileName: string | null;
+  relativePath: string | null;
   contentType: string | null;
-  lastModifiedDate: string | null;
+  /** col_bodylength, in bytes */
+  size: number | null;
+  createdDate: Date | null;
+  lastModifiedDate: Date | null;
   createdBy: string | null;
   filePath: string | null;
-  relativePath: string | null;
   downloadCount: number;
+}
+
+/** Attachment with its view logs, as returned by the API. */
+export interface PaymentTicketAttachment extends AttachmentRow {
   previewList: AttachmentPreview[];
 }
 
@@ -249,7 +261,7 @@ export interface PaymentTicketAttachmentRow {
 
 export interface PaymentTicketDetails {
   ticketDetails: PaymentTicketRow;
-  attachments: PaymentTicketAttachmentRow[];
+  attachments: PaymentTicketAttachment[];
 }
 
 export interface CountryDetailsList {

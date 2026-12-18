@@ -72,9 +72,9 @@ export interface AdjustmentTicketDetails {
   ticketId: string;
   /** col_name */
   ticketNumber: string | null;
-  /** col_stl_cliente__c */
-  client: string | null;
   /** col_stl_cliente_name__c */
+  client: string | null;
+  /** col_stl_cliente__c */
   abNumber: string | null;
   /** col_stl_corredor__c */
   broker: string | null;
@@ -147,16 +147,57 @@ export interface GetBankAccountDetailsBody {
 }
 
 /**
- * Farmer bank account of the adjustment ("View Account Details") —
+ * Farmer bank accounts of the adjustment ("View Account Details") —
  * tbl_gost_stl_request_adjustment_load. Values are stored as text.
+ * "Bank Account N" = col_bmcrf_bank_account_N__c, "Amount N" = col_bmcrf_cantidad_N__c,
+ * "Payment Detail N" = col_bmcrf_payment_detail_N__c (N = 1..15).
  */
 export interface BankAccountDetail {
-  /** col_bmcrf_bank_account_1__c */
-  bankAccount: string | null;
-  /** col_bmcrf_cantidad_1__c */
-  amount: string | null;
-  /** col_bmcrf_payment_detail_1__c */
-  paymentDetail: string | null;
+  "Bank Account 1": string | null;
+  "Amount 1": string | null;
+  "Payment Detail 1": string | null;
+  "Bank Account 2": string | null;
+  "Amount 2": string | null;
+  "Payment Detail 2": string | null;
+  "Bank Account 3": string | null;
+  "Amount 3": string | null;
+  "Payment Detail 3": string | null;
+  "Bank Account 4": string | null;
+  "Amount 4": string | null;
+  "Payment Detail 4": string | null;
+  "Bank Account 5": string | null;
+  "Amount 5": string | null;
+  "Payment Detail 5": string | null;
+  "Bank Account 6": string | null;
+  "Amount 6": string | null;
+  "Payment Detail 6": string | null;
+  "Bank Account 7": string | null;
+  "Amount 7": string | null;
+  "Payment Detail 7": string | null;
+  "Bank Account 8": string | null;
+  "Amount 8": string | null;
+  "Payment Detail 8": string | null;
+  "Bank Account 9": string | null;
+  "Amount 9": string | null;
+  "Payment Detail 9": string | null;
+  "Bank Account 10": string | null;
+  "Amount 10": string | null;
+  "Payment Detail 10": string | null;
+  "Bank Account 11": string | null;
+  "Amount 11": string | null;
+  "Payment Detail 11": string | null;
+  "Bank Account 12": string | null;
+  "Amount 12": string | null;
+  "Payment Detail 12": string | null;
+  "Bank Account 13": string | null;
+  "Amount 13": string | null;
+  "Payment Detail 13": string | null;
+  "Bank Account 14": string | null;
+  "Amount 14": string | null;
+  "Payment Detail 14": string | null;
+  "Bank Account 15": string | null;
+  "Amount 15": string | null;
+  "Payment Detail 15": string | null;
 }
 
 export interface BankAccountDetailsResponse {
@@ -267,13 +308,13 @@ export interface AdjustmentListRow {
   id: string;
   /** col_name */
   ticketNumber: string | null;
-  /** col_stl_cliente__c */
+  /** col_stl_cliente_name__c */
   customer: string | null;
   /** col_stl_acopio__c (Collection / Stockpiling) */
   stockpiling: string | null;
   /** col_stl_accion_de_liquidacion_pago__c */
   action: string | null;
-  /** col_stl_instrumento_de_ajuste__c */
+  /** col_stl_concepto_de_ajuste__c */
   adjustmentConcept: string | null;
   /** col_stl_team_field__c (Assigned Team) */
   team: string | null;

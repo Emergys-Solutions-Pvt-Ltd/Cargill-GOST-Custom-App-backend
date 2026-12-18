@@ -27,8 +27,8 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
   const result = await getPool().query<AdjustmentTicketDetails>(
     `SELECT col_id                                  AS "ticketId",
             col_name                                AS "ticketNumber",
-            col_stl_cliente__c                      AS "client",
-            col_stl_cliente_name__c                 AS "abNumber",
+            col_stl_cliente_name__c                 AS "client",
+            col_stl_cliente__c                      AS "abNumber",
             col_stl_corredor__c                     AS "broker",
             col_stl_acopio__c                       AS "collection",
             col_stl_documento_asociado__c           AS "relatedDocument",
@@ -53,7 +53,7 @@ export const getTicketDetailsModel = async (ticketId: string): Promise<GetTicket
             col_stl_comercial_solicitante__c        AS "requestingSalesRepresentative",
             col_stl_toneladas_ajustadas__c          AS "adjustedTons",
             col_stl_accion_de_liquidacion_pago__c   AS "settlementPaymentAction",
-            col_stl_status__c                       AS "status",
+            col_stl_status__c                        AS "status",
             col_stl_certification_feedback__c       AS "certificationComment",
             col_stl_payment_control_comments__c     AS "paymentControlComments",
             col_stl_certificaci_n_modif__c          AS "lastCertificationUser",
@@ -129,16 +129,61 @@ export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentD
   return result.rows;
 };
 
-/** Farmer bank account of one adjustment ("View Account Details"). NOT_FOUND if the ticket doesn't exist. */
+/**
+ * Farmer bank accounts of one adjustment ("View Account Details"): bank account, amount and
+ * payment detail for slots 1..15. NOT_FOUND if the ticket doesn't exist.
+ */
 export const getBankAccountDetailsModel = async (
   ticketId: string,
 ): Promise<GetBankAccountDetailsResult> => {
   const { gostSchema } = getConfig();
 
   const result = await getPool().query<BankAccountDetail>(
-    `SELECT col_bmcrf_bank_account_1__c   AS "bankAccount",
-            col_bmcrf_cantidad_1__c       AS "amount",
-            col_bmcrf_payment_detail_1__c AS "paymentDetail"
+    `SELECT col_bmcrf_bank_account_1__c    AS "Bank Account 1",
+            col_bmcrf_cantidad_1__c        AS "Amount 1",
+            col_bmcrf_payment_detail_1__c  AS "Payment Detail 1",
+            col_bmcrf_bank_account_2__c    AS "Bank Account 2",
+            col_bmcrf_cantidad_2__c        AS "Amount 2",
+            col_bmcrf_payment_detail_2__c  AS "Payment Detail 2",
+            col_bmcrf_bank_account_3__c    AS "Bank Account 3",
+            col_bmcrf_cantidad_3__c        AS "Amount 3",
+            col_bmcrf_payment_detail_3__c  AS "Payment Detail 3",
+            col_bmcrf_bank_account_4__c    AS "Bank Account 4",
+            col_bmcrf_cantidad_4__c        AS "Amount 4",
+            col_bmcrf_payment_detail_4__c  AS "Payment Detail 4",
+            col_bmcrf_bank_account_5__c    AS "Bank Account 5",
+            col_bmcrf_cantidad_5__c        AS "Amount 5",
+            col_bmcrf_payment_detail_5__c  AS "Payment Detail 5",
+            col_bmcrf_bank_account_6__c    AS "Bank Account 6",
+            col_bmcrf_cantidad_6__c        AS "Amount 6",
+            col_bmcrf_payment_detail_6__c  AS "Payment Detail 6",
+            col_bmcrf_bank_account_7__c    AS "Bank Account 7",
+            col_bmcrf_cantidad_7__c        AS "Amount 7",
+            col_bmcrf_payment_detail_7__c  AS "Payment Detail 7",
+            col_bmcrf_bank_account_8__c    AS "Bank Account 8",
+            col_bmcrf_cantidad_8__c        AS "Amount 8",
+            col_bmcrf_payment_detail_8__c  AS "Payment Detail 8",
+            col_bmcrf_bank_account_9__c    AS "Bank Account 9",
+            col_bmcrf_cantidad_9__c        AS "Amount 9",
+            col_bmcrf_payment_detail_9__c  AS "Payment Detail 9",
+            col_bmcrf_bank_account_10__c   AS "Bank Account 10",
+            col_bmcrf_cantidad_10__c       AS "Amount 10",
+            col_bmcrf_payment_detail_10__c AS "Payment Detail 10",
+            col_bmcrf_bank_account_11__c   AS "Bank Account 11",
+            col_bmcrf_cantidad_11__c       AS "Amount 11",
+            col_bmcrf_payment_detail_11__c AS "Payment Detail 11",
+            col_bmcrf_bank_account_12__c   AS "Bank Account 12",
+            col_bmcrf_cantidad_12__c       AS "Amount 12",
+            col_bmcrf_payment_detail_12__c AS "Payment Detail 12",
+            col_bmcrf_bank_account_13__c   AS "Bank Account 13",
+            col_bmcrf_cantidad_13__c       AS "Amount 13",
+            col_bmcrf_payment_detail_13__c AS "Payment Detail 13",
+            col_bmcrf_bank_account_14__c   AS "Bank Account 14",
+            col_bmcrf_cantidad_14__c       AS "Amount 14",
+            col_bmcrf_payment_detail_14__c AS "Payment Detail 14",
+            col_bmcrf_bank_account_15__c   AS "Bank Account 15",
+            col_bmcrf_cantidad_15__c       AS "Amount 15",
+            col_bmcrf_payment_detail_15__c AS "Payment Detail 15"
      FROM   ${gostSchema}.tbl_gost_stl_request_adjustment_load
      WHERE  col_id = $1`,
     [ticketId],
@@ -170,7 +215,8 @@ export const getHistoryModel = async (ticketId: string): Promise<HistoryEntry[]>
 
 // ─── Landing page ───────────────────────────────────────────────────────────────
 
-const adjustmentTable = (): string => `${getConfig().gostSchema}.tbl_gost_stl_request_adjustment_load`;
+const adjustmentTable = (): string =>
+  `${getConfig().gostSchema}.tbl_gost_stl_request_adjustment_load`;
 
 /**
  * API name → DB column (data team mapping).
@@ -178,22 +224,22 @@ const adjustmentTable = (): string => `${getConfig().gostSchema}.tbl_gost_stl_re
  */
 const COLUMN: Record<AdjustmentSortCol, string> = {
   ticketNumber: "col_name",
-  customer: "col_stl_cliente__c",
+  customer: "col_stl_cliente_name__c",
   stockpiling: "col_stl_acopio__c",
   action: "col_stl_accion_de_liquidacion_pago__c",
-  adjustmentConcept: "col_stl_instrumento_de_ajuste__c",
+  adjustmentConcept: "col_stl_concepto_de_ajuste__c",
   team: "col_stl_team_field__c",
   assignedUser: "col_stl_usuarion_asignado__c",
   status: "col_stl_status__c",
   createdDate: "col_createddate",
 };
 
-/** Dropdown filter → DB column. */
+/** Dropdown filter → DB column. Client and Adjustment Concept use different columns than the table (data team filter mapping). */
 const FILTER_COLUMN: Record<AdjustmentOptionFilter, string> = {
   team: COLUMN.team,
   status: COLUMN.status,
-  client: COLUMN.customer,
-  adjustmentConcept: COLUMN.adjustmentConcept,
+  client: "col_stl_cliente__c",
+  adjustmentConcept: "col_stl_instrumento_de_ajuste__c",
 };
 
 /** Dropdowns in filter-panel order. */
@@ -203,10 +249,10 @@ const DROPDOWNS: AdjustmentOptionFilter[] = ["team", "status", "client", "adjust
 const SELECT_COLUMNS = `
   col_id                                  AS "id",
   col_name                                AS "ticketNumber",
-  col_stl_cliente__c                      AS "customer",
+  col_stl_cliente_name__c                 AS "customer",
   col_stl_acopio__c                       AS "stockpiling",
   col_stl_accion_de_liquidacion_pago__c   AS "action",
-  col_stl_instrumento_de_ajuste__c        AS "adjustmentConcept",
+  col_stl_concepto_de_ajuste__c           AS "adjustmentConcept",
   col_stl_team_field__c                   AS "team",
   col_stl_usuarion_asignado__c            AS "assignedUser",
   col_stl_status__c                       AS "status",
@@ -220,7 +266,8 @@ const SELECT_COLUMNS = `
 const SEARCH_VECTOR = "col_request_adjustment_load_search_vector";
 
 /** True when the search text has at least one letter or digit (otherwise: no search filter). */
-const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
+const hasSearchText = (text: string | undefined): text is string =>
+  !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
  * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector

@@ -62,7 +62,7 @@ export const getAfPaymentStockpilingDetails = handler<GetAfPaymentStockpilingDet
 /**
  * POST /af-payment/get-bank-account-details
  * Body: { ticketId }
- * Returns: { bankAccountDetails: { bankAccount, quantity, paymentDetail } }
+ * Returns: { bankAccountDetails: { "Bank Account 1", "Amount 1", "Payment Detail 1", … "Payment Detail 15" } }
  */
 export const getAfPaymentBankAccountDetails = handler<GetAfPaymentBankAccountDetailsBody>(
   async (req, res) => {

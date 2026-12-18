@@ -1,5 +1,7 @@
 import {
   countSspElevatorDetails,
+  getAttachmentsModel,
+  getAttachmentViewLogsModel,
   getSecTicketDistinctModel,
   getSecTicketsModel,
   querySspElevatorDetails,
@@ -7,10 +9,13 @@ import {
   querySspTicketHistory,
 } from "./secondary-school-payment.model.js";
 import type {
+  AttachmentRow,
+  AttachmentViewLogRow,
   GetSecTicketsBody,
   SecTicketFilterOptions,
   SecTicketFilters,
   SecTicketList,
+  SspAttachment,
   SspDetailRow,
   SspElevatorDetails,
   SspTicketDetails,
@@ -56,24 +61,34 @@ export const getSecTicketFilterOptionsService = async (
 
 // ─── Ticket details ──────────────────────────────────────────────────────────
 
-/** Ticket record + attachments. Returns null if not found. */
+/** Adds each attachment's view logs as its previewList (empty array if never viewed). */
+const addPreviewLists = (
+  attachments: AttachmentRow[],
+  viewLogs: AttachmentViewLogRow[],
+): SspAttachment[] =>
+  attachments.map((attachment) => ({
+    ...attachment,
+    previewList: viewLogs
+      .filter((log) => log.attachmentId === attachment.attachmentId)
+      .map(({ userName, viewedAt }) => ({ userName, viewedAt })),
+  }));
+
+/** Ticket record, attachments and their view logs, fetched in parallel. Returns null if not found. */
 export const fetchSecondaryTicketDetails = async ({
   ticketId,
 }: {
   ticketId: string;
 }): Promise<SspTicketDetails | null> => {
-  const { rows } = await querySspTicketDetail(ticketId);
+  const [ticketResult, attachments, viewLogs] = await Promise.all([
+    querySspTicketDetail(ticketId),
+    getAttachmentsModel(ticketId),
+    getAttachmentViewLogsModel(ticketId),
+  ]);
 
-  const row = rows[0];
-  if (!row) return null;
+  const ticket = ticketResult.rows[0];
+  if (!ticket) return null;
 
-  // Attachments come back joined as a JSON array column; split them out to keep the { ticket, attachments } shape.
-  const { attachments, ...ticket } = row;
-
-  return {
-    ticket,
-    attachments: (attachments as SspDetailRow[] | null) ?? [],
-  };
+  return { ticket, attachments: addPreviewLists(attachments, viewLogs) };
 };
 
 /** One page of elevator detail rows for a ticket, with pagination metadata. */

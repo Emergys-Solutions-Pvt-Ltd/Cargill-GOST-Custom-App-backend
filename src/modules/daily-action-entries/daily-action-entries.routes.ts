@@ -287,7 +287,7 @@ router.post(
  *         attachmentId: { type: string, description: col_id }
  *         fileName: { type: string, nullable: true, description: col_name }
  *         contentType: { type: string, nullable: true, description: col_contenttype }
- *         fileSize: { type: number, nullable: true, description: "Bytes — col_bodylength" }
+ *         size: { type: number, nullable: true, description: "Bytes — col_bodylength" }
  *         relativePath: { type: string, nullable: true, description: "S3 key (col_s3relativepath)" }
  *         createdDate: { type: string, format: date-time, nullable: true }
  *         createdBy: { type: string, nullable: true }

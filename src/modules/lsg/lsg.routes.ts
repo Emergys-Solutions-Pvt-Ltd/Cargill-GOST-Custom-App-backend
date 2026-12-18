@@ -332,8 +332,8 @@ router.post(
  *             properties:
  *               FarmerId:
  *                 type: string
- *                 description: Farmer col_id (LSG client, col_bmcrf_cliente__c)
- *                 example: "DEMOFRM00000000001"
+ *                 description: LSG col_id (the lsgId returned by get-lsg-details)
+ *                 example: "DEMOLSG00000000001"
  *     responses:
  *       200:
  *         description: Farmer bank accounts of the LSG (bank account, quantity and payment detail per slot 1-15)

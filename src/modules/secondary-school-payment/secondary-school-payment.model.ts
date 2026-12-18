@@ -2,6 +2,8 @@ import type { QueryResult } from "pg";
 import { getPool } from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
 import type {
+  AttachmentRow,
+  AttachmentViewLogRow,
   SecTicketFilters,
   SecTicketOptionFilter,
   SecTicketRow,
@@ -22,11 +24,14 @@ const COLUMN: Record<SecTicketSortCol, string> = {
   ticketNumber: "col_name",
   broker: "col_bmcrf_secpp_corredor__c",
   beneficiary: "col_bmcrf_secpp_beneficiario__c",
-  createdDate: "col_createddate",
+  createdDate: "col_bmcrf_secpp_createddate_clone__c",
   status: "col_bmcrf_sec_estado__c",
   team: "col_bmcrf_sec_equipo__c",
   assignedUser: "col_bmcrf_secpp_usuario_asignado__c",
 };
+
+/** "Date of Creation" filter column; the table shows the clone date instead (data team mapping). */
+const CREATED_DATE_FILTER_COLUMN = "col_createddate";
 
 /** Columns returned for each row of the landing table. */
 const SELECT_COLUMNS = `
@@ -34,7 +39,7 @@ const SELECT_COLUMNS = `
   col_name                              AS "ticketNumber",
   col_bmcrf_secpp_corredor__c           AS "broker",
   col_bmcrf_secpp_beneficiario__c       AS "beneficiary",
-  col_createddate                       AS "createdDate",
+  col_bmcrf_secpp_createddate_clone__c::text AS "createdDate",
   col_bmcrf_sec_estado__c               AS "status",
   col_bmcrf_sec_equipo__c               AS "team",
   col_bmcrf_secpp_usuario_asignado__c   AS "assignedUser"`;
@@ -108,10 +113,10 @@ export const buildSecTicketWhere = (
   // Date of Creation range. col_createddate has a time, so "to" includes that whole day
   // (anything before the start of the next day).
   if (filters.createdDateFrom) {
-    rules.push(`${COLUMN.createdDate} >= ${addParam(filters.createdDateFrom)}::date`);
+    rules.push(`${CREATED_DATE_FILTER_COLUMN} >= ${addParam(filters.createdDateFrom)}::date`);
   }
   if (filters.createdDateTo) {
-    rules.push(`${COLUMN.createdDate} < ${addParam(filters.createdDateTo)}::date + 1`);
+    rules.push(`${CREATED_DATE_FILTER_COLUMN} < ${addParam(filters.createdDateTo)}::date + 1`);
   }
 
   // Search box: every word must be a whole word of some column (case-insensitive).
@@ -220,54 +225,72 @@ t.col_total_debits__c AS "Total Debits",
  t.col_total_balanced_docs__c AS "Total Credits",
 t.col_bmcrf_sec_observacio_n_de_pagos__c AS "Payment Observations",
 t.col_observacion_de_liquidacion__c AS "Liquidation Observations",
-t.col_id_pagos__c AS "Paid IDs",
+t.col_bmcrf_number_of_the_payment_in_jde__c AS "Paid IDs",
 t.col_id_liquidacion__c AS "Settlement ID",
 t.col_bmcrf_sec_observacio_n_de_cdp__c AS "CDP Observation",
 t.col_observacion_de_control__c AS "Control Observations",
+t.col_approver_comments AS "Approve Comment",
 t.col_bmcrf_secpp_last_assigned_control_user__c AS "Last Control User",
-t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User",
-      att.attachments                          AS "attachments"
+t.col_bmcrf_sec_last_paying_user__c AS "Last Paid User"
 
     FROM ${gostSchema()}.tbl_gost_stl_pendiente_secundaria t
-    LEFT JOIN LATERAL (
-      SELECT COALESCE(
-        json_agg(
-          json_build_object(
-            'attachmentId',     a.col_id,
-            'title',            a.col_name,
-            'contentType',      a.col_contenttype,
-            -- same ISO-UTC format the pg timestamp parser produces for top-level columns
-            'lastModifiedDate', to_char(a.col_lastmodifieddate, 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
-            'createdBy',        a.col_created_by_user,
-            'filePath',         a.col_s3absolutepath,
-            'relativePath',     a.col_s3relativepath,
-            'downloadCount',    a.col_download_count,
-            'previewList',      COALESCE(vl.preview_list, '[]'::json)
-          )
-          ORDER BY a.col_lastmodifieddate DESC
-        ),
-        '[]'::json
-      ) AS attachments
-      FROM ${gostSchema()}.tbl_gost_attachment a
-      LEFT JOIN (
-        SELECT
-          col_attachment_id,
-          json_agg(
-            json_build_object('userName', col_user_name, 'viewedAt', col_viewed_at)
-            ORDER BY col_viewed_at DESC
-          ) AS preview_list
-        FROM ${gostSchema()}.tbl_gost_attachment_view_logs
-        GROUP BY col_attachment_id
-      ) vl ON vl.col_attachment_id = a.col_id
-      WHERE a.col_parentid = t.col_id
-        AND COALESCE(a.col_isdeleted, false) = false
-    ) att ON true
     WHERE t.col_id = $1
       AND COALESCE(t.col_isdeleted, false) = false
     LIMIT 1
   `;
 
   return getPool().query<SspDetailRow>(sql, [ticketId]);
+};
+
+/**
+ * Non-deleted attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), newest
+ * first. Their view logs come from getAttachmentViewLogsModel.
+ */
+export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
+  const { gostSchema } = getConfig();
+
+  const result = await getPool().query<AttachmentRow>(
+    `SELECT col_id                           AS "attachmentId",
+            col_name                         AS "fileName",
+            col_s3relativepath               AS "relativePath",
+            col_contenttype                  AS "contentType",
+            col_bodylength::double precision AS "size",
+            col_createddate                  AS "createdDate",
+            col_lastmodifieddate             AS "lastModifiedDate",
+            col_created_by_user              AS "createdBy",
+            col_download_count               AS "downloadCount"
+     FROM   ${gostSchema}.tbl_gost_attachment
+     WHERE  col_parentid = $1
+       AND  col_isdeleted IS NOT TRUE
+     ORDER  BY col_createddate DESC NULLS LAST, col_id`,
+    [ticketId],
+  );
+
+  return result.rows;
+};
+
+/**
+ * View logs of all attachments of one ticket, newest first. to_json keeps "viewedAt" as the
+ * timestamp text the API has always returned (a plain column would be parsed to a Date).
+ */
+export const getAttachmentViewLogsModel = async (
+  ticketId: string,
+): Promise<AttachmentViewLogRow[]> => {
+  const { gostSchema } = getConfig();
+
+  const result = await getPool().query<AttachmentViewLogRow>(
+    `SELECT col_attachment_id      AS "attachmentId",
+            col_user_name          AS "userName",
+            to_json(col_viewed_at) AS "viewedAt"
+     FROM   ${gostSchema}.tbl_gost_attachment_view_logs
+     WHERE  col_attachment_id IN (
+              SELECT col_id FROM ${gostSchema}.tbl_gost_attachment WHERE col_parentid = $1
+            )
+     ORDER  BY col_viewed_at DESC`,
+    [ticketId],
+  );
+
+  return result.rows;
 };
 
 /** Fetches one page of elevator detail rows (payment_secundaria_ticket) linked to a ticket. */
@@ -297,7 +320,7 @@ s.col_secpen_ab_vendedor__c AS "AB Seller",
 s.col_secpen_vendedor__c AS "Seller"
 
     FROM ${gostSchema()}.tbl_gost_stl_payment_secundaria_ticket s
-    WHERE s.col_stl_pendiente_secundaria__c = $1
+    WHERE s.col_secpen_bmcrf_stl_payment_sec__c  = $1
       AND COALESCE(s.col_isdeleted, false) = false
     ORDER BY s.col_createddate DESC, s.col_id
     LIMIT $2 OFFSET $3
@@ -313,7 +336,7 @@ export const countSspElevatorDetails = (
   const sql = `
     SELECT COUNT(*) AS total
     FROM ${gostSchema()}.tbl_gost_stl_payment_secundaria_ticket s
-    WHERE s.col_stl_pendiente_secundaria__c = $1
+    WHERE s.col_secpen_bmcrf_stl_payment_sec__c = $1
       AND COALESCE(s.col_isdeleted, false) = false
   `;
 

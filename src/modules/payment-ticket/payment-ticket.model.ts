@@ -3,7 +3,8 @@ import { getPool } from "../../config/db.js";
 import { getConfig } from "../../config/env.config.js";
 import type {
   CountRow,
-  PaymentTicketAttachmentRow,
+  AttachmentRow,
+  AttachmentViewLogRow,
   PaymentTicketFilters,
   PaymentTicketHistoryRow,
   PaymentTicketListRow,
@@ -56,7 +57,8 @@ const SELECT_COLUMNS = `
 const SEARCH_VECTOR = "col_payment_ticket_search_vector";
 
 /** True when the search text has at least one letter or digit (otherwise: no search filter). */
-const hasSearchText = (text: string | undefined): text is string => !!text && /[\p{L}\p{N}]/u.test(text);
+const hasSearchText = (text: string | undefined): text is string =>
+  !!text && /[\p{L}\p{N}]/u.test(text);
 
 /**
  * A search that is only a date or year-month ("2026-11-10", "2026/11", "2026.11.10"). The vector
@@ -226,7 +228,7 @@ export const queryPaymentTicketDetails = (
       pt.col_bmcrf_payment_observation__c                AS "Payment Observation",
       pt.col_bmcrf_payment_control_observation__c        AS "Payment Control Observation",
       pt.col_bmcrf_approval_type__c                      AS "Approval Type",
-      pt.col_bmcrf_approver_s_comments__c                AS "Approver's Comments",
+      pt.col_approver_comments                           AS "Approver's Comments",
       pt.col_bmcrf_approval_submitted_on__c              AS "Approval Submitted On",
       pt.col_bmcrf_remedyforce_ticket_number__c          AS "Remedyforce Ticket Number",
       pt.col_bmcrf_requested_bu_user__c                  AS "Requested BU User",
@@ -252,7 +254,7 @@ export const queryPendingPayments = (
   const sql = `
     SELECT
       pp.col_id                       AS "id",
-      pp.col_bmcrf_country_station__c AS "Country Station",
+      pp.col_bmcrf_elevador__c AS "Country Station",
       pp.col_bmcrf_nro_doc__c         AS "Nro Doc",
       pp.col_bmcrf_client__c          AS "Client",
       pp.col_bmcrf_cuit__c::text      AS "CUIT",
@@ -338,7 +340,7 @@ export const queryPendingPaymentDetails = (
       pp.col_bmcrf_payment_detail_14__c AS "Payment Detail 14",
       pp.col_bmcrf_payment_detail_15__c AS "Payment Detail 15"
     FROM ${gostSchema}.tbl_gost_stl_pending_payment pp
-    WHERE pp.col_id = $1
+    WHERE pp.col_bmcrf_stl_payment_ticket__c = $1
       AND pp.col_isdeleted IS NOT TRUE
     LIMIT 1
   `;
@@ -357,38 +359,55 @@ export const countPendingPayments = (ticketId: string): Promise<QueryResult<Coun
   return getPool().query<CountRow>(sql, [ticketId]);
 };
 
-/** Fetches attachments (with preview log) for a payment ticket. */
-export const queryPaymentTicketAttachments = (
-  ticketId: string,
-): Promise<QueryResult<PaymentTicketAttachmentRow>> => {
+/**
+ * Non-deleted attachments of one ticket (tbl_gost_attachment.col_parentid = ticket id), newest
+ * first. Their view logs come from getAttachmentViewLogsModel.
+ */
+export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
   const { gostSchema } = getConfig();
-  const sql = `
-    SELECT
-      a.col_id               AS "attachmentId",
-      a.col_name             AS "title",
-      a.col_contenttype      AS "contentType",
-      a.col_lastmodifieddate AS "lastModifiedDate",
-      a.col_created_by_user  AS "createdBy",
-      a.col_s3absolutepath   AS "filePath",
-      a.col_s3relativepath   AS "relativePath",
-      a.col_download_count   AS "downloadCount",
-      COALESCE(vl.preview_list, '[]'::json) AS "previewList"
-    FROM ${gostSchema}.tbl_gost_attachment a
-    LEFT JOIN (
-      SELECT
-        col_attachment_id,
-        json_agg(
-          json_build_object('userName', col_user_name, 'viewedAt', col_viewed_at)
-          ORDER BY col_viewed_at DESC
-        ) AS preview_list
-      FROM ${gostSchema}.tbl_gost_attachment_view_logs
-      GROUP BY col_attachment_id
-    ) vl ON vl.col_attachment_id = a.col_id
-    WHERE a.col_parentid = $1
-      AND a.col_isdeleted IS NOT TRUE
-    ORDER BY a.col_lastmodifieddate DESC
-  `;
-  return getPool().query<PaymentTicketAttachmentRow>(sql, [ticketId]);
+
+  const result = await getPool().query<AttachmentRow>(
+    `SELECT col_id                           AS "attachmentId",
+            col_name                         AS "fileName",
+            col_s3relativepath               AS "relativePath",
+            col_contenttype                  AS "contentType",
+            col_bodylength::double precision AS "size",
+            col_createddate                  AS "createdDate",
+            col_lastmodifieddate             AS "lastModifiedDate",
+            col_created_by_user              AS "createdBy",
+            col_download_count               AS "downloadCount"
+     FROM   ${gostSchema}.tbl_gost_attachment
+     WHERE  col_parentid = $1
+       AND  col_isdeleted IS NOT TRUE
+     ORDER  BY col_createddate DESC NULLS LAST, col_id`,
+    [ticketId],
+  );
+
+  return result.rows;
+};
+
+/**
+ * View logs of all attachments of one ticket, newest first. to_json keeps "viewedAt" as the
+ * timestamp text the API has always returned (a plain column would be parsed to a Date).
+ */
+export const getAttachmentViewLogsModel = async (
+  ticketId: string,
+): Promise<AttachmentViewLogRow[]> => {
+  const { gostSchema } = getConfig();
+
+  const result = await getPool().query<AttachmentViewLogRow>(
+    `SELECT col_attachment_id      AS "attachmentId",
+            col_user_name          AS "userName",
+            to_json(col_viewed_at) AS "viewedAt"
+     FROM   ${gostSchema}.tbl_gost_attachment_view_logs
+     WHERE  col_attachment_id IN (
+              SELECT col_id FROM ${gostSchema}.tbl_gost_attachment WHERE col_parentid = $1
+            )
+     ORDER  BY col_viewed_at DESC`,
+    [ticketId],
+  );
+
+  return result.rows;
 };
 
 /** Fetches all history entries for a payment ticket (newest first). */

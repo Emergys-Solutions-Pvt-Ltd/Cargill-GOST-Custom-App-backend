@@ -88,7 +88,7 @@ export const getLsgStockpiling = asyncWrapper(
 
 /**
  * POST /lsg/get-lsg-farmer-bank-accounts
- * Body: { FarmerId } — farmer col_id (LSG client) from get-lsg-details.
+ * Body: { FarmerId } — despite the name, this is the LSG col_id (lsgId from get-lsg-details).
  * Returns 404 when the LSG does not exist.
  */
 export const getLsgFarmerBankAccounts = asyncWrapper(async (req, res) => {

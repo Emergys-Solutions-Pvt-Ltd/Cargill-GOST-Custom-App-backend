@@ -134,7 +134,7 @@ export interface AttachmentRow {
   attachmentId: string;
   fileName: string | null;
   contentType: string | null;
-  fileSize: number | null;
+  size: number | null;
   relativePath: string | null;
   createdDate: Date | null;
   createdBy: string | null;

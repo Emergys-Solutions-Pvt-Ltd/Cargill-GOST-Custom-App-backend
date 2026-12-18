@@ -101,7 +101,7 @@ const router: Router = Router();
  *     responses:
  *       200:
  *         description: >-
- *           { tickets: [{ id, ticketNumber, broker, beneficiary, createdDate (ISO timestamp),
+ *           { tickets: [{ id, ticketNumber, broker, beneficiary, createdDate (YYYY-MM-DD),
  *             status, team, assignedUser }],
  *             pagination: { total, page, pageSize, totalPages, hasNextPage, hasPrevPage } }
  *         content:
@@ -219,7 +219,7 @@ router.post(
  *             properties:
  *               ticketId:
  *                 type: string
- *                 description: Record col_id
+ *                 description: Secondary school payment ticket col_id; matched against payment_secundaria_ticket col_secpen_bmcrf_stl_payment_sec__c
  *                 example: DEMOPSE00000000001
  *               page:
  *                 type: integer

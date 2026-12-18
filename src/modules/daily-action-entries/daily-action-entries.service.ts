@@ -7,7 +7,7 @@ import {
   countUnsoldStocks,
   getDailyActionDistinctModel,
   getDailyActionListModel,
-  queryAttachments,
+  getAttachmentsModel,
   queryAuthorizationSalesOutstanding,
   queryBalanceProducer,
   queryBillPendingFreights,
@@ -102,15 +102,15 @@ export const fetchTicketDetails = async ({
 }: {
   ticketId: string;
 }): Promise<TicketDetails | null> => {
-  const [ticketResult, attachmentsResult] = await Promise.all([
+  const [ticketResult, attachments] = await Promise.all([
     queryTicketDetails(ticketId),
-    queryAttachments(ticketId),
+    getAttachmentsModel(ticketId),
   ]);
 
   const ticket = ticketResult.rows[0];
   if (!ticket) return null;
 
-  return { ticket, attachments: attachmentsResult.rows };
+  return { ticket, attachments };
 };
 
 /** Fetches the attachments of the ticket. Returns null if the ticket is not found. */
@@ -119,13 +119,13 @@ export const fetchAttachments = async ({
 }: {
   ticketId: string;
 }): Promise<TicketAttachments | null> => {
-  const [exists, attachmentsResult] = await Promise.all([
+  const [exists, attachments] = await Promise.all([
     ticketExists(ticketId),
-    queryAttachments(ticketId),
+    getAttachmentsModel(ticketId),
   ]);
   if (!exists) return null;
 
-  return { attachments: attachmentsResult.rows };
+  return { attachments };
 };
 
 /** Fetches the ticket's history, newest first. Returns null if the ticket is not found. */

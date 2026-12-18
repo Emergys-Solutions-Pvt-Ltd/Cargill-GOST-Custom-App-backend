@@ -121,13 +121,27 @@ export interface LsgDetails {
 
 /** One non-deleted attachment (gost.tbl_gost_attachment) on the LSG. */
 export interface LsgAttachment {
-  /** col_s3relativepath */
-  s3RelativePath: string | null;
+  /** col_id */
+  attachmentId: string;
+  /** col_name */
+  fileName: string | null;
+  /** col_s3relativepath — used to view/download */
+  relativePath: string | null;
+  /** col_contenttype, e.g. application/pdf */
+  contentType: string | null;
+  /** col_bodylength, in bytes */
+  size: number | null;
+  /** col_createddate */
+  createdDate: Date | null;
+}
+
+/** Row of the LSG details query. */
+export interface LsgDetailRow {
+  lsgDetails: LsgDetails;
 }
 
 /** One LSG with its attachments nested. */
-export interface LsgRow {
-  lsgDetails: LsgDetails;
+export interface LsgRow extends LsgDetailRow {
   attachments: LsgAttachment[];
 }
 
@@ -178,7 +192,7 @@ export interface LsgHistoryRow {
 }
 
 export interface LsgFarmerBankAccountsParams {
-  /** Farmer col_id (LSG client, col_bmcrf_cliente__c). */
+  /** Despite the name, the LSG col_id (the lsgId returned by get-lsg-details). */
   FarmerId: string;
 }
 

@@ -251,6 +251,7 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
       t.col_bmcrf_country_station__c             AS "Subsidiary",
       t.col_bmcrf_farmer_name__c                 AS "Farmer Name",
       t.col_bmcrf_status__c                      AS "Status",
+      t.col_bmcrf_stl_farmer_cuit__c             AS "AB Client",
       t.col_createdateclone__c::text             AS "Date",
       t.col_bmcrf_team__c                        AS "Team",
       t.col_bmcrf_assigned_user__c               AS "Assigned User",
@@ -268,7 +269,9 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
       t.col_bmcrf_last_control_user__c           AS "Last Control User",
       t.col_bmcrf_last_payment_user__c           AS "Last Payment User",
       t.col_bmcrf_last_payment_control_user__c   AS "Last Payment Control User",
-      t.col_bmcrf_approval_submitted_on__c       AS "Approval Submitted On"
+      t.col_bmcrf_approval_submitted_on__c       AS "Approval Submitted On",
+      t.col_approver_comments                    AS "Approver Comments"
+
     FROM ${gostSchema}.tbl_gost_stl_daily_action_ticket t
     WHERE t.col_id = $1
       AND t.col_isdeleted IS NOT TRUE
@@ -278,14 +281,14 @@ export const queryTicketDetails = (ticketId: string): Promise<QueryResult<Ticket
 };
 
 /** Non-deleted attachments of the ticket (tbl_gost_attachment.col_parentid = ticket id), newest first. */
-export const queryAttachments = (ticketId: string): Promise<QueryResult<AttachmentRow>> => {
+export const getAttachmentsModel = async (ticketId: string): Promise<AttachmentRow[]> => {
   const { gostSchema } = getConfig();
   const sql = `
     SELECT
       a.col_id                                          AS "attachmentId",
       a.col_name                                        AS "fileName",
       a.col_contenttype                                 AS "contentType",
-      a.col_bodylength::float8                          AS "fileSize",
+      a.col_bodylength::float8                          AS "size",
       a.col_s3relativepath                              AS "relativePath",
       COALESCE(a.col_createddate, a.col_created_at)     AS "createdDate",
       COALESCE(a.col_created_by_user, a.col_created_by) AS "createdBy"
@@ -294,7 +297,8 @@ export const queryAttachments = (ticketId: string): Promise<QueryResult<Attachme
       AND a.col_isdeleted IS NOT TRUE
     ORDER BY COALESCE(a.col_createddate, a.col_created_at) DESC NULLS LAST, a.col_id
   `;
-  return getPool().query<AttachmentRow>(sql, [ticketId]);
+  const result = await getPool().query<AttachmentRow>(sql, [ticketId]);
+  return result.rows;
 };
 
 /**

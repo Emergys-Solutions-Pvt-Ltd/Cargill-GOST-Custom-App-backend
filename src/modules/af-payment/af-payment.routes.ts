@@ -156,7 +156,7 @@ router.post(
  *                 example: "DEMOPAF00000000001"
  *     responses:
  *       200:
- *         description: "{ bankAccountDetails: { bankAccount, quantity, paymentDetail } }"
+ *         description: '{ bankAccountDetails: { "Bank Account 1", "Amount 1", "Payment Detail 1", … "Payment Detail 15" } }'
  *         content:
  *           application/json:
  *             schema:
