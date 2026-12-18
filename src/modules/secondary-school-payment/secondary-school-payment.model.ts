@@ -336,7 +336,7 @@ export const countSspElevatorDetails = (
   const sql = `
     SELECT COUNT(*) AS total
     FROM ${gostSchema()}.tbl_gost_stl_payment_secundaria_ticket s
-    WHERE s.col_stl_pendiente_secundaria__c = $1
+    WHERE s.col_secpen_bmcrf_stl_payment_sec__c = $1
       AND COALESCE(s.col_isdeleted, false) = false
   `;
 
