@@ -13,8 +13,9 @@ import {
   getSecTicketsSchema,
   sspTicketIdSchema,
 } from "./secondary-school-payment.validation.js";
-// TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// TODO: authorization (role check) is disabled for now; authentication is on. Restore the
+// commented-out authorize import, ROLES and authorize(...) lines below together.
+import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 // import { authorize } from "../../middlewares/authorize.middleware.js";
 
 const router: Router = Router();
@@ -115,12 +116,7 @@ const router: Router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post(
-  "/get-data",
-  // authenticateJwt,
-  validate(getSecTicketsSchema),
-  getSecTickets,
-);
+router.post("/get-data", authenticateJwt, validate(getSecTicketsSchema), getSecTickets);
 
 /**
  * @swagger
@@ -154,7 +150,7 @@ router.post(
  */
 router.post(
   "/get-filter-options",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getSecTicketFilterOptionsSchema),
   getSecTicketFilterOptions,
 );
@@ -195,7 +191,7 @@ router.post(
  */
 router.post(
   "/get-secondaryschoolticket-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(sspTicketIdSchema, "body"),
   getSecondaryTicketDetails,
@@ -242,7 +238,7 @@ router.post(
  */
 router.post(
   "/get-secondaryticket-elevator-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getElevatorDetailsSchema, "body"),
   getSecondaryElevatorDetails,
@@ -280,7 +276,7 @@ router.post(
  */
 router.post(
   "/get-secondaryticket-history",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(sspTicketIdSchema, "body"),
   getSecondaryTicketHistory,

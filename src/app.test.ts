@@ -1,10 +1,11 @@
+import type { RequestHandler } from "express";
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "./constants/message.constants.js";
 import { pgError, queryResult } from "./test/helpers.js";
 
-// Requests run through the real app (middleware → validation → controller → service → model);
-// only the DB pool is fake.
+// Requests run through the real app (middleware → auth → validation → controller → service → model);
+// only the DB pool and the Azure AD token check are fake.
 const { query, connect } = vi.hoisted(() => ({ query: vi.fn(), connect: vi.fn() }));
 
 vi.mock("./config/db.js", () => ({
@@ -14,16 +15,67 @@ vi.mock("./config/db.js", () => ({
   closePool: vi.fn(),
 }));
 
+// Stand-in for the Azure AD check (the real one is tested in auth.middleware.test.ts):
+// "Bearer test-token" passes as tester@example.com, anything else gets 401.
+// A plain function, not vi.fn(), so `mockReset` doesn't wipe it between tests.
+const TOKEN = "Bearer test-token";
+vi.mock("./middlewares/auth.middleware.js", async () => {
+  const { MESSAGES: messages } = await import("./constants/message.constants.js");
+  const authenticateJwt: RequestHandler = (req, res, next) => {
+    if (req.headers.authorization !== TOKEN) return res.sendResponse(messages.unauthorized);
+    req.user = { email: "tester@example.com" } as typeof req.user;
+    return next();
+  };
+  return { authenticateJwt };
+});
+
 const { default: app } = await import("./app.js");
 
-describe("app", () => {
-  it.each(["/health", "/api/health"])("GET %s reports UP without touching the DB", async (path) => {
-    const res = await request(app).get(path);
+/** POST with a valid token. */
+const post = (path: string) => request(app).post(path).set("Authorization", TOKEN);
 
-    expect(res.status).toBe(200);
-    expect(res.body).toMatchObject({ success: true, data: { status: "UP" } });
-    expect(query).not.toHaveBeenCalled();
-  });
+/** Every route that must sit behind authenticateJwt (all of /api except health). */
+const PROTECTED = [
+  "/api/auth/verify-access",
+  "/api/auth/update-language",
+  "/api/rbac/add-user",
+  "/api/rbac/get-users",
+  "/api/rbac/edit-user",
+  "/api/rbac/delete-users",
+  "/api/adjustment/get-ticket-details",
+  "/api/adjustment/get-country-details",
+  "/api/adjustment/get-bank-account-details",
+  "/api/adjustment/get-history",
+  "/api/billing/get-billing-details",
+  "/api/billing/get-billing-history",
+  "/api/lsg/get-lsg-details",
+  "/api/lsg/get-lsg-history",
+  "/api/lsg/get-lsg-stockpiling",
+  "/api/lsg/get-lsg-farmer-bank-accounts",
+  "/api/payment-ticket/get-details",
+  "/api/payment-ticket/get-country-details",
+  "/api/payment-ticket/get-pending-payment-details",
+  "/api/payment-ticket/get-history-details",
+  "/api/secondary-school-payment/get-data",
+  "/api/secondary-school-payment/get-filter-options",
+  "/api/secondary-school-payment/get-secondaryschoolticket-details",
+  "/api/secondary-school-payment/get-secondaryticket-elevator-details",
+  "/api/secondary-school-payment/get-secondaryticket-history",
+];
+
+const SSP_DATA = "/api/secondary-school-payment/get-data";
+
+describe("app", () => {
+  it.each(["/health", "/api/health"])(
+    "GET %s reports UP without a token or the DB",
+    async (path) => {
+      const res = await request(app).get(path);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ success: true, data: { status: "UP" } });
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
 
   it("sets no-cache headers on API responses", async () => {
     const res = await request(app).get("/health");
@@ -32,37 +84,52 @@ describe("app", () => {
     expect(res.headers.pragma).toBe("no-cache");
   });
 
+  it.each(PROTECTED)(
+    "POST %s returns 401 without a token, before validation or the DB",
+    async (path) => {
+      const res = await request(app).post(path).send({});
+
+      expect(res.status).toBe(401);
+      expect(res.body).toEqual({ success: false, message: MESSAGES.unauthorized.messageText });
+      expect(query).not.toHaveBeenCalled();
+    },
+  );
+
+  it("returns 401 for a wrong token", async () => {
+    const res = await request(app).post(SSP_DATA).set("Authorization", "Bearer wrong").send({});
+
+    expect(res.status).toBe(401);
+    expect(query).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["an unknown path", "post", "/api/does-not-exist"],
-    ["GET on a POST-only route", "get", "/api/lsg/get-data"],
+    ["GET on a POST-only route", "get", SSP_DATA],
+    ["a landing page that is not on this branch", "post", "/api/lsg/get-data"],
+    ["a module that is not on this branch", "post", "/api/rt/get-data"],
   ] as const)("returns a JSON 404 for %s", async (_label, method, path) => {
-    const res = await request(app)[method](path);
+    const res = await request(app)[method](path).set("Authorization", TOKEN);
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ success: false, message: MESSAGES.notFound.messageText });
   });
 
   it("returns 400 for malformed JSON", async () => {
-    const res = await request(app)
-      .post("/api/lsg/get-data")
-      .set("Content-Type", "application/json")
-      .send('{"page": 1,');
+    const res = await post(SSP_DATA).set("Content-Type", "application/json").send('{"page": 1,');
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ success: false, message: MESSAGES.invalidJson.messageText });
   });
 
   it("returns 413 for a body over the 100 kb limit", async () => {
-    const res = await request(app)
-      .post("/api/lsg/get-data")
-      .send({ globalSearch: "a".repeat(120_000) });
+    const res = await post(SSP_DATA).send({ globalSearch: "a".repeat(120_000) });
 
     expect(res.status).toBe(413);
     expect(res.body).toEqual({ success: false, message: MESSAGES.payloadTooLarge.messageText });
   });
 
   it("returns 422 with field errors for an invalid body, without querying the DB", async () => {
-    const res = await request(app).post("/api/lsg/get-data").send({ pageSize: 0, page: "x" });
+    const res = await post(SSP_DATA).send({ pageSize: 0, page: "x" });
 
     expect(res.status).toBe(422);
     expect(res.body.errors).toEqual({
@@ -73,8 +140,7 @@ describe("app", () => {
   });
 
   it("returns 422 for a non-JSON body instead of crashing", async () => {
-    const res = await request(app)
-      .post("/api/lsg/get-lsg-details")
+    const res = await post("/api/lsg/get-lsg-details")
       .set("Content-Type", "text/plain")
       .send("ticketId=1");
 
@@ -82,21 +148,21 @@ describe("app", () => {
     expect(res.body.errors).toEqual({ ticketId: "ticketId is required" });
   });
 
-  it("serves an LSG landing page end to end", async () => {
+  it("serves the Secondary School landing page end to end", async () => {
     query.mockImplementation(async (sql: string) =>
       sql.includes("COUNT(*)")
         ? queryResult([{ total: "11" }])
-        : queryResult([{ id: "L1", ticketNumber: "LSG-1" }]),
+        : queryResult([{ id: "S1", ticketNumber: "PSE-1" }]),
     );
 
-    const res = await request(app).post("/api/lsg/get-data").send({ page: 2, status: "Open" });
+    const res = await post(SSP_DATA).send({ page: 2, status: "Pendiente" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
       success: true,
       message: MESSAGES.ticketsFetched.messageText,
       data: {
-        tickets: [{ id: "L1", ticketNumber: "LSG-1" }],
+        tickets: [{ id: "S1", ticketNumber: "PSE-1" }],
         pagination: {
           total: 11,
           page: 2,
@@ -110,9 +176,11 @@ describe("app", () => {
   });
 
   it("returns a generic 500 (no SQL details) when the DB fails", async () => {
-    query.mockRejectedValue(new Error('relation "gost.tbl_gost_stl_lsg" does not exist'));
+    query.mockRejectedValue(
+      new Error('relation "gost.tbl_gost_stl_pendiente_secundaria" does not exist'),
+    );
 
-    const res = await request(app).post("/api/lsg/get-data").send({});
+    const res = await post(SSP_DATA).send({});
 
     expect(res.status).toBe(500);
     expect(res.body).toEqual({ success: false, message: MESSAGES.internalServerError.messageText });
@@ -121,7 +189,7 @@ describe("app", () => {
   it("returns 409 when adding a user whose email already exists", async () => {
     query.mockRejectedValue(pgError("23505", "gost_uq_app_user_email_ci"));
 
-    const res = await request(app).post("/api/rbac/add-user").send({
+    const res = await post("/api/rbac/add-user").send({
       roleCode: "user",
       userName: "Test User",
       email: "test.user@cargill.com",

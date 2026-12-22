@@ -2,13 +2,10 @@ import type { RequestHandler } from "express";
 import { describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "../../constants/message.constants.js";
 import { flushPromises, mockNext, mockReq, mockRes } from "../../test/helpers.js";
-import type { BillingList, GetBillingListBody } from "./billing.types.js";
 
 vi.mock("./billing.service.js", () => ({
   fetchBillingHistory: vi.fn(),
   fetchTicketBillingDetails: vi.fn(),
-  getBillingFilterOptionsService: vi.fn(),
-  getBillingListService: vi.fn(),
 }));
 
 const service = await import("./billing.service.js");
@@ -23,46 +20,6 @@ const call = async (handler: RequestHandler, body: unknown) => {
 };
 
 describe("billing controller", () => {
-  it("getBillingList sends the service result as ticketsFetched", async () => {
-    const body: GetBillingListBody = {
-      page: 1,
-      pageSize: 10,
-      sort: [],
-      team: [],
-      status: [],
-      client: [],
-    };
-    const result: BillingList = {
-      tickets: [],
-      pagination: {
-        total: 0,
-        page: 1,
-        pageSize: 10,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
-      },
-    };
-    vi.mocked(service.getBillingListService).mockResolvedValue(result);
-
-    const { sendResponse, next } = await call(controller.getBillingList, body);
-
-    expect(service.getBillingListService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.ticketsFetched, result);
-    expect(next).not.toHaveBeenCalled();
-  });
-
-  it("getBillingFilterOptions sends the dropdown lists", async () => {
-    const body = { team: ["T"], status: [], client: [] };
-    const result = { team: ["T"], status: ["Open"], client: [] };
-    vi.mocked(service.getBillingFilterOptionsService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getBillingFilterOptions, body);
-
-    expect(service.getBillingFilterOptionsService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.filterOptionsFetched, result);
-  });
-
   it("getTicketBillingDetails passes only ticketId and sends the rows", async () => {
     const rows = [{ Id: "F1" }];
     vi.mocked(service.fetchTicketBillingDetails).mockResolvedValue(rows);
@@ -111,12 +68,6 @@ describe("billing controller", () => {
   });
 
   it.each([
-    ["getBillingList", () => service.getBillingListService, () => controller.getBillingList],
-    [
-      "getBillingFilterOptions",
-      () => service.getBillingFilterOptionsService,
-      () => controller.getBillingFilterOptions,
-    ],
     [
       "getTicketBillingDetails",
       () => service.fetchTicketBillingDetails,

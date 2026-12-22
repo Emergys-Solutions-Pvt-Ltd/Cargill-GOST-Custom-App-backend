@@ -3,16 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "../../constants/message.constants.js";
 import { flushPromises, mockNext, mockReq, mockRes } from "../../test/helpers.js";
 import type {
-  AdjustmentList,
   AdjustmentTicketDetails,
   BankAccountDetail,
   CountryDetailsPage,
-  GetAdjustmentListBody,
 } from "./adjustment.types.js";
 
 vi.mock("./adjustment.service.js", () => ({
-  getAdjustmentFilterOptionsService: vi.fn(),
-  getAdjustmentListService: vi.fn(),
   getBankAccountDetailsService: vi.fn(),
   getCountryDetailsService: vi.fn(),
   getHistoryService: vi.fn(),
@@ -103,46 +99,6 @@ describe("Adjustment controller", () => {
     expect(sendResponse).toHaveBeenCalledWith(MESSAGES.historyFetched, { history: [] });
   });
 
-  it("getAdjustmentList sends the service result as ticketsFetched", async () => {
-    const body: GetAdjustmentListBody = {
-      page: 1,
-      pageSize: 10,
-      sort: [],
-      team: [],
-      status: [],
-      client: [],
-      adjustmentConcept: [],
-    };
-    const result: AdjustmentList = {
-      tickets: [],
-      pagination: {
-        total: 0,
-        page: 1,
-        pageSize: 10,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
-      },
-    };
-    vi.mocked(service.getAdjustmentListService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getAdjustmentList, body);
-
-    expect(service.getAdjustmentListService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.ticketsFetched, result);
-  });
-
-  it("getAdjustmentFilterOptions sends the dropdown lists", async () => {
-    const body = { team: [], status: ["Open"], client: [], adjustmentConcept: [] };
-    const result = { team: ["T"], status: ["Open"], client: [], adjustmentConcept: [] };
-    vi.mocked(service.getAdjustmentFilterOptionsService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getAdjustmentFilterOptions, body);
-
-    expect(service.getAdjustmentFilterOptionsService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.filterOptionsFetched, result);
-  });
-
   it.each([
     ["getTicketDetails", controller.getTicketDetails, service.getTicketDetailsService],
     ["getCountryDetails", controller.getCountryDetails, service.getCountryDetailsService],
@@ -152,12 +108,6 @@ describe("Adjustment controller", () => {
       service.getBankAccountDetailsService,
     ],
     ["getHistory", controller.getHistory, service.getHistoryService],
-    ["getAdjustmentList", controller.getAdjustmentList, service.getAdjustmentListService],
-    [
-      "getAdjustmentFilterOptions",
-      controller.getAdjustmentFilterOptions,
-      service.getAdjustmentFilterOptionsService,
-    ],
   ])("%s passes a service crash to the error handler", async (_name, handler, serviceFn) => {
     const err = new Error("db down");
     vi.mocked(serviceFn).mockRejectedValue(err);

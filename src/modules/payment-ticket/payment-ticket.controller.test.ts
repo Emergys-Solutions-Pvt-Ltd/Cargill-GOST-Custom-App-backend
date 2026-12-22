@@ -4,11 +4,8 @@ import { MESSAGES } from "../../constants/message.constants.js";
 import { flushPromises, mockNext, mockReq, mockRes } from "../../test/helpers.js";
 import type {
   CountryDetailsList,
-  GetPaymentTicketsBody,
   PaymentTicketDetails,
-  PaymentTicketFilterOptions,
   PaymentTicketHistoryRow,
-  PaymentTicketList,
   PaymentTicketRow,
   PendingPaymentDetailRow,
 } from "./payment-ticket.types.js";
@@ -18,8 +15,6 @@ vi.mock("./payment-ticket.service.js", () => ({
   fetchHistoryDetails: vi.fn(),
   fetchPaymentTicketDetails: vi.fn(),
   fetchPendingPaymentDetails: vi.fn(),
-  getPaymentTicketFilterOptionsService: vi.fn(),
-  getPaymentTicketsService: vi.fn(),
 }));
 
 const service = await import("./payment-ticket.service.js");
@@ -43,36 +38,6 @@ const pagination = {
 };
 
 describe("payment ticket controller", () => {
-  it("getPaymentTickets sends the service result as ticketsFetched", async () => {
-    const body: GetPaymentTicketsBody = {
-      page: 1,
-      pageSize: 10,
-      sort: [],
-      team: [],
-      status: [],
-      client: [],
-    };
-    const result: PaymentTicketList = { tickets: [], pagination };
-    vi.mocked(service.getPaymentTicketsService).mockResolvedValue(result);
-
-    const { sendResponse, next } = await call(controller.getPaymentTickets, body);
-
-    expect(service.getPaymentTicketsService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.ticketsFetched, result);
-    expect(next).not.toHaveBeenCalled();
-  });
-
-  it("getPaymentTicketFilterOptions sends the dropdown lists", async () => {
-    const body = { team: ["T"], status: [], client: [] };
-    const result: PaymentTicketFilterOptions = { team: ["T"], status: ["S"], client: ["C"] };
-    vi.mocked(service.getPaymentTicketFilterOptionsService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getPaymentTicketFilterOptions, body);
-
-    expect(service.getPaymentTicketFilterOptionsService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.filterOptionsFetched, result);
-  });
-
   it("getPaymentTicketDetails sends the ticket and its attachments", async () => {
     const result: PaymentTicketDetails = {
       ticketDetails: { id: "PT1" } as PaymentTicketRow,
@@ -175,12 +140,6 @@ describe("payment ticket controller", () => {
   });
 
   it.each([
-    ["getPaymentTickets", controller.getPaymentTickets, service.getPaymentTicketsService],
-    [
-      "getPaymentTicketFilterOptions",
-      controller.getPaymentTicketFilterOptions,
-      service.getPaymentTicketFilterOptionsService,
-    ],
     [
       "getPaymentTicketDetails",
       controller.getPaymentTicketDetails,

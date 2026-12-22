@@ -4,11 +4,8 @@ import type {
   AttachmentRow,
   AttachmentViewLogRow,
   CountRow,
-  PaymentTicketFilters,
   PaymentTicketHistoryRow,
-  PaymentTicketListRow,
   PaymentTicketRow,
-  PaymentTicketSortItem,
   PendingPaymentDetailRow,
   PendingPaymentRow,
 } from "./payment-ticket.types.js";
@@ -17,8 +14,6 @@ vi.mock("./payment-ticket.model.js", () => ({
   countPendingPayments: vi.fn(),
   getAttachmentsModel: vi.fn(),
   getAttachmentViewLogsModel: vi.fn(),
-  getPaymentTicketDistinctModel: vi.fn(),
-  getPaymentTicketsModel: vi.fn(),
   queryPaymentTicketDetails: vi.fn(),
   queryPaymentTicketHistory: vi.fn(),
   queryPendingPaymentDetails: vi.fn(),
@@ -27,8 +22,6 @@ vi.mock("./payment-ticket.model.js", () => ({
 
 const model = await import("./payment-ticket.model.js");
 const service = await import("./payment-ticket.service.js");
-
-const filters: PaymentTicketFilters = { team: ["T"], status: [], client: [] };
 
 const attachment = (attachmentId: string): AttachmentRow => ({
   attachmentId,
@@ -41,110 +34,6 @@ const attachment = (attachmentId: string): AttachmentRow => ({
   createdBy: "user1",
   filePath: null,
   downloadCount: 0,
-});
-
-describe("getPaymentTicketsService", () => {
-  it("splits paging/sort from the filters before calling the model", async () => {
-    vi.mocked(model.getPaymentTicketsModel).mockResolvedValue({ rows: [], total: 0 });
-    const sort: PaymentTicketSortItem[] = [{ col: "status", dir: "asc" }];
-
-    await service.getPaymentTicketsService({
-      page: 2,
-      pageSize: 10,
-      sort,
-      ...filters,
-      createdDateFrom: "2026-01-01",
-      globalSearch: "x",
-    });
-
-    expect(model.getPaymentTicketsModel).toHaveBeenCalledWith(
-      { ...filters, createdDateFrom: "2026-01-01", globalSearch: "x" },
-      sort,
-      2,
-      10,
-    );
-  });
-
-  it.each([
-    ["no rows", 0, 1, { totalPages: 0, hasNextPage: false, hasPrevPage: false }],
-    ["one partial page", 7, 1, { totalPages: 1, hasNextPage: false, hasPrevPage: false }],
-    ["exactly one full page", 10, 1, { totalPages: 1, hasNextPage: false, hasPrevPage: false }],
-    [
-      "an exact multiple, first page",
-      20,
-      1,
-      { totalPages: 2, hasNextPage: true, hasPrevPage: false },
-    ],
-    ["a middle page", 25, 2, { totalPages: 3, hasNextPage: true, hasPrevPage: true }],
-    ["the last page", 25, 3, { totalPages: 3, hasNextPage: false, hasPrevPage: true }],
-    ["a page past the end", 25, 9, { totalPages: 3, hasNextPage: false, hasPrevPage: true }],
-  ])("builds pagination for %s", async (_label, total, page, expected) => {
-    const rows = [{ id: "PT1" } as PaymentTicketListRow];
-    vi.mocked(model.getPaymentTicketsModel).mockResolvedValue({ rows, total });
-
-    const result = await service.getPaymentTicketsService({
-      page,
-      pageSize: 10,
-      sort: [],
-      ...filters,
-    });
-
-    expect(result).toEqual({
-      tickets: rows,
-      pagination: { total, page, pageSize: 10, ...expected },
-    });
-  });
-
-  it("propagates a model error", async () => {
-    vi.mocked(model.getPaymentTicketsModel).mockRejectedValue(new Error("db down"));
-
-    await expect(
-      service.getPaymentTicketsService({ page: 1, pageSize: 10, sort: [], ...filters }),
-    ).rejects.toThrow("db down");
-  });
-});
-
-describe("getPaymentTicketFilterOptionsService", () => {
-  it("loads the three dropdowns in parallel with the same filters", async () => {
-    vi.mocked(model.getPaymentTicketDistinctModel).mockImplementation(async (dropdown) => [
-      `${dropdown}-1`,
-    ]);
-
-    await expect(service.getPaymentTicketFilterOptionsService(filters)).resolves.toEqual({
-      team: ["team-1"],
-      status: ["status-1"],
-      client: ["client-1"],
-    });
-    expect(model.getPaymentTicketDistinctModel).toHaveBeenCalledTimes(3);
-    for (const dropdown of ["team", "status", "client"] as const) {
-      expect(model.getPaymentTicketDistinctModel).toHaveBeenCalledWith(dropdown, filters);
-    }
-  });
-
-  it("starts all three queries before any of them finishes", async () => {
-    let started = 0;
-    let release!: () => void;
-    const gate = new Promise<void>((resolve) => (release = resolve));
-    vi.mocked(model.getPaymentTicketDistinctModel).mockImplementation(async () => {
-      started += 1;
-      await gate;
-      return [];
-    });
-
-    const pending = service.getPaymentTicketFilterOptionsService(filters);
-    expect(started).toBe(3);
-    release();
-    await expect(pending).resolves.toEqual({ team: [], status: [], client: [] });
-  });
-
-  it("fails if any dropdown query fails", async () => {
-    vi.mocked(model.getPaymentTicketDistinctModel).mockImplementation(async (dropdown) => {
-      if (dropdown === "client") throw new Error("db down");
-      return [];
-    });
-
-    await expect(service.getPaymentTicketFilterOptionsService(filters)).rejects.toThrow("db down");
-  });
 });
 
 describe("fetchPaymentTicketDetails", () => {

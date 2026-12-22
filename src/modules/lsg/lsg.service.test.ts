@@ -4,8 +4,6 @@ import { queryResult } from "../../test/helpers.js";
 vi.mock("./lsg.model.js", () => ({
   countLsgStockpiling: vi.fn(),
   getAttachmentsModel: vi.fn(),
-  getLsgDistinctModel: vi.fn(),
-  getLsgListModel: vi.fn(),
   queryLsgDetail: vi.fn(),
   queryLsgFarmerBankAccounts: vi.fn(),
   queryLsgHistory: vi.fn(),
@@ -14,62 +12,6 @@ vi.mock("./lsg.model.js", () => ({
 
 const model = await import("./lsg.model.js");
 const service = await import("./lsg.service.js");
-
-const filters = { team: ["T"], status: [], client: [] };
-
-describe("getLsgListService", () => {
-  it("splits paging/sort from the filters before calling the model", async () => {
-    vi.mocked(model.getLsgListModel).mockResolvedValue({ rows: [], total: 0 });
-    const sort = [{ col: "status" as const, dir: "asc" as const }];
-
-    await service.getLsgListService({ page: 2, pageSize: 10, sort, ...filters, globalSearch: "x" });
-
-    expect(model.getLsgListModel).toHaveBeenCalledWith(
-      { ...filters, globalSearch: "x" },
-      sort,
-      2,
-      10,
-    );
-  });
-
-  it.each([
-    ["no rows", 0, 1, { totalPages: 0, hasNextPage: false, hasPrevPage: false }],
-    ["one partial page", 7, 1, { totalPages: 1, hasNextPage: false, hasPrevPage: false }],
-    [
-      "an exact multiple, first page",
-      20,
-      1,
-      { totalPages: 2, hasNextPage: true, hasPrevPage: false },
-    ],
-    ["a middle page", 25, 2, { totalPages: 3, hasNextPage: true, hasPrevPage: true }],
-    ["the last page", 25, 3, { totalPages: 3, hasNextPage: false, hasPrevPage: true }],
-    ["a page past the end", 25, 9, { totalPages: 3, hasNextPage: false, hasPrevPage: true }],
-  ])("builds pagination for %s", async (_label, total, page, expected) => {
-    const rows = [{ id: "L1" }] as never[];
-    vi.mocked(model.getLsgListModel).mockResolvedValue({ rows, total });
-
-    const result = await service.getLsgListService({ page, pageSize: 10, sort: [], ...filters });
-
-    expect(result).toEqual({
-      tickets: rows,
-      pagination: { total, page, pageSize: 10, ...expected },
-    });
-  });
-});
-
-describe("getLsgFilterOptionsService", () => {
-  it("loads the three dropdowns in parallel with the same filters", async () => {
-    vi.mocked(model.getLsgDistinctModel).mockImplementation(async (dropdown) => [`${dropdown}-1`]);
-
-    await expect(service.getLsgFilterOptionsService(filters)).resolves.toEqual({
-      team: ["team-1"],
-      status: ["status-1"],
-      client: ["client-1"],
-    });
-    expect(model.getLsgDistinctModel).toHaveBeenCalledTimes(3);
-    expect(model.getLsgDistinctModel).toHaveBeenCalledWith("status", filters);
-  });
-});
 
 describe("fetchLsgDetail", () => {
   it("adds the attachments to the LSG row", async () => {

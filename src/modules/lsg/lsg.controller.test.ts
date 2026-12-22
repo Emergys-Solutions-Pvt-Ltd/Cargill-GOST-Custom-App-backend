@@ -8,8 +8,6 @@ vi.mock("./lsg.service.js", () => ({
   fetchLsgFarmerBankAccounts: vi.fn(),
   fetchLsgHistory: vi.fn(),
   fetchLsgStockpiling: vi.fn(),
-  getLsgFilterOptionsService: vi.fn(),
-  getLsgListService: vi.fn(),
 }));
 
 const service = await import("./lsg.service.js");
@@ -24,26 +22,6 @@ const call = async (handler: RequestHandler, body: unknown) => {
 };
 
 describe("LSG controller", () => {
-  it("getLsgList sends the service result as ticketsFetched", async () => {
-    const body = { page: 1, pageSize: 10, sort: [], team: [], status: [], client: [] };
-    const result = { tickets: [], pagination: {} } as never;
-    vi.mocked(service.getLsgListService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getLsgList, body);
-
-    expect(service.getLsgListService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.ticketsFetched, result);
-  });
-
-  it("getLsgFilterOptions sends the dropdown lists", async () => {
-    const result = { team: [], status: [], client: [] };
-    vi.mocked(service.getLsgFilterOptionsService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getLsgFilterOptions, {});
-
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.filterOptionsFetched, result);
-  });
-
   it("getLsgDetail returns 200 with an empty array when no LSG matches", async () => {
     vi.mocked(service.fetchLsgDetail).mockResolvedValue([]);
 
@@ -101,9 +79,9 @@ describe("LSG controller", () => {
 
   it("passes a service crash to the error handler", async () => {
     const err = new Error("db down");
-    vi.mocked(service.getLsgListService).mockRejectedValue(err);
+    vi.mocked(service.fetchLsgDetail).mockRejectedValue(err);
 
-    const { next, sendResponse } = await call(controller.getLsgList, {});
+    const { next, sendResponse } = await call(controller.getLsgDetail, { ticketId: "L1" });
 
     expect(next).toHaveBeenCalledWith(err);
     expect(sendResponse).not.toHaveBeenCalled();
