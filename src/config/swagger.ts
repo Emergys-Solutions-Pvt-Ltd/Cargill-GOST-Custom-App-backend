@@ -105,11 +105,10 @@ const options: swaggerJsdoc.Options = {
         name: "RBAC",
         description: "Role-based access control — GOST app users",
       },
-      { name: "Adjustment", description: "Adjustment tickets — landing page and details" },
-      { name: "AF Payment", description: "AF payment tickets — landing page and details" },
+      { name: "Adjustment", description: "Adjustment tickets — ticket details, bank accounts and history" },
+      { name: "AF Payment", description: "AF payment tickets — ticket details, stockpiling, bank accounts and history" },
       { name: "Billing", description: "Billing tickets — landing page, details and history" },
       { name: "LSG", description: "LSG tickets — landing page, details, history, stockpiling and farmer bank accounts" },
-      { name: "RT", description: "RT tickets — landing page and details" },
       {
         name: "Secondary School Payment",
         description: "Secondary school payment tickets — landing page, details, elevator details and history",
@@ -132,7 +131,6 @@ const options: swaggerJsdoc.Options = {
     "billing",
     "daily-action-entries",
     "lsg",
-    "rt",
     "secondary-school-payment",
   ].map(routeGlob),
 };

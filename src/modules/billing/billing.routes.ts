@@ -8,8 +8,7 @@ import {
 import { validate } from "../../middlewares/validate.middleware.js";
 import { getBillingFilterOptionsSchema, getBillingListSchema } from "./billing.validation.js";
 import { getBillingHistorySchema, getTicketBillingSchema } from "./billing.schema.js";
-// TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 
 const router: Router = Router();
 
@@ -101,12 +100,7 @@ const router: Router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post(
-  "/get-data",
-  // authenticateJwt,
-  validate(getBillingListSchema),
-  getBillingList,
-);
+router.post("/get-data", authenticateJwt, validate(getBillingListSchema), getBillingList);
 
 /**
  * @swagger
@@ -140,7 +134,7 @@ router.post(
  */
 router.post(
   "/get-filter-options",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getBillingFilterOptionsSchema),
   getBillingFilterOptions,
 );
@@ -186,7 +180,7 @@ router.post(
  */
 router.post(
   "/get-billing-details",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getTicketBillingSchema),
   getTicketBillingDetails,
 );
@@ -232,7 +226,7 @@ router.post(
  */
 router.post(
   "/get-billing-history",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getBillingHistorySchema),
   getBillingHistory,
 );

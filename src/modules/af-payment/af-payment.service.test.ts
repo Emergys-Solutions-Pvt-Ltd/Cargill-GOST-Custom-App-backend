@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
   AfPaymentAttachmentDetail,
-  AfPaymentFilters,
-  AfPaymentListRow,
-  AfPaymentSortItem,
   AfPaymentStockpilingRow,
   AfPaymentTicketDetails,
 } from "./af-payment.types.js";
@@ -11,9 +8,7 @@ import type {
 vi.mock("./af-payment.model.js", () => ({
   getAfPaymentAttachmentsModel: vi.fn(),
   getAfPaymentBankAccountDetailsModel: vi.fn(),
-  getAfPaymentDistinctModel: vi.fn(),
   getAfPaymentHistoryModel: vi.fn(),
-  getAfPaymentListModel: vi.fn(),
   getAfPaymentStockpilingDetailsModel: vi.fn(),
   getAfPaymentTicketDetailsModel: vi.fn(),
 }));
@@ -21,110 +16,7 @@ vi.mock("./af-payment.model.js", () => ({
 const model = await import("./af-payment.model.js");
 const service = await import("./af-payment.service.js");
 
-const filters: AfPaymentFilters = { team: ["T"], status: [], client: [] };
 const TICKET = "a0B5g00000AbCdE";
-
-describe("getAfPaymentListService", () => {
-  it("splits paging/sort from the filters before calling the model", async () => {
-    vi.mocked(model.getAfPaymentListModel).mockResolvedValue({ rows: [], total: 0 });
-    const sort: AfPaymentSortItem[] = [{ col: "status", dir: "asc" }];
-
-    await service.getAfPaymentListService({
-      page: 2,
-      pageSize: 10,
-      sort,
-      ...filters,
-      createdDateFrom: "2026-01-01",
-      globalSearch: "x",
-    });
-
-    expect(model.getAfPaymentListModel).toHaveBeenCalledWith(
-      { ...filters, createdDateFrom: "2026-01-01", globalSearch: "x" },
-      sort,
-      2,
-      10,
-    );
-  });
-
-  it.each([
-    ["no rows", 0, 1, { totalPages: 0, hasNextPage: false, hasPrevPage: false }],
-    ["one partial page", 7, 1, { totalPages: 1, hasNextPage: false, hasPrevPage: false }],
-    ["exactly one full page", 10, 1, { totalPages: 1, hasNextPage: false, hasPrevPage: false }],
-    [
-      "an exact multiple, first page",
-      20,
-      1,
-      { totalPages: 2, hasNextPage: true, hasPrevPage: false },
-    ],
-    ["a middle page", 25, 2, { totalPages: 3, hasNextPage: true, hasPrevPage: true }],
-    ["the last page", 25, 3, { totalPages: 3, hasNextPage: false, hasPrevPage: true }],
-    ["a page past the end", 25, 9, { totalPages: 3, hasNextPage: false, hasPrevPage: true }],
-  ])("builds pagination for %s", async (_label, total, page, expected) => {
-    const rows: AfPaymentListRow[] = [
-      {
-        id: "P1",
-        ticketNumber: "PAF-1",
-        customer: null,
-        team: null,
-        assignedUser: null,
-        status: null,
-        createdDate: "2026-01-01",
-      },
-    ];
-    vi.mocked(model.getAfPaymentListModel).mockResolvedValue({ rows, total });
-
-    const result = await service.getAfPaymentListService({
-      page,
-      pageSize: 10,
-      sort: [],
-      ...filters,
-    });
-
-    expect(result).toEqual({
-      tickets: rows,
-      pagination: { total, page, pageSize: 10, ...expected },
-    });
-  });
-
-  it("propagates a model error", async () => {
-    vi.mocked(model.getAfPaymentListModel).mockRejectedValue(new Error("db down"));
-
-    await expect(
-      service.getAfPaymentListService({ page: 1, pageSize: 10, sort: [], ...filters }),
-    ).rejects.toThrow("db down");
-  });
-});
-
-describe("getAfPaymentFilterOptionsService", () => {
-  it("loads the three dropdowns in parallel with the same filters", async () => {
-    vi.mocked(model.getAfPaymentDistinctModel).mockImplementation(async (dropdown) => [
-      `${dropdown}-1`,
-    ]);
-
-    await expect(service.getAfPaymentFilterOptionsService(filters)).resolves.toEqual({
-      team: ["team-1"],
-      status: ["status-1"],
-      client: ["client-1"],
-    });
-    expect(model.getAfPaymentDistinctModel).toHaveBeenCalledTimes(3);
-    expect(model.getAfPaymentDistinctModel).toHaveBeenCalledWith("team", filters);
-    expect(model.getAfPaymentDistinctModel).toHaveBeenCalledWith("status", filters);
-    expect(model.getAfPaymentDistinctModel).toHaveBeenCalledWith("client", filters);
-  });
-
-  it("starts all three queries before any of them finishes", async () => {
-    const resolvers: (() => void)[] = [];
-    vi.mocked(model.getAfPaymentDistinctModel).mockImplementation(
-      () => new Promise<string[]>((resolve) => resolvers.push(() => resolve([]))),
-    );
-
-    const pending = service.getAfPaymentFilterOptionsService(filters);
-    expect(model.getAfPaymentDistinctModel).toHaveBeenCalledTimes(3);
-    resolvers.forEach((resolve) => resolve());
-
-    await expect(pending).resolves.toEqual({ team: [], status: [], client: [] });
-  });
-});
 
 describe("getAfPaymentTicketDetailsService", () => {
   const ticket = { ticketId: TICKET, ticketNumber: "PAF-1" } as AfPaymentTicketDetails;

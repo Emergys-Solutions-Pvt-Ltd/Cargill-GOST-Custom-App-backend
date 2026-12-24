@@ -8,61 +8,6 @@ export interface GetTicketDetailsBody {
   ticketId: string;
 }
 
-/** POST /adjustment/get-country-details — one page of the Country Details table. Joi fills the defaults. */
-export interface GetCountryDetailsBody {
-  /** Salesforce record id (col_id) of the adjustment. */
-  ticketId: string;
-  page: number;
-  pageSize: number;
-}
-
-export interface Pagination {
-  page: number;
-  pageSize: number;
-  totalItems: number;
-  totalPages: number;
-}
-
-/**
- * One row of the "Country Details" table — tbl_gost_stl_pending_payment rows linked to the
- * adjustment (col_stl_request_adjustment_load__c). Comment = mapped DB column.
- */
-export interface CountryDetailRow {
-  /** col_bmcrf_elevador__c */
-  countryStation: string | null;
-  /** col_bmcrf_nro_doc__c */
-  documentNumber: number | null;
-  /** col_bmcrf_cuit__c (bigint → string, to keep all digits) */
-  taxId: string | null;
-  /** col_bmcrf_doc_type__c */
-  documentType: string | null;
-  /** col_bmcrf_detail__c */
-  detail: string | null;
-  /** col_bmcrf_balance_doc__c */
-  balanceDocument: number | null;
-  /** col_bmcrf_product__c */
-  product: string | null;
-  /** col_bmcrf_payment_action__c */
-  paymentAction: string | null;
-  /** col_bmcrf_state__c */
-  status: string | null;
-  /** col_bmcrf_checkbox_test1__c */
-  excuseInterest: boolean | null;
-  /** col_bmcrf_checkbox_test2__c */
-  readjustment: boolean | null;
-  /** col_bmcrf_doc_date__c */
-  documentDate: string | null;
-  /** col_bmcrf_maturity_doc__c */
-  maturityDate: string | null;
-  /** col_bmcrf_days_delay__c */
-  daysDelay: number | null;
-}
-
-export interface CountryDetailsPage {
-  countryDetails: CountryDetailRow[];
-  pagination: Pagination;
-}
-
 /**
  * "Ticket Details" card, in the data team's mapping order. Comment = mapped DB column.
  * "Not mapped yet" fields are always null for now.
@@ -242,103 +187,9 @@ export interface AttachmentDetail {
   createdDate: Date | null;
 }
 
-/** API response, keyed by page section. Paginated sections (Country Details) have their own APIs. */
+/** API response, keyed by page section. */
 export interface AdjustmentTicketPage {
   ticketDetails: AdjustmentTicketDetails;
   attachmentDetails: AttachmentDetail[];
 }
 export type GetTicketPageResult = AdjustmentTicketPage | ErrorResult<GetTicketDetailsError>;
-
-// ─── Landing page ───────────────────────────────────────────────────────────────
-
-/** Landing-table columns the UI may sort by (API names). */
-export const ADJUSTMENT_SORTABLE_COLS = [
-  "ticketNumber",
-  "customer",
-  "stockpiling",
-  "action",
-  "adjustmentConcept",
-  "team",
-  "assignedUser",
-  "status",
-  "createdDate",
-] as const;
-
-export type AdjustmentSortCol = (typeof ADJUSTMENT_SORTABLE_COLS)[number];
-
-export interface AdjustmentSortItem {
-  col: AdjustmentSortCol;
-  dir: "asc" | "desc";
-}
-
-/** Filter panel + search box. Shared by get-data and get-filter-options; Joi fills the defaults. */
-export interface AdjustmentFilters {
-  /** Assigned Team — col_stl_team_field__c, any of */
-  team: string[];
-  /** Status — col_stl_status__c, any of */
-  status: string[];
-  /** Customer — col_stl_cliente__c, any of */
-  client: string[];
-  /** Adjustment Concept — col_stl_instrumento_de_ajuste__c, any of */
-  adjustmentConcept: string[];
-  /** col_createddate on or after this date (YYYY-MM-DD) */
-  createdDateFrom?: string;
-  /** col_createddate on or before this date, whole day included (YYYY-MM-DD) */
-  createdDateTo?: string;
-  /** Search box: whole words; each must be a word of some landing-table column (col_request_adjustment_load_search_vector) */
-  globalSearch?: string;
-}
-
-/** Filters that have a dropdown in the filter panel. */
-export type AdjustmentOptionFilter = "team" | "status" | "client" | "adjustmentConcept";
-
-/** POST /adjustment/get-filter-options */
-export type GetAdjustmentFilterOptionsBody = AdjustmentFilters;
-
-/** POST /adjustment/get-data */
-export interface GetAdjustmentListBody extends AdjustmentFilters {
-  page: number;
-  pageSize: number;
-  sort: AdjustmentSortItem[];
-}
-
-/** One row of the landing table. Comment = mapped DB column. */
-export interface AdjustmentListRow {
-  /** col_id — record id, used to open the ticket */
-  id: string;
-  /** col_name */
-  ticketNumber: string | null;
-  /** col_stl_cliente_name__c */
-  customer: string | null;
-  /** col_stl_acopio__c (Collection / Stockpiling) */
-  stockpiling: string | null;
-  /** col_stl_accion_de_liquidacion_pago__c */
-  action: string | null;
-  /** col_stl_concepto_de_ajuste__c */
-  adjustmentConcept: string | null;
-  /** col_stl_team_field__c (Assigned Team) */
-  team: string | null;
-  /** col_stl_usuarion_asignado__c */
-  assignedUser: string | null;
-  /** col_stl_status__c */
-  status: string | null;
-  /** col_createddate — timestamp */
-  createdDate: Date | null;
-}
-
-export interface AdjustmentListPagination {
-  total: number;
-  page: number;
-  pageSize: number;
-  totalPages: number;
-  hasNextPage: boolean;
-  hasPrevPage: boolean;
-}
-
-export interface AdjustmentList {
-  tickets: AdjustmentListRow[];
-  pagination: AdjustmentListPagination;
-}
-
-/** Filter panel dropdown values. */
-export type AdjustmentFilterOptions = Record<AdjustmentOptionFilter, string[]>;

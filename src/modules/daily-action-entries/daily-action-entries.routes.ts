@@ -18,8 +18,9 @@ import {
   getTicketDetailsSchema,
   getTicketListSchema,
 } from "./daily-action-entries.validation.js";
-// TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// TODO: authorization (role check) is disabled for now; authentication is on. Restore the
+// commented-out authorize import, ROLES and authorize(...) lines below together.
+import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 // import { authorize } from "../../middlewares/authorize.middleware.js";
 
 const router: Router = Router();
@@ -127,12 +128,7 @@ const router: Router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post(
-  "/get-data",
-  // authenticateJwt,
-  validate(getDailyActionListSchema),
-  getDailyActionList,
-);
+router.post("/get-data", authenticateJwt, validate(getDailyActionListSchema), getDailyActionList);
 
 /**
  * @swagger
@@ -167,7 +163,7 @@ router.post(
  */
 router.post(
   "/get-filter-options",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getDailyActionFilterOptionsSchema),
   getDailyActionFilterOptions,
 );
@@ -368,7 +364,7 @@ router.post(
  */
 router.post(
   "/get-ticket-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketDetailsSchema),
   getTicketDetails,
@@ -434,7 +430,7 @@ router.post(
  */
 router.post(
   "/get-authorization-sales-outstanding",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketListSchema),
   getAuthorizationSalesOutstanding,
@@ -498,7 +494,7 @@ router.post(
  */
 router.post(
   "/get-balance-producer",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketListSchema),
   getBalanceProducer,
@@ -562,7 +558,7 @@ router.post(
  */
 router.post(
   "/get-services-pending-bills",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketListSchema),
   getServicesPendingBills,
@@ -626,7 +622,7 @@ router.post(
  */
 router.post(
   "/get-bill-pending-freights",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketListSchema),
   getBillPendingFreights,
@@ -690,7 +686,7 @@ router.post(
  */
 router.post(
   "/get-unsold-stocks",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketListSchema),
   getUnsoldStocks,
@@ -743,7 +739,7 @@ router.post(
  */
 router.post(
   "/get-attachments",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketDetailsSchema),
   getAttachments,
@@ -811,7 +807,7 @@ router.post(
  */
 router.post(
   "/get-history",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getTicketDetailsSchema),
   getHistory,

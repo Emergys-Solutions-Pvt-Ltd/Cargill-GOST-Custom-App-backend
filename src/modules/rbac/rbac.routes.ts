@@ -7,9 +7,9 @@ import {
   editUserSchema,
   deleteUsersSchema,
 } from "./rbac.validation.js";
-// TODO: auth is disabled on every RBAC route for local testing. Restore these together with the
-// commented-out authenticateJwt / authorize lines below (authorize must first read tbl_app_user).
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// TODO: authorization (role check) is disabled for now; authentication is on. Restore the
+// commented-out authorize import, ROLES and authorize(...) lines below together.
+import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 // import { authorize } from "../../middlewares/authorize.middleware.js";
 // const ROLES = {
 //   ADMIN: ["sysadmin"],
@@ -77,7 +77,7 @@ const router: Router = Router();
  */
 router.post(
   "/add-user",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.ADMIN),
   validate(addUserSchema),
   addUser,
@@ -151,7 +151,7 @@ router.post(
  */
 router.post(
   "/get-users",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.ADMIN),
   validate(getUsersSchema),
   getUsers,
@@ -243,7 +243,7 @@ router.post(
  */
 router.post(
   "/edit-user",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.ADMIN),
   validate(editUserSchema),
   editUser,
@@ -310,7 +310,7 @@ router.post(
  */
 router.post(
   "/delete-users",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.ADMIN),
   validate(deleteUsersSchema),
   deleteUsers,

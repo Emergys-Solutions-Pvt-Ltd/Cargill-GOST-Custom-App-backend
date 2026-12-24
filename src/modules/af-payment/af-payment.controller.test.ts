@@ -4,17 +4,13 @@ import { MESSAGES } from "../../constants/message.constants.js";
 import { flushPromises, mockNext, mockReq, mockRes } from "../../test/helpers.js";
 import type {
   AfPaymentBankAccountDetailsResponse,
-  AfPaymentList,
   AfPaymentStockpilingDetailsPage,
   AfPaymentTicketPage,
-  GetAfPaymentListBody,
 } from "./af-payment.types.js";
 
 vi.mock("./af-payment.service.js", () => ({
   getAfPaymentBankAccountDetailsService: vi.fn(),
-  getAfPaymentFilterOptionsService: vi.fn(),
   getAfPaymentHistoryService: vi.fn(),
-  getAfPaymentListService: vi.fn(),
   getAfPaymentStockpilingDetailsService: vi.fn(),
   getAfPaymentTicketDetailsService: vi.fn(),
 }));
@@ -31,48 +27,6 @@ const call = async (handler: RequestHandler, body: unknown) => {
   await flushPromises();
   return { sendResponse, next };
 };
-
-describe("AF payment controller — landing page", () => {
-  it("getAfPaymentList sends the service result as ticketsFetched", async () => {
-    const body: GetAfPaymentListBody = {
-      page: 1,
-      pageSize: 10,
-      sort: [],
-      team: [],
-      status: [],
-      client: [],
-    };
-    const result: AfPaymentList = {
-      tickets: [],
-      pagination: {
-        total: 0,
-        page: 1,
-        pageSize: 10,
-        totalPages: 0,
-        hasNextPage: false,
-        hasPrevPage: false,
-      },
-    };
-    vi.mocked(service.getAfPaymentListService).mockResolvedValue(result);
-
-    const { sendResponse, next } = await call(controller.getAfPaymentList, body);
-
-    expect(service.getAfPaymentListService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.ticketsFetched, result);
-    expect(next).not.toHaveBeenCalled();
-  });
-
-  it("getAfPaymentFilterOptions sends the dropdown lists", async () => {
-    const body = { team: [], status: ["Open"], client: [] };
-    const result = { team: ["T"], status: ["Open"], client: [] };
-    vi.mocked(service.getAfPaymentFilterOptionsService).mockResolvedValue(result);
-
-    const { sendResponse } = await call(controller.getAfPaymentFilterOptions, body);
-
-    expect(service.getAfPaymentFilterOptionsService).toHaveBeenCalledWith(body);
-    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.filterOptionsFetched, result);
-  });
-});
 
 describe("AF payment controller — ticket page", () => {
   it("getAfPaymentTicketDetails sends the ticket page as ticketDetailsFetched", async () => {
@@ -161,12 +115,6 @@ describe("AF payment controller — ticket page", () => {
 
 describe("AF payment controller — errors", () => {
   it.each([
-    ["getAfPaymentList", () => service.getAfPaymentListService, controller.getAfPaymentList],
-    [
-      "getAfPaymentFilterOptions",
-      () => service.getAfPaymentFilterOptionsService,
-      controller.getAfPaymentFilterOptions,
-    ],
     [
       "getAfPaymentTicketDetails",
       () => service.getAfPaymentTicketDetailsService,

@@ -17,8 +17,9 @@ import {
   getPaymentTicketFilterOptionsSchema,
   getPaymentTicketsSchema,
 } from "./payment-ticket.validation.js";
-// TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// TODO: authorization (role check) is disabled for now; authentication is on. Restore the
+// commented-out authorize import, ROLES and authorize(...) lines below together.
+import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 // import { authorize } from "../../middlewares/authorize.middleware.js";
 
 const router: Router = Router();
@@ -109,12 +110,7 @@ const router: Router = Router();
  *             schema:
  *               $ref: '#/components/schemas/ErrorResponse'
  */
-router.post(
-  "/get-data",
-  // authenticateJwt,
-  validate(getPaymentTicketsSchema),
-  getPaymentTickets,
-);
+router.post("/get-data", authenticateJwt, validate(getPaymentTicketsSchema), getPaymentTickets);
 
 /**
  * @swagger
@@ -148,7 +144,7 @@ router.post(
  */
 router.post(
   "/get-filter-options",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getPaymentTicketFilterOptionsSchema),
   getPaymentTicketFilterOptions,
 );
@@ -208,7 +204,7 @@ router.post(
  */
 router.post(
   "/get-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getPaymentTicketDetailsSchema, "body"),
   getPaymentTicketDetails,
@@ -265,7 +261,7 @@ router.post(
  */
 router.post(
   "/get-country-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getPaginatedTicketSchema, "body"),
   getCountryDetails,
@@ -326,7 +322,7 @@ router.post(
  */
 router.post(
   "/get-pending-payment-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getPendingPaymentDetailsSchema, "body"),
   getPendingPaymentDetails,
@@ -374,7 +370,7 @@ router.post(
  */
 router.post(
   "/get-history-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getPaymentTicketDetailsSchema, "body"),
   getHistoryDetails,

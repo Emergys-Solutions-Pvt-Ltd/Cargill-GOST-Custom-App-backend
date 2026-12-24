@@ -15,8 +15,9 @@ import {
   getLsgStockpilingSchema,
 } from "./lsg.schema.js";
 import { getLsgFilterOptionsSchema, getLsgListSchema } from "./lsg.validation.js";
-// TODO: auth is disabled for local testing (same as RBAC). Restore with the lines below.
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
+// TODO: authorization (role check) is disabled for now; authentication is on. Restore the
+// commented-out authorize import, ROLES and authorize(...) lines below together.
+import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 
 const router: Router = Router();
 
@@ -111,7 +112,7 @@ const router: Router = Router();
  */
 router.post(
   "/get-data",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getLsgListSchema),
   getLsgList,
 );
@@ -148,14 +149,13 @@ router.post(
  */
 router.post(
   "/get-filter-options",
-  // authenticateJwt,
+  authenticateJwt,
   validate(getLsgFilterOptionsSchema),
   getLsgFilterOptions,
 );
 
 // ─── Details, history, stockpiling, farmer bank accounts ───
 
-// import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 // import { authorize } from "../../middlewares/authorize.middleware.js";
 
 
@@ -203,7 +203,7 @@ router.post(
  */
 router.post(
   "/get-lsg-details",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getLsgDetailSchema, "body"),
   getLsgDetail,
@@ -251,7 +251,7 @@ router.post(
  */
 router.post(
   "/get-lsg-history",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getLsgHistorySchema, "body"),
   getLsgHistory,
@@ -308,7 +308,7 @@ router.post(
  */
 router.post(
   "/get-lsg-stockpiling",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getLsgStockpilingSchema, "body"),
   getLsgStockpiling,
@@ -362,7 +362,7 @@ router.post(
  */
 router.post(
   "/get-lsg-farmer-bank-accounts",
-  // authenticateJwt,
+  authenticateJwt,
   // authorize(...ROLES.NON_ADMIN),
   validate(getLsgFarmerBankAccountsSchema, "body"),
   getLsgFarmerBankAccounts,
