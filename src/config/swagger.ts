@@ -109,6 +109,7 @@ const options: swaggerJsdoc.Options = {
       { name: "AF Payment", description: "AF payment tickets — ticket details, stockpiling, bank accounts and history" },
       { name: "Billing", description: "Billing tickets — landing page, details and history" },
       { name: "LSG", description: "LSG tickets — landing page, details, history, stockpiling and farmer bank accounts" },
+      { name: "RT", description: "RT tickets — details and attachments" },
       {
         name: "Secondary School Payment",
         description: "Secondary school payment tickets — landing page, details, elevator details and history",
@@ -131,6 +132,7 @@ const options: swaggerJsdoc.Options = {
     "billing",
     "daily-action-entries",
     "lsg",
+    "rt",
     "secondary-school-payment",
   ].map(routeGlob),
 };

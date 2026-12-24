@@ -8,11 +8,12 @@ import type { UpdateLanguageBody, UserProfileRow } from "./auth.types.js";
 vi.mock("./auth.service.js", () => ({
   addLastLoginService: vi.fn(),
   getUserByEmailService: vi.fn(),
+  revokeTokenService: vi.fn(),
   updateLanguageService: vi.fn(),
 }));
 
 const service = await import("./auth.service.js");
-const { updateLanguage, verifyUserAccess } = await import("./auth.controller.js");
+const { logout, updateLanguage, verifyUserAccess } = await import("./auth.controller.js");
 
 const EMAIL = "virat@cargill.com";
 
@@ -142,6 +143,66 @@ describe("updateLanguage", () => {
     vi.mocked(service.updateLanguageService).mockRejectedValue(err);
 
     const { sendResponse, next } = await call(handler, body, { email: EMAIL });
+
+    expect(next).toHaveBeenCalledWith(err);
+    expect(sendResponse).not.toHaveBeenCalled();
+  });
+});
+
+// ─── logout ────────────────────────────────────────────────────────────────────
+
+describe("logout", () => {
+  const HASH = "d".repeat(64);
+  const EXP = 1_798_000_000;
+
+  it("revokes the request's token and sends loggedOut", async () => {
+    vi.mocked(service.revokeTokenService).mockResolvedValue();
+
+    const { sendResponse, next } = await call(
+      logout,
+      {},
+      { email: EMAIL, tokenHash: HASH, exp: EXP },
+    );
+
+    expect(service.revokeTokenService).toHaveBeenCalledWith({
+      tokenHash: HASH,
+      email: EMAIL,
+      exp: EXP,
+    });
+    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.loggedOut);
+    expect(MESSAGES.loggedOut.statusCode).toBe(200);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("passes no exp when the token has none", async () => {
+    vi.mocked(service.revokeTokenService).mockResolvedValue();
+
+    await call(logout, {}, { email: EMAIL, tokenHash: HASH });
+
+    expect(service.revokeTokenService).toHaveBeenCalledWith({
+      tokenHash: HASH,
+      email: EMAIL,
+      exp: undefined,
+    });
+  });
+
+  it.each([
+    ["no req.user (auth disabled)", undefined],
+    ["a user without email", { tokenHash: HASH }],
+    ["a user without tokenHash", { email: EMAIL }],
+    ["an empty tokenHash", { email: EMAIL, tokenHash: "" }],
+  ])("sends 401 for %s without revoking anything", async (_label, user) => {
+    const { sendResponse } = await call(logout, {}, user);
+
+    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.unauthorized);
+    expect(service.revokeTokenService).not.toHaveBeenCalled();
+  });
+
+  it("passes a service crash to the error handler", async () => {
+    const err = new Error("db down");
+    vi.mocked(service.revokeTokenService).mockRejectedValue(err);
+
+    const { sendResponse, next } = await call(logout, {}, { email: EMAIL, tokenHash: HASH });
 
     expect(next).toHaveBeenCalledWith(err);
     expect(sendResponse).not.toHaveBeenCalled();
