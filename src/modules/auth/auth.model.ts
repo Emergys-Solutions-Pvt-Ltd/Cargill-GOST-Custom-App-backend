@@ -64,3 +64,47 @@ export const updateLanguageModel = async (
   );
   return result.rows[0];
 };
+
+/**
+ * Lists a logged-out token (by hash) until its expiry. Logging out twice with the same token
+ * keeps the first row.
+ */
+export const revokeTokenModel = async (
+  tokenHash: string,
+  email: string,
+  expiresAt: Date,
+): Promise<void> => {
+  const { gostSchema } = getConfig();
+  await getPool().query(
+    `INSERT INTO ${gostSchema}.tbl_gost_revoked_token (col_token_hash, col_email, col_expires_at)
+     VALUES ($1, $2, $3)
+     ON CONFLICT (col_token_hash) DO NOTHING`,
+    [tokenHash, email, expiresAt],
+  );
+};
+
+/**
+ * When the token with this hash was logged out and has not expired yet, returns its expiry;
+ * otherwise undefined.
+ */
+export const getRevokedTokenExpiryModel = async (tokenHash: string): Promise<Date | undefined> => {
+  const { gostSchema } = getConfig();
+  const result = await getPool().query<{ expiresAt: Date }>(
+    `SELECT col_expires_at AS "expiresAt"
+     FROM   ${gostSchema}.tbl_gost_revoked_token
+     WHERE  col_token_hash = $1
+     AND    col_expires_at > NOW()
+     LIMIT  1`,
+    [tokenHash],
+  );
+  return result.rows[0]?.expiresAt;
+};
+
+/** Removes rows of tokens that have expired anyway (they would be refused by jwt.verify). */
+export const deleteExpiredRevokedTokensModel = async (): Promise<number> => {
+  const { gostSchema } = getConfig();
+  const result = await getPool().query(
+    `DELETE FROM ${gostSchema}.tbl_gost_revoked_token WHERE col_expires_at <= NOW()`,
+  );
+  return result.rowCount ?? 0;
+};

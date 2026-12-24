@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { MESSAGES } from "../constants/message.constants.js";
 import { flushPromises, mockNext, mockReq, mockRes } from "../test/helpers.js";
@@ -17,8 +18,13 @@ const { verify, getSigningKey, jwksClient } = vi.hoisted(() => {
 
 vi.mock("jsonwebtoken", () => ({ default: { verify } }));
 vi.mock("jwks-rsa", () => ({ default: jwksClient }));
+vi.mock("../modules/auth/auth.service.js", () => ({ isTokenRevokedService: vi.fn() }));
 
 const { authenticateJwt } = await import("./auth.middleware.js");
+const { isTokenRevokedService } = await import("../modules/auth/auth.service.js");
+
+/** SHA-256 (hex) of "abc.def.ghi", the token used below. */
+const TOKEN_HASH = createHash("sha256").update("abc.def.ghi").digest("hex");
 
 const run = async (authorization?: string) => {
   const req = mockReq({ headers: authorization === undefined ? {} : { authorization } });
@@ -43,6 +49,7 @@ describe("authenticateJwt", () => {
     getSigningKey.mockImplementation((_kid: string, cb: (e: Error | null, k?: unknown) => void) =>
       cb(null, { getPublicKey: () => "PUBLIC KEY" }),
     );
+    vi.mocked(isTokenRevokedService).mockResolvedValue(false);
   });
 
   it.each([
@@ -88,7 +95,54 @@ describe("authenticateJwt", () => {
 
     expect(next).toHaveBeenCalledWith();
     expect(sendResponse).not.toHaveBeenCalled();
-    expect(req.user).toEqual({ unique_name: "a@cargill.com", oid: "123", email: "a@cargill.com" });
+    expect(req.user).toEqual({
+      unique_name: "a@cargill.com",
+      oid: "123",
+      email: "a@cargill.com",
+      tokenHash: TOKEN_HASH,
+    });
+  });
+
+  it("checks the token's SHA-256 hash against the logged-out tokens", async () => {
+    verifyWithKey({ kid: "k1" }, { unique_name: "a@cargill.com" });
+
+    await run("Bearer abc.def.ghi");
+
+    expect(isTokenRevokedService).toHaveBeenCalledWith(TOKEN_HASH);
+    expect(TOKEN_HASH).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("returns 401 for a token that was logged out", async () => {
+    verifyWithKey({ kid: "k1" }, { unique_name: "a@cargill.com" });
+    vi.mocked(isTokenRevokedService).mockResolvedValue(true);
+
+    const { req, sendResponse, next } = await run("Bearer abc.def.ghi");
+
+    expect(sendResponse).toHaveBeenCalledWith(MESSAGES.unauthorized);
+    expect(next).not.toHaveBeenCalled();
+    expect(req.user).toBeUndefined();
+  });
+
+  it("passes a failed logged-out check (DB down) to the error handler", async () => {
+    verifyWithKey({ kid: "k1" }, { unique_name: "a@cargill.com" });
+    const err = new Error("db down");
+    vi.mocked(isTokenRevokedService).mockRejectedValue(err);
+
+    const { req, sendResponse, next } = await run("Bearer abc.def.ghi");
+
+    expect(next).toHaveBeenCalledWith(err);
+    expect(sendResponse).not.toHaveBeenCalled();
+    expect(req.user).toBeUndefined();
+  });
+
+  it("does not check logged-out tokens when verification fails", async () => {
+    verify.mockImplementation((_t: string, _k: GetKey, _o: unknown, cb: VerifyCallback) =>
+      cb(new Error("jwt expired")),
+    );
+
+    await run("Bearer abc.def.ghi");
+
+    expect(isTokenRevokedService).not.toHaveBeenCalled();
   });
 
   it("returns 401 when the token header has no kid", async () => {

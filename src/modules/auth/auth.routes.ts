@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { updateLanguage, verifyUserAccess } from "./auth.controller.js";
+import { logout, updateLanguage, verifyUserAccess } from "./auth.controller.js";
 import { updateLanguageSchema } from "./auth.validation.js";
 import { authenticateJwt } from "../../middlewares/auth.middleware.js";
 import { validate } from "../../middlewares/validate.middleware.js";
@@ -99,5 +99,38 @@ router.post("/verify-access", authenticateJwt, verifyUserAccess);
  *               $ref: '#/components/schemas/ErrorResponse'
  */
 router.post("/update-language", authenticateJwt, validate(updateLanguageSchema), updateLanguage);
+
+/**
+ * POST /api/auth/logout
+ * Protected. No body — the token in the Authorization header is the one logged out.
+ *
+ * @swagger
+ * /auth/logout:
+ *   post:
+ *     summary: Log out — invalidate the current access token
+ *     description: >-
+ *       Stores the SHA-256 hash of the bearer token (never the token itself) in
+ *       tbl_gost_revoked_token until the token's exp. Every later request with that token gets
+ *       401, even though Azure AD still considers it valid. Only this token is invalidated; the
+ *       user's other sessions keep working. Call it before signing out of Microsoft (MSAL) in the
+ *       frontend. Calling it again with the same token returns 401.
+ *     tags: [Auth]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Logged out; the token no longer works on this API
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/SuccessResponse'
+ *       401:
+ *         description: Missing, invalid, expired or already logged-out token
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ErrorResponse'
+ */
+router.post("/logout", authenticateJwt, logout);
 
 export default router;

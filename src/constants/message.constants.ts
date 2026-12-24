@@ -111,6 +111,11 @@ export const MESSAGES = {
     statusCode: 404,
     messageText: "AF payment ticket not found.",
   },
+  rtNotFound: {
+    statusFlag: false,
+    statusCode: 404,
+    messageText: "RT ticket not found.",
+  },
   historyDetailsFetched: {
     statusFlag: true,
     statusCode: 200,
@@ -175,6 +180,11 @@ export const MESSAGES = {
     statusFlag: true,
     statusCode: 200,
     messageText: "Access verified successfully.",
+  },
+  loggedOut: {
+    statusFlag: true,
+    statusCode: 200,
+    messageText: "Logged out successfully.",
   },
   languageUpdated: {
     statusFlag: true,

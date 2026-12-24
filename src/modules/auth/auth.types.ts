@@ -21,3 +21,13 @@ export interface UpdateLanguageBody {
 export interface LanguagePreference {
   language: Language;
 }
+
+/** What POST /auth/logout stores for the caller's token (see tbl_gost_revoked_token). */
+export interface RevokeTokenInput {
+  /** SHA-256 (hex) of the bearer token — the token itself is never stored */
+  tokenHash: string;
+  /** unique_name claim of the token */
+  email: string;
+  /** exp claim of the token, in seconds since the epoch (Azure AD always sets it) */
+  exp?: number;
+}

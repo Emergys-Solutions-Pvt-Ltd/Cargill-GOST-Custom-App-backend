@@ -9,8 +9,14 @@ vi.mock("../../config/db.js", () => ({
   getPool: () => ({ query }),
 }));
 
-const { addLastLoginModel, getUserByEmailModel, updateLanguageModel } =
-  await import("./auth.model.js");
+const {
+  addLastLoginModel,
+  deleteExpiredRevokedTokensModel,
+  getRevokedTokenExpiryModel,
+  getUserByEmailModel,
+  revokeTokenModel,
+  updateLanguageModel,
+} = await import("./auth.model.js");
 
 /** Collapses whitespace so SQL fragments can be matched regardless of indentation. */
 const squash = (sql: string): string => sql.replace(/\s+/g, " ").trim();
@@ -150,5 +156,80 @@ describe("updateLanguageModel", () => {
     query.mockRejectedValue(err);
 
     await expect(updateLanguageModel(EMAIL, "en")).rejects.toBe(err);
+  });
+});
+
+// ─── Revoked tokens (logout) ───────────────────────────────────────────────────
+
+const HASH = "c".repeat(64);
+const EXPIRES_AT = new Date("2026-12-24T11:00:00Z");
+
+describe("revokeTokenModel", () => {
+  it("inserts the hash, email and expiry as bound params, keeping an existing row", async () => {
+    query.mockResolvedValue(queryResult([]));
+
+    await expect(revokeTokenModel(HASH, EMAIL, EXPIRES_AT)).resolves.toBeUndefined();
+
+    const { sql, params } = callAt();
+    expect(sql).toContain(
+      "INSERT INTO gost.tbl_gost_revoked_token (col_token_hash, col_email, col_expires_at) VALUES ($1, $2, $3)",
+    );
+    expect(sql).toContain("ON CONFLICT (col_token_hash) DO NOTHING");
+    expect(params).toEqual([HASH, EMAIL, EXPIRES_AT]);
+    expect(sql).not.toContain(HASH);
+    expect(sql).not.toContain(EMAIL);
+  });
+
+  it("propagates DB errors", async () => {
+    const err = pgError("42P01");
+    query.mockRejectedValue(err);
+
+    await expect(revokeTokenModel(HASH, EMAIL, EXPIRES_AT)).rejects.toBe(err);
+  });
+});
+
+describe("getRevokedTokenExpiryModel", () => {
+  it("returns the expiry of a listed, unexpired token", async () => {
+    query.mockResolvedValue(queryResult([{ expiresAt: EXPIRES_AT }]));
+
+    await expect(getRevokedTokenExpiryModel(HASH)).resolves.toBe(EXPIRES_AT);
+
+    const { sql, params } = callAt();
+    expect(sql).toContain('SELECT col_expires_at AS "expiresAt"');
+    expect(sql).toContain("FROM gost.tbl_gost_revoked_token");
+    expect(sql).toContain("WHERE col_token_hash = $1 AND col_expires_at > NOW()");
+    expect(sql).toContain("LIMIT 1");
+    expect(params).toEqual([HASH]);
+  });
+
+  it("returns undefined when the token is not listed (or has expired)", async () => {
+    query.mockResolvedValue(queryResult([]));
+
+    await expect(getRevokedTokenExpiryModel(HASH)).resolves.toBeUndefined();
+  });
+
+  it("propagates DB errors", async () => {
+    const err = pgError("ECONNRESET");
+    query.mockRejectedValue(err);
+
+    await expect(getRevokedTokenExpiryModel(HASH)).rejects.toBe(err);
+  });
+});
+
+describe("deleteExpiredRevokedTokensModel", () => {
+  it("deletes the rows of expired tokens and returns how many", async () => {
+    query.mockResolvedValue({ ...queryResult([]), command: "DELETE", rowCount: 3 });
+
+    await expect(deleteExpiredRevokedTokensModel()).resolves.toBe(3);
+
+    const { sql, params } = callAt();
+    expect(sql).toBe("DELETE FROM gost.tbl_gost_revoked_token WHERE col_expires_at <= NOW()");
+    expect(params).toBeUndefined();
+  });
+
+  it("returns 0 when pg reports no row count", async () => {
+    query.mockResolvedValue({ ...queryResult([]), rowCount: null });
+
+    await expect(deleteExpiredRevokedTokensModel()).resolves.toBe(0);
   });
 });

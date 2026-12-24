@@ -7,6 +7,8 @@ import { MESSAGES } from "../constants/message.constants.js";
 import logger from "../utils/logger.js";
 import asyncWrapper from "../utils/asyncWrapper.js";
 import type { AuthUser } from "../types/auth.js";
+import { hashToken } from "../utils/tokenHash.js";
+import { isTokenRevokedService } from "../modules/auth/auth.service.js";
 
 let client: JwksClient | undefined;
 
@@ -54,7 +56,9 @@ const verifyToken = (token: string, options: VerifyOptions): Promise<JwtPayload>
 
 /**
  * Verifies the Azure AD Bearer token (RS256, v1.0 issuer) and attaches the decoded
- * payload to `req.user`, with `req.user.email` copied from the `unique_name` claim.
+ * payload to `req.user`, with `req.user.email` copied from the `unique_name` claim and
+ * `req.user.tokenHash` set to the token's SHA-256 hash.
+ * A token logged out through POST /auth/logout gets 401 until it expires.
  */
 export const authenticateJwt = asyncWrapper(async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -90,6 +94,12 @@ export const authenticateJwt = asyncWrapper(async (req, res, next) => {
     return res.sendResponse(MESSAGES.unauthorized);
   }
 
-  req.user = { ...decoded, email } satisfies AuthUser;
+  const tokenHash = hashToken(token);
+  if (await isTokenRevokedService(tokenHash)) {
+    logger.warn({ email }, "authenticateJwt: token was logged out");
+    return res.sendResponse(MESSAGES.unauthorized);
+  }
+
+  req.user = { ...decoded, email, tokenHash } satisfies AuthUser;
   return next();
 });

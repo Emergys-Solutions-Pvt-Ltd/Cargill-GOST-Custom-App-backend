@@ -23,7 +23,11 @@ vi.mock("./middlewares/auth.middleware.js", async () => {
   const { MESSAGES: messages } = await import("./constants/message.constants.js");
   const authenticateJwt: RequestHandler = (req, res, next) => {
     if (req.headers.authorization !== TOKEN) return res.sendResponse(messages.unauthorized);
-    req.user = { email: "tester@example.com" } as typeof req.user;
+    req.user = {
+      email: "tester@example.com",
+      tokenHash: "f".repeat(64),
+      exp: 1_798_000_000,
+    } as typeof req.user;
     return next();
   };
   return { authenticateJwt };
@@ -38,6 +42,7 @@ const post = (path: string) => request(app).post(path).set("Authorization", TOKE
 const PROTECTED = [
   "/api/auth/verify-access",
   "/api/auth/update-language",
+  "/api/auth/logout",
   "/api/rbac/add-user",
   "/api/rbac/get-users",
   "/api/rbac/edit-user",
@@ -61,6 +66,7 @@ const PROTECTED = [
   "/api/lsg/get-lsg-farmer-bank-accounts",
   "/api/payment-ticket/get-data",
   "/api/payment-ticket/get-filter-options",
+  "/api/rt/get-ticket-details",
   "/api/payment-ticket/get-details",
   "/api/payment-ticket/get-country-details",
   "/api/payment-ticket/get-pending-payment-details",
@@ -126,7 +132,7 @@ describe("app", () => {
     ["GET on a POST-only route", "get", SSP_DATA],
     ["a landing page that is not on this branch", "post", "/api/af-payment/get-data"],
     ["a drill-down that is not on this branch", "post", "/api/adjustment/get-country-details"],
-    ["a module that is not on this branch", "post", "/api/rt/get-data"],
+    ["the RT landing page (not on this branch)", "post", "/api/rt/get-data"],
   ] as const)("returns a JSON 404 for %s", async (_label, method, path) => {
     const res = await request(app)[method](path).set("Authorization", TOKEN);
 
@@ -193,6 +199,68 @@ describe("app", () => {
         },
       },
     });
+  });
+
+  it("logs the token out end to end, storing only its hash until exp", async () => {
+    query.mockResolvedValue(queryResult([]));
+
+    const res = await post("/api/auth/logout").send();
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ success: true, message: MESSAGES.loggedOut.messageText });
+    const insert = query.mock.calls.find(([sql]) => String(sql).includes("INSERT INTO"));
+    expect(insert?.[1]).toEqual([
+      "f".repeat(64),
+      "tester@example.com",
+      new Date(1_798_000_000 * 1000),
+    ]);
+    expect(JSON.stringify(query.mock.calls)).not.toContain("test-token");
+  });
+
+  it("returns a generic 500 when the logout cannot be stored", async () => {
+    query.mockRejectedValue(new Error('relation "gost.tbl_gost_revoked_token" does not exist'));
+
+    const res = await post("/api/auth/logout").send();
+
+    expect(res.status).toBe(500);
+    expect(res.body).toEqual({ success: false, message: MESSAGES.internalServerError.messageText });
+  });
+
+  it("serves the RT ticket details end to end", async () => {
+    const ticketId = "a0B5g00000AbCdEFGH";
+    query.mockImplementation(async (sql: string) =>
+      sql.includes("tbl_gost_attachment")
+        ? queryResult([{ attachmentId: "AT1", fileName: "rt.pdf" }])
+        : queryResult([{ ticketId, ticketNumber: "RT-000001" }]),
+    );
+
+    const res = await post("/api/rt/get-ticket-details").send({ ticketId });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      success: true,
+      message: MESSAGES.ticketDetailsFetched.messageText,
+      data: {
+        ticketDetails: { ticketId, ticketNumber: "RT-000001" },
+        attachmentDetails: [{ attachmentId: "AT1", fileName: "rt.pdf" }],
+      },
+    });
+  });
+
+  it("returns 404 for an unknown RT ticket", async () => {
+    query.mockResolvedValue(queryResult([]));
+
+    const res = await post("/api/rt/get-ticket-details").send({ ticketId: "a0B5g00000AbCdE" });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ success: false, message: MESSAGES.rtNotFound.messageText });
+  });
+
+  it("returns 422 for an RT ticketId that is not a record id", async () => {
+    const res = await post("/api/rt/get-ticket-details").send({ ticketId: "1; DROP TABLE x" });
+
+    expect(res.status).toBe(422);
+    expect(query).not.toHaveBeenCalled();
   });
 
   it("returns a generic 500 (no SQL details) when the DB fails", async () => {

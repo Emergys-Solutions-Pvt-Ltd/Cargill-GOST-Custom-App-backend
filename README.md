@@ -54,6 +54,15 @@ src/
 - **Transactions** go through `withTransaction()` — a returned `{ error }` rolls back, anything else commits.
 - **SQL**: the schema name comes from env config (`GOST_SCHEMA`); every user value is a bound parameter (`$n`).
 
+## Database changes
+
+SQL that the app needs beyond the data team's GOST tables lives in `db/`. Run each file once per
+environment (in the `GOST_SCHEMA` schema, default `gost`):
+
+| File                            | Needed by                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| `db/tbl_gost_revoked_token.sql` | `POST /api/auth/logout` and every authenticated request (401 for logged-out tokens) |
+
 ## Docker
 
 ```bash

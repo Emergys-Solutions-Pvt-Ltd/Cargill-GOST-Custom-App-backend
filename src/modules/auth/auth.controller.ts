@@ -2,6 +2,7 @@ import type { ParamsDictionary } from "express-serve-static-core";
 import {
   addLastLoginService,
   getUserByEmailService,
+  revokeTokenService,
   updateLanguageService,
 } from "./auth.service.js";
 import type { UpdateLanguageBody } from "./auth.types.js";
@@ -56,3 +57,22 @@ export const updateLanguage = asyncWrapper<ParamsDictionary, unknown, UpdateLang
     return res.sendResponse(MESSAGES.languageUpdated, preference);
   },
 );
+
+/**
+ * POST /auth/logout
+ *
+ * No body. Logs out the token the request was made with: its hash is stored until the token
+ * expires, and authenticateJwt answers 401 for it from then on. Other tokens of the same user
+ * (other tabs or devices) keep working. Microsoft sign-out stays with the frontend (MSAL).
+ */
+export const logout = asyncWrapper(async (req, res) => {
+  const email = req.user?.email;
+  const tokenHash = req.user?.tokenHash;
+  if (!email || !tokenHash) {
+    return res.sendResponse(MESSAGES.unauthorized);
+  }
+
+  await revokeTokenService({ tokenHash, email, exp: req.user?.exp });
+
+  return res.sendResponse(MESSAGES.loggedOut);
+});
